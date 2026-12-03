@@ -1,10 +1,11 @@
 # CLAUDE.md
 
-이 저장소에는 세 개의 앱이 있다.
+이 저장소에는 네 개의 앱이 있다.
 
 - 화초 앱(초록 친구): 루트 `index.html` + `src/` (Vite·React). 루트 `index.html`은 Vite 진입점이므로 덮어쓰지 않는다.
 - 타이어 수첩: `public/tire/index.html` 단일 파일
 - 2027 전국일주 여행계획표: `public/trip/index.html` 단일 파일 (빌드 후 `/trip/`)
+- 사주 명식: `public/saju/` (index.html + `saju-core.js` 계산 + `saju-reading.js` 풀이 + `saju-shorts.js` 쇼츠 영상, 빌드 후 `/saju/`). 쇼츠 CLI는 `scripts/saju-shorts/make.mjs`
 
 ## 전국일주 여행계획표 규칙 (`public/trip/index.html`)
 

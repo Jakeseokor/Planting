@@ -83,4 +83,5 @@ iPhone/iPad Safari → 공유 → 홈 화면에 추가. 데이터는 그 기기�
 `public/trip/index.html` 단일 파일입니다. 빌드하면 **https://jakeseokor.github.io/Planting/trip/** 에서 열립니다.
 일정은 10일, 1인, 전기차 차박이고 예산은 100만원입니다. 수원에서 출발해 서해랑길 → 남파랑길 → 해파랑길 순으로 반시계 방향으로 돕니다.
 탭은 지도·전체현황·일별·맛집·숙박충전·가계부·소감·백업 8개입니다. 입력은 그 기기의 localStorage(`trip2027`)에만 저장되니 백업 탭에서 JSON으로 저장해 두세요.
+아이폰·아이패드 자동 동기화: 백업 탭에서 GitHub 토큰(Gists 읽기·쓰기 권한만)으로 각 기기를 한 번씩 연결하면, 내 비공개 Gist를 거쳐 입력이 합쳐집니다.
 테스트는 `node scripts/test-trip.cjs`로 실행합니다. 수정할 때 지킬 규칙은 `CLAUDE.md`에 있습니다.

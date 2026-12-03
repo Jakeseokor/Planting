@@ -29,7 +29,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;overflow-x:hidden}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
-.wrap{max-width:1200px;margin:0 auto;padding:12px 12px calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:1200px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 header h1{font-size:1.25rem;margin:4px 0 2px}
 header p{margin:0 0 10px;color:var(--sub);font-size:.85rem}
 nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
@@ -738,7 +738,9 @@ function renderBackup(){
   return `<div class="card"><h2>백업 저장</h2>
     <p class="small muted">입력은 이 기기 브라우저(localStorage)에 자동 저장됩니다. 기기 변경·브라우저 정리에 대비해 가끔 JSON으로 저장하세요.</p>
     <div class="btnrow"><button type="button" class="btn primary" data-act="export">JSON 파일로 저장</button>
+    <button type="button" class="btn" data-act="copyJson">JSON 복사</button>
     <button type="button" class="btn" data-act="showJson">JSON 텍스트 보기</button></div>
+    <p class="small muted">파일 저장이 막힌 환경(아이패드 앱 안, claude.ai 페이지)에서는 "JSON 복사" 후 메모 앱 등에 붙여 넣어 보관하세요.</p>
     <textarea id="jsonOut" readonly style="display:none;margin-top:8px" aria-label="백업 JSON"></textarea></div>
   <div class="card"><h2>불러오기</h2>
     <p class="small muted">구버전 백업도 자동 변환됩니다. 불러오면 현재 입력을 덮어씁니다.</p>
@@ -791,7 +793,9 @@ document.addEventListener('click', e=>{
       break; }
     case 'verify': { const id=t.dataset.c; const e2=state.lunch.edits[id]=state.lunch.edits[id]||{}; const order=['unv','tel','ok']; e2.verify=order[(order.indexOf(e2.verify||'unv')+1)%3]; break; }
     case 'closed': { const id=t.dataset.c, w=Number(t.dataset.w); const e2=state.lunch.edits[id]=state.lunch.edits[id]||{}; const s=new Set(e2.closed||[]); s.has(w)?s.delete(w):s.add(w); e2.closed=[...s].sort(); break; }
-    case 'export': { const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='trip2027-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); toast('백업 파일을 저장했습니다'); return; }
+    case 'export': { const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='trip2027-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); toast('백업 파일 저장을 요청했습니다. 안 되면 "JSON 복사"를 쓰세요'); return; }
+    case 'copyJson': { const txt=JSON.stringify(state); const show=()=>{ const o=document.getElementById('jsonOut'); o.style.display='block'; o.value=txt; o.select(); toast('복사가 막혀 있어 아래 텍스트를 직접 복사하세요'); };
+      try { navigator.clipboard.writeText(txt).then(()=>toast('백업 JSON을 복사했습니다'), show); } catch(err){ show(); } return; }
     case 'showJson': { const o=document.getElementById('jsonOut'); o.style.display='block'; o.value=JSON.stringify(state); o.select(); return; }
     case 'checkJson': parseImport(document.getElementById('jsonIn').value); return;
     case 'applyImport': if(!pendingImport) return; pendingImport.ui.tab=state.ui.tab; state=pendingImport; pendingImport=null; toast('불러왔습니다'); break;

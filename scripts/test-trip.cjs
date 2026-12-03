@@ -110,6 +110,11 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const backupPath = await dl.path();
   const backup = JSON.parse(fs.readFileSync(backupPath, 'utf8'));
   ok(backup.notes[1] === '바다가 좋았다', '내보낸 JSON에 입력 포함');
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await p.click('[data-act="copyJson"]');
+  await p.waitForTimeout(200);
+  const clip = await p.evaluate(() => navigator.clipboard.readText());
+  ok(JSON.parse(clip).notes[1] === '바다가 좋았다', 'JSON 복사 → 클립보드에 백업');
   await p.click('[data-act="reset"]');
   ok((await state(p)).notes[1] === '바다가 좋았다', '초기화 첫 클릭: 아직 유지');
   await p.click('[data-act="reset"]');

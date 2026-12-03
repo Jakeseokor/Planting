@@ -111,3 +111,10 @@ npm run shorts -- --help
 - 구성(8장면): 첫 장면 질문 → 여덟 글자 → 일간 → 오행 → 타고난 무기(십성·신살) → 대운·올해·내년 → 행운 처방 → 마무리
 - 장면 문구·캔버스 그림·배경음악은 앱 버튼과 같은 `public/saju/saju-shorts.js` 를 쓰므로 버튼과 결과가 같습니다. CLI(`scripts/saju-shorts/make.mjs`)는 프레임을 캡처해 ffmpeg으로 MP4(H.264)를 만듭니다.
 - 글꼴은 devDependencies 의 `@fontsource/*` 를 써서 한글 글꼴이 없는 서버에서도 똑같이 나옵니다. 결과 `*.mp4` 는 git 에서 제외됩니다.
+
+## 2027 전국일주 여행계획표 (별도 앱)
+
+`public/trip/index.html` 단일 파일입니다. 빌드하면 **https://jakeseokor.github.io/Planting/trip/** 에서 열립니다.
+일정은 10일, 1인, 전기차 차박이고 예산은 100만원입니다. 수원에서 출발해 서해랑길 → 남파랑길 → 해파랑길 순으로 반시계 방향으로 돕니다.
+탭은 지도·전체현황·일별·맛집·숙박충전·가계부·소감·백업 8개입니다. 입력은 그 기기의 localStorage(`trip2027`)에만 저장되니 백업 탭에서 JSON으로 저장해 두세요.
+테스트는 `node scripts/test-trip.cjs`로 실행합니다. 수정할 때 지킬 규칙은 `CLAUDE.md`에 있습니다.

@@ -13,6 +13,10 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
 (async () => {
   ok(!/\b(alert|confirm|prompt)\s*\(/.test(html.replace(/\/\/.*$/gm, '')), '코드에 alert/confirm/prompt 없음');
 
+  const icon = /rel="apple-touch-icon" sizes="180x180" href="data:image\/png;base64,([^"]+)"/.exec(html);
+  const png = icon && Buffer.from(icon[1], 'base64');
+  ok(png && png.readUInt32BE(16) === 180 && png.readUInt32BE(20) === 180, '홈 화면 아이콘: 180×180 PNG data URI 내장');
+
   const server = http.createServer((q, s) => { s.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); s.end(fs.readFileSync(FILE)); });
   await new Promise(r => server.listen(0, r));
   const URL = `http://127.0.0.1:${server.address().port}/`;

@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="전국일주 2027" />
+<!-- 홈 화면 아이콘: 단일 파일 규칙을 지키려고 data URI로 넣음 (iOS는 PNG만 지원) -->
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2314918a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b5e57%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22translate%2831%2012%29%20scale%280.32%29%22%3E%3Cpolygon%20points%3D%2277.9%2C115.0%2094.3%2C95.0%20114.8%2C85.0%20155.8%2C60.0%20196.8%2C62.0%20225.5%2C28.0%20247.6%2C70.0%20272.2%2C110.0%20288.6%2C140.0%20313.2%2C190.0%20314.9%2C240.0%20326.4%2C282.0%20319.8%2C300.0%20313.2%2C340.0%20299.3%2C370.0%20274.7%2C385.0%20246.0%2C400.0%20229.6%2C412.0%20200.9%2C405.0%20180.4%2C420.0%20164.0%2C432.0%20147.6%2C448.0%20123.0%2C442.0%2094.3%2C457.0%2075.4%2C462.0%2059.9%2C445.0%2055.8%2C420.0%2062.3%2C405.0%2061.5%2C380.0%2069.7%2C350.0%2072.2%2C330.0%2082.0%2C310.0%2085.3%2C290.0%2076.3%2C260.0%2055.8%2C230.0%2045.1%2C205.0%2065.6%2C190.0%2083.6%2C170.0%2082.0%2C145.0%2078.7%2C135.0%2062.3%2C132.0%2062.3%2C110.0%2077.9%2C108.0%22%20fill%3D%22%23000%22%20opacity%3D%22.18%22%20transform%3D%22translate%2810%2014%29%22/%3E%3Cpolygon%20points%3D%2277.9%2C115.0%2094.3%2C95.0%20114.8%2C85.0%20155.8%2C60.0%20196.8%2C62.0%20225.5%2C28.0%20247.6%2C70.0%20272.2%2C110.0%20288.6%2C140.0%20313.2%2C190.0%20314.9%2C240.0%20326.4%2C282.0%20319.8%2C300.0%20313.2%2C340.0%20299.3%2C370.0%20274.7%2C385.0%20246.0%2C400.0%20229.6%2C412.0%20200.9%2C405.0%20180.4%2C420.0%20164.0%2C432.0%20147.6%2C448.0%20123.0%2C442.0%2094.3%2C457.0%2075.4%2C462.0%2059.9%2C445.0%2055.8%2C420.0%2062.3%2C405.0%2061.5%2C380.0%2069.7%2C350.0%2072.2%2C330.0%2082.0%2C310.0%2085.3%2C290.0%2076.3%2C260.0%2055.8%2C230.0%2045.1%2C205.0%2065.6%2C190.0%2083.6%2C170.0%2082.0%2C145.0%2078.7%2C135.0%2062.3%2C132.0%2062.3%2C110.0%2077.9%2C108.0%22%20fill%3D%22%23f3efe2%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22/%3E%3Cpolyline%20points%3D%22117.2%2C163.7%2073.6%2C127.3%2060.3%2C240.3%2071.3%2C327.7%2064.9%2C408.8%2076.0%2C460.3%2095.7%2C425.8%20175.2%2C416.1%20231.7%2C405.5%20279.6%2C380.2%20325.3%2C282.3%20310.4%2C255.0%20274.5%2C112.8%20227.4%2C31.2%20117.2%2C163.7%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%2211%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-dasharray%3D%221%2022%22/%3E%3Ccircle%20cx%3D%22117.2%22%20cy%3D%22163.7%22%20r%3D%2220%22%20fill%3D%22%23dc2626%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22/%3E%3C/g%3E%3Ctext%20x%3D%22136%22%20y%3D%22166%22%20font-family%3D%22-apple-system%2CHelvetica%2CArial%22%20font-weight%3D%22800%22%20font-size%3D%2226%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E2027%3C/text%3E%3C/svg%3E" />
+<meta name="theme-color" content="#f4f6f8" />
+<title>2027 전국일주 여행계획표</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#fff; --ink:#16191e; --sub:#5d6573; --line:#e2e6eb;
+  --accent:#0f766e; --accent-ink:#fff; --accent-bg:#e6f4f2;
+  --ok:#15803d; --ok-bg:#e8f6ed; --warn:#b45309; --warn-bg:#fdf3e2;
+  --bad:#c62828; --bad-bg:#fdecec; --info:#1d4ed8; --info-bg:#e9effd;
+  --track:#e7ebf0; --land:#eef2ea; --land-line:#b9c3b0; --sea:#eaf3fb;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111418; --card:#1a1e24; --ink:#eef1f5; --sub:#9aa3b1; --line:#2b313a;
+    --accent:#2dd4bf; --accent-ink:#06201d; --accent-bg:#123330;
+    --ok:#4ade80; --ok-bg:#15301f; --warn:#fbbf24; --warn-bg:#352a12;
+    --bad:#f87171; --bad-bg:#3a1a1a; --info:#93b4ff; --info-bg:#18223a;
+    --track:#262c35; --land:#222a22; --land-line:#4a5644; --sea:#141c26;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1200px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+header h1{font-size:1.25rem;margin:4px 0 2px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+.chip{border:1px solid var(--ok);background:var(--ok-bg);color:var(--ok);border-radius:99px;padding:3px 10px;font-size:.78rem;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.off{border-color:var(--line);background:var(--card);color:var(--sub)}
+.chip.err{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+header p{margin:0 0 10px;color:var(--sub);font-size:.85rem}
+nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+@media(min-width:900px){nav.tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}
+nav.tabs button{padding:9px 4px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:.85rem;cursor:pointer;min-width:0}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:12px;min-width:0}
+.card h2{font-size:1.05rem;margin:0 0 8px}
+.card h3{font-size:.95rem;margin:0 0 6px}
+.muted{color:var(--sub);font-size:.85rem}
+.small{font-size:.8rem}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:900px){.mapgrid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:90px;resize:vertical}
+.btn{padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer;font-size:.9rem}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.btn.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.sm{padding:5px 9px;font-size:.8rem}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.daypick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:10px}
+@media(min-width:900px){.daypick{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.daypick button{padding:6px 2px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:.8rem;min-width:0;line-height:1.25}
+.daypick button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bar{height:8px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.bar.over>i{background:var(--bad)}
+.badge{display:inline-block;padding:1px 7px;border-radius:99px;font-size:.72rem;font-weight:600;white-space:nowrap;vertical-align:middle}
+.b-unv{background:var(--warn-bg);color:var(--warn)}
+.b-tel{background:var(--info-bg);color:var(--info)}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-est{background:var(--info-bg);color:var(--info)}
+.b-unk{background:var(--track);color:var(--sub)}
+.b-book{background:var(--accent-bg);color:var(--accent)}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:6px 9px;font-size:.85rem;margin:6px 0}
+.bad{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:6px 9px;font-size:.85rem;margin:6px 0}
+.okbox{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:6px 9px;font-size:.85rem;margin:6px 0}
+a{color:var(--info)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;min-width:0}
+.kpi b{display:block;font-size:1.15rem;margin-top:2px;overflow-wrap:anywhere}
+.kpi span{color:var(--sub);font-size:.8rem}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:.85rem;overflow-wrap:anywhere;vertical-align:middle}
+th{color:var(--sub);font-weight:600}
+td.num,th.num{text-align:right}
+/* 일정 행: 모바일은 카드형, PC는 한 줄 */
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;gap:6px;grid-template-columns:auto 8rem minmax(0,1fr) auto;
+  grid-template-areas:"chk time cat del" "place place place place" "memo memo memo memo" "res res res res";
+  border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);align-items:center}
+.row.done{opacity:.72}
+.row.done .f-place{text-decoration:line-through}
+.row .chk{grid-area:chk;width:22px;height:22px}
+.row .f-time{grid-area:time}.row .f-cat{grid-area:cat}.row .f-place{grid-area:place}
+.row .f-memo{grid-area:memo}.row .f-res{grid-area:res}.row .del{grid-area:del}
+.row .tags{grid-column:1/-1}
+.rowhead{display:none}
+@media(min-width:900px){
+  .row{grid-template-columns:26px 112px 84px minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1.2fr) 74px;
+    grid-template-areas:"chk time cat place memo res del"}
+  .rowhead{display:grid;grid-template-columns:26px 112px 84px minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1.2fr) 74px;gap:6px;padding:0 9px;color:var(--sub);font-size:.8rem}
+}
+.cat-move{border-left:4px solid #64748b}.cat-sight{border-left:4px solid #0f766e}
+.cat-meal{border-left:4px solid #d97706}.cat-stay{border-left:4px solid #7c3aed}
+.cand{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;min-width:0}
+.cand.picked{border:2px solid var(--accent);background:var(--accent-bg)}
+.cand .meta{display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:2px 8px;font-size:.85rem;margin:6px 0}
+.cand .meta span:nth-child(odd){color:var(--sub)}
+.wk{display:flex;gap:3px;flex-wrap:wrap}
+.wk button{width:30px;padding:3px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:.78rem;cursor:pointer}
+.wk button[aria-pressed="true"]{background:var(--bad);color:#fff;border-color:var(--bad)}
+.edit3{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:6px;margin-top:6px}
+@media(min-width:600px){.edit3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lodge label{display:flex;gap:8px;align-items:flex-start;padding:7px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer}
+.lodge label input{margin-top:4px}
+.ledday{display:grid;grid-template-columns:4.5rem minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center}
+.ledday .h{color:var(--sub);font-size:.78rem}
+.ledcards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:900px){.ledcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+svg.map{width:100%;height:auto;display:block;background:var(--sea);border-radius:10px}
+svg.map .land{fill:var(--land);stroke:var(--land-line);stroke-width:1.2}
+svg.map text{font-size:9px;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:2.5px}
+.dcard{border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:9px;cursor:pointer;background:var(--card);min-width:0}
+.dcard.sel{box-shadow:0 0 0 2px var(--accent)}
+.dcard .t{font-weight:600;font-size:.9rem}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.78rem;color:var(--sub);margin-top:6px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px);z-index:9}
+#toast.show{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hrow"><h1>2027 전국일주 여행계획표</h1><span id="syncChip"></span></div>
+    <p>10일 · 1인 · 전기차 차박 · 예산 100만원 · 수원 출발 · 서해랑길 → 남파랑길 → 해파랑길(반시계) · 인생2막 힐링 + 『나의 문화유산답사기』 탐방</p>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* =====================================================================
+   데이터 원칙
+   - SEED(코드)와 사용자 상태(state, localStorage 'trip2027')를 분리한다.
+   - 상태는 안정적인 id(일정 행 '1a', 맛집 'c1a', 가계부 [일자][항목])로만 참조한다.
+   - 구조를 바꾸면 PATCHES에 새 id를 추가한다. 이미 적용된 id는 다시 실행되지 않는다(멱등).
+   - 사용자가 건드린 행(touched:true)은 어떤 패치도 수정하지 않는다.
+   - 가격·시간: 확인 안 됨 → "가격 미확인", 추정 → "추정"으로 표기한다.
+   ===================================================================== */
+const KEY = 'trip2027';
+const DEFAULT_START = '2027-04-19';
+const BUDGET = 1000000;
+const CAT = { move: '이동', sight: '명소', meal: '식사', stay: '숙박' };
+const CAT_FROM_LABEL = { '이동': 'move', '명소': 'sight', '식사': 'meal', '숙박': 'stay' };
+const LED = [['entrance','입장료'],['lunch','점심'],['snack','간편식'],['lodging','숙박'],['charge','충전'],['etc','기타']];
+const WD = '일월화수목금토';
+const COLORS = ['#2563eb','#0891b2','#059669','#65a30d','#ca8a04','#ea580c','#dc2626','#db2777','#9333ea','#4f46e5'];
+const MOTEL_EST = 60000;      // 모텔 1박 비교 기준(추정)
+const WON_PER_KM = 80;        // 5km/kWh, 급속 kWh당 약 400원 가정(추정)
+
+/* 일정 SEED: [id, 시간, 구분, 장소, 메모, 옵션]
+   옵션: lunch(점심 행), book(답사기 관련 — 수록 권·장은 책에서 확인), closed(휴관 요일 0=일), deadline(입장마감) */
+const DAYS = [
+ {d:1,title:'수원 → 강화 → 태안',km:285,
+  pts:[['수원',37.263,127.029],['강화',37.627,126.497],['태안 꽃지',36.497,126.335]],
+  gm:['수원시청','강화 전등사','꽃지해수욕장'],
+  rows:[
+   ['1a','07:30','move','수원 출발 → 강화','약 75km · 1시간 30분(추정). 출발 전 충전 100%'],
+   ['1b','09:00','sight','강화 부근리 고인돌','세계유산. 입장료 없음(추정)'],
+   ['1c','10:00','sight','강화 전등사','삼랑성 성곽길 산책. 관람료 무료(추정)',{book:1}],
+   ['1d','12:00','meal','점심 (강화)','맛집 탭에서 선택',{lunch:1}],
+   ['1e','13:15','move','강화 → 태안 안면도','약 210km · 3시간(추정). 서해안선 휴게소 급속충전'],
+   ['1f','17:00','sight','안면도 꽃지해변 할미·할아비바위 일몰','일몰 시각은 당일 확인'],
+   ['1g','18:40','meal','저녁 간편식(차 안)','가계부 간편식에 기록'],
+   ['1h','20:00','stay','태안 차박','숙박·충전 탭 참고']]},
+ {d:2,title:'태안 → 서산 → 군산 → 부안',km:230,
+  pts:[['태안 꽃지',36.497,126.335],['서산 마애불',36.774,126.598],['군산',35.987,126.711],['부안 격포',35.623,126.469]],
+  gm:['꽃지해수욕장','서산 용현리 마애여래삼존상','군산 근대역사박물관','채석강'],
+  rows:[
+   ['2a','08:00','move','태안 → 서산 운산면','약 45km(추정)'],
+   ['2b','09:00','sight','서산 용현리 마애여래삼존상','"백제의 미소". 무료(추정)',{book:1}],
+   ['2c','10:00','move','서산 → 군산','약 130km · 2시간(추정)'],
+   ['2d','12:15','meal','점심 (군산)','맛집 탭에서 선택',{lunch:1}],
+   ['2e','13:30','sight','군산 근대역사거리','구 조선은행·동국사·신흥동 일본식 가옥. 일부 유료(가격 미확인)'],
+   ['2f','15:30','move','새만금방조제 → 부안 격포','약 60km(추정)'],
+   ['2g','16:30','sight','채석강·적벽강 일몰','물때 확인 후 해식절벽 아래 산책'],
+   ['2h','19:30','stay','부안 격포 차박','숙박·충전 탭 참고']]},
+ {d:3,title:'부안 → 고창 → 무안 몽탄(고향집) → 목포',km:185,
+  pts:[['부안 격포',35.623,126.469],['내소사',35.627,126.598],['고창 선운사',35.499,126.598],['무안 몽탄',34.928,126.516],['목포',34.812,126.392]],
+  gm:['채석강','내소사','선운사','무안군 몽탄면','목포역'],
+  rows:[
+   ['3a','07:30','sight','부안 내소사 전나무숲길','이른 아침 숲길이 한산함. 관람료 무료(추정)',{book:1}],
+   ['3b','09:30','move','부안 → 고창 선운사','약 40km(추정)'],
+   ['3c','10:15','sight','고창 선운사·도솔암','동백숲(4월 하순 끝물일 수 있음)',{book:1}],
+   ['3d','12:30','meal','점심 (고창)','풍천장어는 예산 주의',{lunch:1}],
+   ['3e','14:00','move','고창 → 무안 몽탄','약 100km · 1시간 30분(추정)'],
+   ['3f','15:45','sight','몽탄 고향집 — 어머니와 시간','장보기·산책·사진 정리'],
+   ['3g','18:00','meal','저녁: 어머니와 낙지','가계부 "기타"에 기록(추정 4만원)'],
+   ['3h','21:00','move','몽탄 → 목포','약 30km(추정). 고향집에서 자면 생략'],
+   ['3i','21:40','stay','목포 차박 (또는 고향집)','숙박·충전 탭 참고']]},
+ {d:4,title:'목포 → 해남(대흥사·땅끝·미황사) → 강진',km:190,
+  pts:[['목포',34.812,126.392],['해남 대흥사',34.474,126.615],['땅끝',34.297,126.527],['미황사',34.371,126.600],['강진',34.642,126.767]],
+  gm:['목포역','대흥사','땅끝탑','미황사','강진만생태공원'],
+  rows:[
+   ['4a','07:00','sight','목포 유달산 아침 산책','노적봉 주차장 출발(짧은 코스)'],
+   ['4b','08:30','move','목포 → 해남 대흥사','약 65km · 1시간(추정)'],
+   ['4c','09:30','sight','해남 대흥사·일지암','세계유산 산사. 관람료 무료(추정)',{book:1}],
+   ['4d','12:00','meal','점심 (해남읍)','맛집 탭에서 선택',{lunch:1}],
+   ['4e','13:20','move','해남읍 → 땅끝','약 40km(추정)'],
+   ['4f','14:10','sight','땅끝탑·땅끝전망대','모노레일 요금 가격 미확인'],
+   ['4g','15:40','sight','미황사·달마고도 일부','석양 무렵 대웅전이 좋음',{book:1}],
+   ['4h','17:20','move','미황사 → 강진','약 55km(추정)'],
+   ['4i','19:00','stay','강진 차박','숙박·충전 탭 참고']]},
+ {d:5,title:'강진 → 고흥 나로우주센터 → 순천 → 여수',km:285,
+  pts:[['강진',34.642,126.767],['고흥 나로',34.432,127.535],['선암사',35.000,127.330],['순천만',34.886,127.509],['여수',34.739,127.737]],
+  gm:['다산초당','나로우주센터 우주과학관','선암사','순천만습지','여수 돌산대교'],
+  rows:[
+   ['5a','07:00','sight','강진 다산초당 → 백련사 오솔길','이른 아침 왕복 1시간 30분(추정)',{book:1}],
+   ['5b','09:00','move','강진 → 고흥 나로우주센터','약 110km · 1시간 50분(추정)'],
+   ['5c','11:00','sight','나로우주센터 우주과학관','월요일 휴관 · 입장마감 17:00 · 관람료 가격 미확인',{closed:[1],deadline:'17:00'}],
+   ['5d','12:40','meal','점심 (고흥 봉래면)','맛집 탭에서 선택',{lunch:1}],
+   ['5e','13:40','move','고흥 → 순천 선암사','약 95km · 1시간 30분(추정)'],
+   ['5f','15:15','sight','순천 선암사','승선교·뒤깐(해우소)·매화. 관람료 무료(추정)',{book:1}],
+   ['5g','16:45','move','선암사 → 순천만습지','약 25km(추정)'],
+   ['5h','17:15','sight','순천만습지 용산전망대 일몰','입장료 약 8,000원(추정)'],
+   ['5i','19:15','move','순천 → 여수','약 35km(추정)'],
+   ['5j','20:00','sight','여수 밤바다 (돌산대교·이순신광장)',''],
+   ['5k','21:30','stay','여수 차박','숙박·충전 탭 참고']]},
+ {d:6,title:'여수 → 남해 → 통영',km:175,
+  pts:[['여수',34.739,127.737],['남해',34.800,128.040],['통영',34.845,128.425]],
+  gm:['여수 이순신광장','남해 독일마을','통영 동피랑마을'],
+  rows:[
+   ['6a','06:00','sight','향일암 일출 (선택)','계단 많음. 관람료 가격 미확인'],
+   ['6b','09:00','move','여수 → 남해 (이순신대교)','약 70km(추정)'],
+   ['6c','10:30','sight','남해 독일마을·다랭이마을','바래길 일부 걷기'],
+   ['6d','12:30','meal','점심 (남해)','멸치쌈밥 1인 가능 여부 확인',{lunch:1}],
+   ['6e','14:00','move','남해 → 통영 (삼천포대교)','약 95km · 1시간 40분(추정)'],
+   ['6f','15:45','sight','통영 동피랑·강구안','중앙시장 구경'],
+   ['6g','17:30','sight','통영 세병관','국가유산. 관람료 가격 미확인'],
+   ['6h','19:30','stay','통영 차박','숙박·충전 탭 참고']]},
+ {d:7,title:'통영 → 부산',km:140,
+  pts:[['통영',34.845,128.425],['부산',35.098,129.010]],
+  gm:['통영 서호시장','감천문화마을','흰여울문화마을'],
+  rows:[
+   ['7a','07:30','sight','통영 서피랑·박경리기념관','기념관 휴관일 확인 필요(미확인)'],
+   ['7b','11:00','meal','점심 (통영) — 이른 점심','맛집 탭에서 선택',{lunch:1}],
+   ['7c','12:15','move','통영 → 부산','약 130km · 2시간(추정). 거가대교 경유 시 통행료 가격 미확인'],
+   ['7d','14:30','sight','부산 감천문화마을',''],
+   ['7e','16:30','sight','영도 흰여울문화마을·절영해안산책로','해 질 녘 추천'],
+   ['7f','18:30','meal','저녁 간편식 (국제시장·부평깡통시장)',''],
+   ['7g','21:00','stay','부산 숙박 (찜질방 또는 차박)','도심 차박 제한 많음 — 숙박·충전 탭 참고']]},
+ {d:8,title:'부산 → 경주 → 호미곶 → 영덕',km:230,
+  pts:[['부산',35.098,129.010],['경주 불국사',35.790,129.332],['감은사지',35.759,129.481],['호미곶',36.077,129.567],['영덕',36.350,129.385]],
+  gm:['부산역','불국사','감은사지','호미곶해맞이광장','강구항'],
+  rows:[
+   ['8a','07:30','move','부산 → 경주 불국사','약 85km · 1시간 20분(추정)'],
+   ['8b','09:00','sight','불국사·석굴암','관람료 무료(추정). 석굴암은 셔틀·주차 확인',{book:1}],
+   ['8c','12:00','meal','점심 (경주)','맛집 탭에서 선택',{lunch:1}],
+   ['8d','13:15','sight','대릉원·첨성대 (짧게)','',{book:1}],
+   ['8e','14:45','sight','감은사지 삼층석탑·문무대왕릉','동해구(東海口) 바다',{book:1}],
+   ['8f','16:00','move','감포 → 호미곶','약 50km(추정)'],
+   ['8g','17:00','sight','호미곶 상생의 손',''],
+   ['8h','17:45','move','호미곶 → 영덕 강구','약 75km(추정)'],
+   ['8i','19:15','stay','영덕 차박','숙박·충전 탭 참고']]},
+ {d:9,title:'영덕 → 울진 → 삼척 → 동해 어달 → 강릉',km:235,
+  pts:[['영덕',36.350,129.385],['울진',36.993,129.400],['삼척',37.446,129.166],['동해 어달',37.571,129.120],['강릉',37.772,128.947]],
+  gm:['영덕 해맞이공원','후포항','삼척 죽서루','어달해변','강릉 안목해변'],
+  rows:[
+   ['9a','06:30','sight','영덕 블루로드 해안길 일출 산책','해맞이공원 구간'],
+   ['9b','08:30','move','영덕 → 울진 후포','약 45km(추정)'],
+   ['9c','09:30','sight','후포 등기산 스카이워크','요금·운영시간 미확인'],
+   ['9d','12:00','meal','점심 (울진)','맛집 탭에서 선택',{lunch:1}],
+   ['9e','13:15','move','울진 → 삼척','약 75km(추정)'],
+   ['9f','14:45','sight','삼척 죽서루','오십천 절벽 위 누각. 관람료 무료(추정)'],
+   ['9g','16:00','move','삼척 → 동해 어달 삼거리','약 25km(추정)'],
+   ['9h','16:40','sight','동해 어달 삼거리','지정 경유지. 어달해변 산책'],
+   ['9i','17:30','move','어달 → 강릉','약 40km(추정)'],
+   ['9j','18:30','sight','강릉 안목해변 커피거리',''],
+   ['9k','20:00','stay','강릉 차박','숙박·충전 탭 참고']]},
+ {d:10,title:'강릉 → 낙산사 → 통일전망대 → 귀가',km:420,
+  pts:[['강릉',37.772,128.947],['낙산사',38.125,128.629],['통일전망대',38.588,128.373],['수원',37.263,127.029]],
+  gm:['강릉 안목해변','낙산사','고성 통일전망대','수원시청'],
+  rows:[
+   ['10a','07:00','sight','강릉 오죽헌 또는 경포호 산책','오죽헌 개관시간 미확인'],
+   ['10b','08:30','move','강릉 → 양양 낙산사','약 65km · 1시간(추정)'],
+   ['10c','09:30','sight','낙산사 의상대·홍련암','관람료 무료(추정)',{book:1}],
+   ['10d','11:30','meal','점심 (속초·고성)','맛집 탭에서 선택',{lunch:1}],
+   ['10e','12:30','move','속초 → 통일안보공원(출입신고소)','신분증 지참, 출입신고 후 전망대로'],
+   ['10f','13:30','sight','고성 통일전망대','입장료·출입신고 마감시간 가격·시간 미확인'],
+   ['10g','15:00','move','고성 → 수원 귀가','약 290km · 4~5시간(추정). 급속충전 1~2회'],
+   ['10h','20:00','stay','귀가','여행 결과·소감 정리']]},
+];
+
+/* 점심 후보. 모든 정보는 AI 기억 기반으로 "미검증" 상태로 시작한다.
+   전화·영업시간·휴무는 지어내지 않고 "미확인"으로 둔다. 사용자가 확인 후 입력·배지 변경. */
+const LUNCH = {
+ 1:[{id:'c1a',name:'강화풍물시장 2층 식당가',menu:'밴댕이회덮밥·밴댕이구이',price:'1만~1.5만원(추정)',addr:'인천 강화군 강화읍 풍물시장 일대',review:'시장 식당가라 1인 식사가 쉬운 편. 시장 휴무일 확인 필요',lat:37.744,lon:126.488},
+    {id:'c1b',name:'전등사 인근 젓국갈비 식당',menu:'젓국갈비(강화 향토음식)',price:'가격 미확인',addr:'인천 강화군 길상면 온수리 일대',review:'2인 이상 주문만 받는 곳이 있을 수 있어 1인 가능 여부 확인',lat:37.630,lon:126.490}],
+ 2:[{id:'c2a',name:'한일옥',menu:'소고기무국',price:'가격 미확인',addr:'전북 군산시 원도심(근대역사거리 인근)',review:'무국으로 알려진 노포(기억 기반). 현재 영업·이전 여부 확인',lat:35.989,lon:126.712},
+    {id:'c2b',name:'복성루',menu:'짬뽕',price:'가격 미확인',addr:'전북 군산시 미원동 일대',review:'대기 줄로 알려짐. 재료 소진 시 조기 마감 가능',lat:35.979,lon:126.722},
+    {id:'c2c',name:'이성당 (간식 대체)',menu:'단팥빵·야채빵',price:'가격 미확인',addr:'전북 군산시 중앙로 일대',review:'점심 대신 빵+커피로 예산 절감안',lat:35.987,lon:126.711}],
+ 3:[{id:'c3a',name:'선운사 입구 풍천장어 거리',menu:'장어구이',price:'1인 3만원 이상(추정) — 예산 주의',addr:'전북 고창군 아산면 선운사 입구 일대',review:'고창 대표 음식. 1인분 주문 가능 여부 확인',lat:35.495,lon:126.603},
+    {id:'c3b',name:'선운사 입구 산채비빔밥 식당',menu:'산채비빔밥',price:'1만원 안팎(추정)',addr:'전북 고창군 아산면 선운사 입구 일대',review:'저녁(어머니와 낙지)을 생각하면 가벼운 점심 추천',lat:35.497,lon:126.600}],
+ 4:[{id:'c4a',name:'천일식당',menu:'떡갈비정식',price:'가격 미확인',addr:'전남 해남군 해남읍 읍내',review:'떡갈비 한정식으로 알려진 노포(기억 기반). 1인 상차림 가능 여부 확인',lat:34.573,lon:126.599},
+    {id:'c4b',name:'대흥사 입구 식당가',menu:'산채비빔밥·표고전',price:'1만~1.5만원(추정)',addr:'전남 해남군 삼산면 대흥사 입구',review:'동선상 가장 효율적',lat:34.480,lon:126.610}],
+ 5:[{id:'c5a',name:'외나로도 나로항 주변 식당',menu:'생선구이·회덮밥',price:'가격 미확인',addr:'전남 고흥군 봉래면 나로항 일대',review:'우주과학관과 가까움. 식당 수가 적어 영업 여부 사전 확인',lat:34.457,lon:127.473},
+    {id:'c5b',name:'간편식 대체 (편의점·차 안)',menu:'김밥·컵라면',price:'1만원 이하(추정)',addr:'고흥 시내 편의점',review:'5일차는 이동 285km(추정)로 가장 빡빡함 — 시간 절약안',lat:34.610,lon:127.280}],
+ 6:[{id:'c6a',name:'남해 멸치쌈밥 식당 (지족·미조 일대)',menu:'멸치쌈밥·멸치회무침',price:'1.2만~1.5만원(추정)',addr:'경남 남해군 삼동면 지족 또는 미조면 일대',review:'2인분 이상만 받는 집이 있어 1인 가능 여부 전화 확인',lat:34.830,lon:128.040},
+    {id:'c6b',name:'남해 독일마을 식당',menu:'소시지·학센',price:'가격 미확인',addr:'경남 남해군 삼동면 독일마을',review:'관광지 가격대일 수 있음',lat:34.800,lon:128.040}],
+ 7:[{id:'c7a',name:'서호시장 시락국 식당',menu:'시락국(장어 시래깃국)',price:'1만원 이하(추정)',addr:'경남 통영시 서호시장 일대',review:'아침 일찍 여는 집이 많은 것으로 알려짐(시간 미확인)',lat:34.844,lon:128.421},
+    {id:'c7b',name:'강구안 충무김밥 거리',menu:'충무김밥',price:'1만원 안팎(추정)',addr:'경남 통영시 강구안 일대',review:'포장해서 부산 가는 길에 먹기 좋음',lat:34.845,lon:128.425}],
+ 8:[{id:'c8a',name:'교리김밥',menu:'계란지단 김밥',price:'가격 미확인',addr:'경북 경주시 교동 일대(이전 여부 확인)',review:'포장해 차에서 먹기 좋음(기억 기반)',lat:35.832,lon:129.214},
+    {id:'c8b',name:'황남동 쌈밥거리 (대릉원 인근)',menu:'쌈밥정식',price:'1.5만원 이상(추정)',addr:'경북 경주시 황남동 일대',review:'2인 이상 주문 식당이 많을 수 있음',lat:35.836,lon:129.212}],
+ 9:[{id:'c9a',name:'후포항 식당가',menu:'물회·회덮밥',price:'가격 미확인',addr:'경북 울진군 후포면 후포항 일대',review:'대게 철 끝물 — 대게는 예산 초과 주의',lat:36.678,lon:129.457},
+    {id:'c9b',name:'죽변항 식당가',menu:'곰치국·생선구이',price:'가격 미확인',addr:'경북 울진군 죽변면 죽변항 일대',review:'삼척 방향 동선에 맞음',lat:37.057,lon:129.424}],
+ 10:[{id:'c10a',name:'속초관광수산시장',menu:'오징어순대·닭강정(포장)',price:'1만~1.5만원(추정)',addr:'강원 속초시 중앙로 시장 일대',review:'1인 식사·포장 쉬움. 귀가길 간식 겸용',lat:38.204,lon:128.590},
+     {id:'c10b',name:'거진항 일대 식당',menu:'생선찜·곰치국',price:'가격 미확인',addr:'강원 고성군 거진읍 거진항 일대',review:'통일전망대 가는 길',lat:38.445,lon:128.457},
+     {id:'c10c',name:'강릉 초당순두부마을 (이른 점심 대안)',menu:'순두부·짬뽕순두부',price:'1만~1.3만원(추정)',addr:'강원 강릉시 초당동 일대',review:'출발 전 아침 겸 점심 대안',lat:37.791,lon:128.915}],
+};
+
+/* 숙박(차박)·충전. cost: 숫자=추정, null=가격 미확인 */
+const LODGE = {
+ 1:{opts:[{n:'꽃지해변 인근 공영주차장 차박',cost:0,note:'무료(추정). 야영·취사 금지 표지 확인, 화장실 위치 확인'},{n:'몽산포 오토캠핑장',cost:null,note:'가격 미확인. 예약 필요 여부 확인'}],
+    chg:['서해안고속도로 휴게소 급속충전(예: 행담도·서산휴게소) — 출력·대수 미확인','안면도 공영주차장·관공서 급속충전기 — 충전 앱에서 실시간 확인']},
+ 2:{opts:[{n:'격포항·채석강 공영주차장 차박',cost:0,note:'무료(추정). 주차 규정 현장 확인'},{n:'변산해수욕장 야영장',cost:null,note:'가격 미확인. 4월 운영 여부 확인'}],
+    chg:['군산 원도심 공영주차장 급속충전(점심 중 충전)','부안읍 공공 급속충전기 — 앱 확인']},
+ 3:{opts:[{n:'몽탄 고향집에서 하룻밤',cost:0,note:'무료. 어머니와 시간 — 가장 추천'},{n:'목포 평화광장 인근 공영주차장 차박',cost:0,note:'무료(추정). 규정 확인'}],
+    chg:['고향집 완속충전(가능하면) 또는 무안·목포 공공 급속충전기']},
+ 4:{opts:[{n:'강진만 생태공원 주차장 차박',cost:0,note:'무료(추정). 야간 주차 허용 여부 확인'},{n:'가우도 인근 주차장',cost:0,note:'무료(추정). 화장실 운영시간 확인'}],
+    chg:['해남읍 공공 급속충전기(점심 중 충전)','강진읍 공공 급속충전기 — 앱 확인']},
+ 5:{opts:[{n:'여수 무슬목 해변 주차장 차박',cost:0,note:'무료(추정). 규정 확인'},{n:'여수 지역 오토캠핑장',cost:null,note:'가격 미확인'}],
+    chg:['나로우주센터 주변 충전기 여부 미확인 → 출발 전 강진에서 80% 이상 충전','순천만습지 주차장 충전기 여부 앱 확인']},
+ 6:{opts:[{n:'통영 미륵도 해안 공영주차장 차박',cost:0,note:'무료(추정). 장소 미확정, 현지 확인'},{n:'통영 오토캠핑장',cost:null,note:'가격 미확인'}],
+    chg:['남해 독일마을 인근 공공 급속충전기 — 앱 확인','통영 공영주차장 급속충전기 — 앱 확인']},
+ 7:{opts:[{n:'부산 찜질방',cost:15000,note:'1.5만원 안팎(추정). 샤워·세탁 해결'},{n:'기장·일광 해변 공영주차장 차박',cost:0,note:'무료(추정). 도심 차박 제한 많음'}],
+    chg:['부산 대형마트·공영주차장 급속충전 — 앱 확인']},
+ 8:{opts:[{n:'강구항·해맞이공원 주차장 차박',cost:0,note:'무료(추정). 규정 확인'},{n:'고래불해수욕장 야영장',cost:null,note:'가격 미확인'}],
+    chg:['경주 공영주차장 급속충전(불국사 관람 중 충전) — 앱 확인','포항·영덕 공공 급속충전기']},
+ 9:{opts:[{n:'강릉 사천·주문진 해변 공영주차장 차박',cost:0,note:'무료(추정). 규정 확인'},{n:'연곡해변 캠핑장',cost:null,note:'가격 미확인'}],
+    chg:['삼척·동해 공공 급속충전기','강릉 공영주차장 급속충전 — 다음날 장거리 대비 90%까지']},
+ 10:{opts:[{n:'귀가 (숙박 없음)',cost:0,note:''}],
+    chg:['속초·고성 공공 급속충전기','영동·중부 고속도로 휴게소 급속충전 1~2회(추정)']},
+};
+
+/* 가계부 계획 SEED (모두 추정) */
+function seedPlan(d, cat){
+  const day = DAYS[d-1];
+  switch(cat){
+    case 'entrance': return ({5:11000,6:3000,9:3000,10:3000})[d] || 0;
+    case 'lunch': return ({3:30000,8:15000})[d] || 12000;
+    case 'snack': return 10000;
+    case 'lodging': return ({7:15000})[d] || 0;
+    case 'charge': return Math.round(day.km * WON_PER_KM / 100) * 100;
+    case 'etc': return ({3:40000,10:20000})[d] || 10000;
+  }
+  return 0;
+}
+
+/* ======================= 상태 · 마이그레이션 ======================= */
+function seedRow(d, r){
+  const [id,time,cat,place,memo,opt] = r;
+  return Object.assign({id,time,cat,place,memo,done:false,result:'',touched:false,seed:true}, opt||{});
+}
+function seedFor(id){
+  for (const day of DAYS) for (const r of day.rows) if (r[0]===id) return seedRow(day.d, r);
+  return null;
+}
+/* 건드리지 않은 SEED 행을 현재 SEED로 맞추고, 새로 생긴 SEED 행(삭제 기록 없는 것)을 추가 */
+function syncSeed(s){
+  for (const day of DAYS){
+    const list = s.rows[day.d];
+    if (!Array.isArray(list)) continue;
+    for (let i=0;i<list.length;i++){
+      const r = list[i];
+      if (!r.seed || r.touched) continue;
+      const fresh = seedFor(r.id);
+      if (fresh) list[i] = Object.assign({}, r, fresh, {done:r.done, result:r.result});
+    }
+    // 구버전에서 넘어온 날처럼 SEED 행이 하나도 없는 날은 사용자 일정이므로 새 SEED 행을 끼워 넣지 않는다
+    if (!list.some(r => r.seed)) continue;
+    for (const sr of day.rows){
+      if (s.deletedSeed.includes(sr[0])) continue;
+      if (!list.some(r => r.id===sr[0])) list.push(seedRow(day.d, sr));
+    }
+  }
+}
+const PATCHES = [
+  {id:'p001-base', run(s){
+    s.schema = 2;
+    if (typeof s.startDate!=='string') s.startDate = DEFAULT_START;
+    s.ui = Object.assign({tab:'map', day:1}, s.ui||{});
+    s.rows = s.rows || {};
+    s.deletedSeed = Array.isArray(s.deletedSeed) ? s.deletedSeed : [];
+    s.lunch = Object.assign({pick:{}, edits:{}}, s.lunch||{});
+    s.lodging = Object.assign({pick:{}}, s.lodging||{});
+    s.ledger = s.ledger || {};
+    s.km = s.km || {};
+    s.notes = s.notes || {};
+  }},
+  /* 구버전(v1) 형식: {version:1, startDate, days:{'1':{items:[{time,type,place,note,done,result}], review}}, expenses:{'1':{'점심':12000}}} */
+  {id:'p002-legacy-v1', run(s){
+    if (!s.days || typeof s.days!=='object') return;
+    for (const [k, v] of Object.entries(s.days)){
+      const d = Number(k); if (!(d>=1&&d<=10) || !v) continue;
+      if (Array.isArray(v.items) && !Array.isArray(s.rows[d])){
+        s.rows[d] = v.items.map((it, i) => ({
+          id:'v1-'+d+'-'+i, time:String(it.time||''), cat:CAT_FROM_LABEL[it.type]||it.type||'sight',
+          place:String(it.place||''), memo:String(it.note||it.memo||''), done:!!it.done,
+          result:String(it.result||''), touched:true, seed:false }));
+      }
+      if (v.review && !s.notes[d]) s.notes[d] = String(v.review);
+    }
+    if (s.expenses && typeof s.expenses==='object'){
+      for (const [k, v] of Object.entries(s.expenses)){
+        const d = Number(k); if (!(d>=1&&d<=10) || !v) continue;
+        for (const [key,label] of LED){
+          const val = v[label] ?? v[key];
+          if (val!=null && val!==''){
+            s.ledger[d] = s.ledger[d] || {};
+            s.ledger[d][key] = Object.assign({}, s.ledger[d][key], {actual:Number(val)||0});
+          }
+        }
+      }
+    }
+    s._legacyV1 = {days:s.days, expenses:s.expenses};   // 원본 보존
+    delete s.days; delete s.expenses; delete s.version;
+  }},
+  {id:'p003-seed-rows', run(s){
+    for (const day of DAYS){
+      if (!Array.isArray(s.rows[day.d])) s.rows[day.d] = day.rows.filter(r=>!s.deletedSeed.includes(r[0])).map(r=>seedRow(day.d,r));
+    }
+  }},
+  {id:'p004-sync-seed-2027a', run(s){ syncSeed(s); }},
+  /* 기기 동기화용 수정 시각(_mt). 이미 사용자가 바꾼 항목에 현재 시각을 찍어 다른 기기의 기본값보다 우선하게 한다 */
+  {id:'p005-sync-mtime', run(s){
+    const t = Date.now(); s._mt = s._mt || {}; s._epoch = s._epoch || 0;
+    const st = k => { if (!s._mt[k]) s._mt[k] = t; };
+    if (s.startDate !== DEFAULT_START) st('start');
+    for (const d in s.notes) st('note:'+d);
+    for (const d in s.km) st('km:'+d);
+    for (const d in s.ledger) for (const c in s.ledger[d]) st('led:'+d+':'+c);
+    for (const d in s.lunch.pick) st('lp:'+d);
+    for (const c in s.lunch.edits) st('le:'+c);
+    for (const d in s.lodging.pick) st('lg:'+d);
+    for (const d in s.rows){ let any = false; for (const r of s.rows[d]) if (r.touched){ st('r:'+r.id); any = true; } if (any) st('ord:'+d); }
+    for (const id of s.deletedSeed) st('r:'+id);
+  }},
+];
+
+/* ======================= 기기 간 동기화: 항목 단위 합치기 =======================
+   항목 키: start · note:일 · km:일 · led:일:항목 · lp:일(점심 선택) · le:가게id(맛집 확인 입력)
+            · lg:일(숙박 선택) · r:행id(일정 행, 삭제는 null) · ord:일(행 순서)
+   데이터를 바꾸는 코드는 반드시 touch(키)를 호출한다. 같은 키는 수정 시각이 늦은 쪽이 남는다.
+   _epoch: 초기화·불러오기 시각. 더 큰 쪽이 상대 기기 데이터를 통째로 대체한다. */
+const clone = o => JSON.parse(JSON.stringify(o));
+function getUnit(s, k){
+  const [t,a,b] = k.split(':');
+  switch(t){
+    case 'start': return s.startDate;
+    case 'note': return s.notes[a];
+    case 'km': return s.km[a];
+    case 'led': return s.ledger[a] && s.ledger[a][b];
+    case 'lp': return s.lunch.pick[a];
+    case 'le': return s.lunch.edits[a];
+    case 'lg': return s.lodging.pick[a];
+    case 'r': for (const d in s.rows){ const r=(s.rows[d]||[]).find(x=>x.id===a); if (r) return {d:Number(d), row:r}; } return null;
+    case 'ord': return (s.rows[a]||[]).map(r=>r.id);
+  }
+  return null;
+}
+function setUnit(s, k, v){
+  const [t,a,b] = k.split(':');
+  const put = (o, key) => { if (v===undefined || v===null) delete o[key]; else o[key] = v; };
+  switch(t){
+    case 'start': if (typeof v==='string') s.startDate = v; break;
+    case 'note': put(s.notes, a); break;
+    case 'km': put(s.km, a); break;
+    case 'led': s.ledger[a] = s.ledger[a] || {}; put(s.ledger[a], b); break;
+    case 'lp': put(s.lunch.pick, a); break;
+    case 'le': put(s.lunch.edits, a); break;
+    case 'lg': put(s.lodging.pick, a); break;
+    case 'r':
+      for (const d in s.rows) s.rows[d] = (s.rows[d]||[]).filter(x=>x.id!==a);
+      if (v){ (s.rows[v.d] = s.rows[v.d] || []).push(v.row); s.deletedSeed = s.deletedSeed.filter(x=>x!==a); }
+      else if (seedFor(a) && !s.deletedSeed.includes(a)) s.deletedSeed.push(a);
+      break;
+  }
+}
+function mergeStates(L, R){
+  const le = L._epoch||0, re = R._epoch||0;
+  if (re > le){ const o = clone(R); o.ui = clone(L.ui); return o; }
+  if (le > re) return clone(L);
+  const out = clone(L), lm = L._mt||{}, rm = R._mt||{};
+  out._mt = Object.assign({}, lm);
+  const ord = {};
+  for (const day of DAYS){ const k='ord:'+day.d; ord[day.d] = (rm[k]||0) > (lm[k]||0) ? getUnit(R,k) : getUnit(L,k); }
+  for (const k of Object.keys(rm)){
+    if ((rm[k]||0) <= (lm[k]||0)) continue;
+    const v = getUnit(R, k);
+    setUnit(out, k, v==null ? null : clone(v));
+    out._mt[k] = rm[k];
+  }
+  for (const d in ord){
+    if (!out.rows[d]) continue;
+    const idx = new Map(ord[d].map((id,i)=>[id,i])), at = id => idx.has(id) ? idx.get(id) : 1e9;
+    out.rows[d].sort((a,b)=>at(a.id)-at(b.id));
+  }
+  return out;
+}
+function touch(...keys){
+  const t = Date.now(); state._mt = state._mt || {};
+  for (const k of keys) state._mt[k] = Math.max(t, (state._mt[k]||0)+1);
+  Sync.dirty();
+}
+function migrate(raw){
+  const s = (raw && typeof raw==='object' && !Array.isArray(raw)) ? raw : {};
+  s.appliedPatches = Array.isArray(s.appliedPatches) ? s.appliedPatches.filter(x=>typeof x==='string') : [];
+  for (const p of PATCHES){
+    if (s.appliedPatches.includes(p.id)) continue;
+    p.run(s);
+    s.appliedPatches.push(p.id);
+  }
+  return s;
+}
+let state;
+function load(){
+  let raw = null;
+  try {
+    const txt = localStorage.getItem(KEY);
+    if (txt) raw = JSON.parse(txt);
+  } catch(e){
+    try { localStorage.setItem(KEY+'.corrupt.'+Date.now(), localStorage.getItem(KEY)||''); } catch(_){}
+    raw = null;
+  }
+  state = migrate(raw);
+  save();
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast('저장 공간이 부족해 저장하지 못했습니다. 백업 후 정리하세요.'); }
+}
+
+/* ---- GitHub 비공개 Gist 동기화 ----
+   토큰·Gist id는 'trip2027.sync' 키에만 둔다. state와 백업 JSON에는 절대 넣지 않는다. */
+const SYNC_KEY = KEY + '.sync';
+const GIST_FILE = 'trip2027.json';
+const GIST_DESC = 'trip2027-sync (2027 전국일주 여행계획표 기기 동기화)';
+const Sync = {
+  cfg:null, status:'off', msg:'', last:0, busy:false, again:false, timer:null, pendingRender:false,
+  loadCfg(){ try { this.cfg = JSON.parse(localStorage.getItem(SYNC_KEY)||'null'); } catch(e){ this.cfg = null; } if (this.on()) this.status = 'idle'; },
+  saveCfg(){ try { if (this.cfg) localStorage.setItem(SYNC_KEY, JSON.stringify(this.cfg)); else localStorage.removeItem(SYNC_KEY); } catch(e){} },
+  on(){ return !!(this.cfg && this.cfg.token && this.cfg.gistId); },
+  async api(path, opt){
+    const r = await fetch('https://api.github.com'+path, Object.assign({cache:'no-store'}, opt||{}, {headers:{
+      'Authorization':'Bearer '+this.cfg.token, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json'}}));
+    if (r.status===401 || r.status===403) throw new Error('토큰이 거부되었습니다 — 만료 여부와 Gists 권한을 확인하세요');
+    if (!r.ok) throw new Error('GitHub 응답 오류 '+r.status);
+    return r.json();
+  },
+  payload(s){ const o = clone(s); delete o.ui; return JSON.stringify(o); },
+  async connect(token){
+    this.cfg = {token:token.trim()}; this.set('busy','연결 중…');
+    try {
+      const list = await this.api('/gists?per_page=100');
+      const g = Array.isArray(list) && list.find(x=>x.files && x.files[GIST_FILE]);
+      if (g) this.cfg.gistId = g.id;
+      else {
+        const c = await this.api('/gists', {method:'POST', body:JSON.stringify({description:GIST_DESC, public:false, files:{[GIST_FILE]:{content:this.payload(state)}}})});
+        this.cfg.gistId = c.id;
+      }
+      this.saveCfg();
+      await this.now();
+      toast(g ? '다른 기기의 기록과 연결했습니다' : '동기화를 켰습니다. 다른 기기도 같은 토큰으로 연결하세요');
+    } catch(e){ this.cfg = null; this.saveCfg(); this.set('error', e.message); toast('연결 실패: '+e.message); }
+  },
+  disconnect(){ clearTimeout(this.timer); this.cfg = null; this.saveCfg(); this.set('off',''); },
+  dirty(){ if (!this.on()) return; clearTimeout(this.timer); this.timer = setTimeout(()=>this.now(), 2000); this.set('pending',''); },
+  async now(){
+    if (!this.on()) return;
+    if (this.busy){ this.again = true; return; }
+    this.busy = true; clearTimeout(this.timer); this.timer = null;
+    try {
+      const g = await this.api('/gists/'+this.cfg.gistId);
+      const f = g.files && g.files[GIST_FILE];
+      let txt = f && f.content;
+      if (f && f.truncated && f.raw_url) txt = await (await fetch(f.raw_url, {cache:'no-store'})).text();
+      let remote = null;
+      try { remote = txt ? migrate(JSON.parse(txt)) : null; } catch(e){ remote = null; }
+      const merged = remote ? mergeStates(state, remote) : clone(state);
+      const out = this.payload(merged);
+      if (!remote || out !== this.payload(remote))
+        await this.api('/gists/'+this.cfg.gistId, {method:'PATCH', body:JSON.stringify({files:{[GIST_FILE]:{content:out}}})});
+      // 요청 중에 고친 내용도 잃지 않도록 현재 state와 한 번 더 합친다
+      const fin = mergeStates(state, merged); fin.ui = state.ui;
+      if (this.payload(fin) !== this.payload(state)){ state = fin; save(); safeRender(); }
+      this.last = Date.now(); this.set('ok','');
+    } catch(e){
+      this.set('error', navigator.onLine===false ? '오프라인 — 인터넷이 연결되면 다시 맞춥니다' : e.message);
+    } finally {
+      this.busy = false;
+      if (this.again){ this.again = false; this.now(); }
+    }
+  },
+  set(st, msg){
+    this.status = st; this.msg = msg;
+    const c = document.getElementById('syncChip'); if (c) c.innerHTML = syncChipHTML();
+    const m = document.getElementById('syncMsg'); if (m) m.textContent = syncStatusText();
+  },
+};
+const isEditing = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox' && a.type!=='radio'); };
+function safeRender(){ if (isEditing()) Sync.pendingRender = true; else render(); }
+function syncStatusText(){
+  const S = Sync;
+  if (!S.on()) return S.status==='error' ? S.msg : '꺼짐';
+  return ({busy:'연결 중…', pending:'변경 사항 올리는 중…', idle:'대기 중',
+    ok:'동기화됨 '+(S.last ? new Date(S.last).toTimeString().slice(0,5) : ''), error:'오류: '+S.msg})[S.status] || '';
+}
+function syncChipHTML(){
+  const on = Sync.on(), err = Sync.status==='error' && on;
+  return `<button type="button" class="chip ${err?'err':''} ${on?'':'off'}" data-tab="backup">☁ ${esc(on ? syncStatusText() : '기기 동기화 꺼짐')}</button>`;
+}
+
+/* ============================ 계산 ============================ */
+function startParts(){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(state.startDate||'');
+  return m ? [Number(m[1]),Number(m[2]),Number(m[3])] : [2027,4,19];
+}
+function dayDate(d){ const [y,m,dd]=startParts(); return new Date(Date.UTC(y,m-1,dd+d-1)); }
+function dayLabel(d){ const t=dayDate(d); return (t.getUTCMonth()+1)+'/'+t.getUTCDate()+'('+WD[t.getUTCDay()]+')'; }
+function weekday(d){ return dayDate(d).getUTCDay(); }
+function rowsOf(d){ return state.rows[d] || []; }
+function progress(d){ const r=rowsOf(d); if(!r.length) return 0; return Math.round(r.filter(x=>x.done).length/r.length*100); }
+function totalProgress(){ let a=0,b=0; for(const day of DAYS){ const r=rowsOf(day.d); a+=r.filter(x=>x.done).length; b+=r.length; } return b?Math.round(a/b*100):0; }
+function candById(id){ for(const k in LUNCH) for(const c of LUNCH[k]) if(c.id===id) return c; return null; }
+function candView(c){ const e=state.lunch.edits[c.id]||{}; return Object.assign({}, c, {
+  price: e.price||c.price, tel: e.tel||'', hours: e.hours||'', note: e.note||'', verify: e.verify||'unv',
+  closed: Array.isArray(e.closed)?e.closed:[] }); }
+function pickedCand(d){ const id=state.lunch.pick[d]; const c=id&&candById(id); return c?candView(c):null; }
+function ledVal(d,cat,kind){
+  const v = state.ledger[d] && state.ledger[d][cat] && state.ledger[d][cat][kind];
+  if (kind==='plan') return (typeof v==='number') ? v : seedPlan(d,cat);
+  return (typeof v==='number') ? v : null;
+}
+function sumLed(kind, d, cat){
+  let t=0; for(const day of DAYS){ if(d&&day.d!==d) continue; for(const [c] of LED){ if(cat&&c!==cat) continue; const v=ledVal(day.d,c,kind); if(v) t+=v; } } return t;
+}
+function warnings(d){
+  const out=[]; const w=weekday(d);
+  for(const r of rowsOf(d)){
+    if(Array.isArray(r.closed) && r.closed.includes(w)) out.push(`${r.place}: ${WD[w]}요일 휴관 — 일정 변경 필요`);
+    if(r.deadline && r.time && r.time > r.deadline) out.push(`${r.place}: 입장마감 ${r.deadline} 이후(${r.time}) 도착 예정`);
+  }
+  const c=pickedCand(d);
+  if(c && c.closed.includes(w)) out.push(`점심 ${c.name}: ${WD[w]}요일 휴무로 표시됨`);
+  return out;
+}
+function lodgeCost(d){ const L=LODGE[d]; const i=state.lodging.pick[d]??0; const o=L.opts[i]||L.opts[0]; return o.cost; }
+function savings(){
+  let known=0, unk=0;
+  for(let d=1; d<=9; d++){ const c=lodgeCost(d); if(c==null) unk++; else known += MOTEL_EST - c; }
+  return {known, unk};
+}
+
+/* ============================ 렌더링 ============================ */
+const esc = s => String(s??'').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const won = n => (n==null ? '가격 미확인' : Number(n).toLocaleString('ko-KR')+'원');
+const TABS = [['map','지도'],['overview','전체현황'],['day','일별·시간대별'],['lunch','맛집(점심)'],['lodge','숙박·충전'],['ledger','가계부'],['notes','결과·소감'],['backup','저장·백업']];
+let armed = null, armTimer = null;
+function twoBtn(act, attrs, label, armLabel, cls){
+  const key = act+':'+(attrs.id||attrs.d||'');
+  const on = armed===key;
+  const a = Object.entries(attrs).map(([k,v])=>` data-${k}="${esc(v)}"`).join('');
+  return `<button type="button" class="btn ${cls||''} ${on?'armed':''}" data-two="1" data-act="${act}"${a} data-key="${esc(key)}">${esc(on?armLabel:label)}</button>`;
+}
+function dayPicker(){
+  return `<div class="daypick" role="group" aria-label="일자 선택">${DAYS.map(day=>`<button type="button" data-act="day" data-d="${day.d}" aria-pressed="${state.ui.day===day.d}">${day.d}일차<br><span class="small">${esc(dayLabel(day.d))}</span></button>`).join('')}</div>`;
+}
+function render(){
+  document.getElementById('syncChip').innerHTML = syncChipHTML();
+  document.getElementById('tabs').innerHTML = TABS.map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${state.ui.tab===k}">${l}</button>`).join('');
+  const f = {map:renderMap, overview:renderOverview, day:renderDay, lunch:renderLunch, lodge:renderLodge, ledger:renderLedger, notes:renderNotes, backup:renderBackup}[state.ui.tab] || renderMap;
+  document.getElementById('main').innerHTML = f();
+}
+
+/* ---- 1. 지도 ---- */
+const OUTLINE = [[37.75,126.55],[37.95,126.75],[38.05,127.0],[38.3,127.5],[38.28,128.0],[38.62,128.35],[38.2,128.62],[37.8,128.92],[37.5,129.12],[37.0,129.42],[36.5,129.44],[36.08,129.58],[35.9,129.5],[35.5,129.42],[35.2,129.25],[35.05,128.95],[34.9,128.6],[34.78,128.4],[34.85,128.05],[34.7,127.8],[34.58,127.6],[34.42,127.4],[34.48,127.1],[34.33,126.75],[34.28,126.52],[34.45,126.33],[34.7,126.28],[34.85,126.36],[35.1,126.35],[35.4,126.45],[35.6,126.48],[35.8,126.6],[36.0,126.64],[36.3,126.53],[36.6,126.28],[36.85,126.15],[37.0,126.4],[37.2,126.62],[37.45,126.6],[37.55,126.56],[37.58,126.36],[37.8,126.36],[37.82,126.55]];
+const P = (lat,lon) => [((lon-125.6)*82).toFixed(1), ((38.9-lat)*100).toFixed(1)];
+function renderMap(){
+  const sel = state.ui.day;
+  const land = OUTLINE.map(([a,b])=>P(a,b).join(',')).join(' ');
+  const [jx,jy] = P(33.38,126.55);
+  let routes='', dots='', lunch='', labels='';
+  const order = DAYS.slice().sort((a,b)=> (a.d===sel)-(b.d===sel));
+  for(const day of order){
+    const pr = progress(day.d), col = COLORS[day.d-1];
+    const pts = day.pts.map(p=>P(p[1],p[2]).join(',')).join(' ');
+    const isSel = day.d===sel;
+    const dash = pr===0 ? 'stroke-dasharray="5 4"' : '';
+    const op = pr===0 ? 0.55 : 1;
+    routes += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${isSel?5:pr===100?4:3}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}" ${dash}><title>${day.d}일차 ${esc(day.title)} · 진척 ${pr}%</title></polyline>`;
+    const end = day.pts[day.pts.length-1]; const [ex,ey]=P(end[1],end[2]);
+    dots += `<circle cx="${ex}" cy="${ey}" r="${isSel?5:3.5}" fill="${pr===100?col:'var(--card)'}" stroke="${col}" stroke-width="2"/>`;
+    if(day.d<10) labels += `<text x="${Number(ex)+6}" y="${Number(ey)+3}">${day.d}·${esc(end[0])}</text>`;
+    const c = pickedCand(day.d) || candView(LUNCH[day.d][0]);
+    const [lx,ly]=P(c.lat,c.lon);
+    const picked = !!state.lunch.pick[day.d];
+    lunch += `<g><rect x="${Number(lx)-5}" y="${Number(ly)-5}" width="10" height="10" rx="2" transform="rotate(45 ${lx} ${ly})" fill="${picked?'#d97706':'var(--card)'}" stroke="#d97706" stroke-width="1.6"/><title>${day.d}일차 점심: ${esc(c.name)}${picked?'':' (미정)'}</title></g>`;
+  }
+  const [sx,sy]=P(37.263,127.029);
+  const svg = `<svg class="map" viewBox="0 0 360 600" role="img" aria-label="한반도 남부 여행 경로 지도">
+    <polygon class="land" points="${land}"/>
+    <ellipse class="land" cx="${jx}" cy="${jy}" rx="26" ry="12"/>
+    <text x="${Number(jx)-12}" y="${Number(jy)+3}">제주</text>
+    <line x1="${P(37.75,126.55).join('" y1="')}" x2="${P(38.62,128.35)[0]}" y2="${P(38.62,128.35)[1]}" stroke="var(--land-line)" stroke-dasharray="2 3"/>
+    ${routes}${dots}${lunch}${labels}
+    <circle cx="${sx}" cy="${sy}" r="6" fill="var(--ink)"/><text x="${Number(sx)+8}" y="${Number(sy)-4}">수원 출발·귀가</text>
+    <text x="10" y="590" style="font-size:8px">인포그래픽용 단순화 지도(축척·해안선 정확하지 않음)</text>
+  </svg>`;
+  const tp = totalProgress();
+  const cards = DAYS.map(day=>{
+    const pr=progress(day.d), c=pickedCand(day.d), w=warnings(day.d);
+    const gm = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(day.gm[0])+'&destination='+encodeURIComponent(day.gm[day.gm.length-1])+(day.gm.length>2?'&waypoints='+encodeURIComponent(day.gm.slice(1,-1).join('|')):'');
+    const end = day.pts[day.pts.length-1];
+    const kakao = 'https://map.kakao.com/link/to/'+encodeURIComponent(end[0])+','+end[1]+','+end[2];
+    return `<div class="dcard ${day.d===sel?'sel':''}" style="border-left-color:${COLORS[day.d-1]}" data-act="mapday" data-d="${day.d}">
+      <div class="t">${day.d}일차 · ${esc(dayLabel(day.d))}</div>
+      <div class="small">${esc(day.title)}</div>
+      <div class="small muted">약 ${day.km}km(추정) · 진척 ${pr}%</div>
+      <div class="bar" style="margin:4px 0"><i style="width:${pr}%;background:${COLORS[day.d-1]}"></i></div>
+      <div class="small">🍴 ${c?esc(c.name):'<span class="muted">점심 미정</span>'}</div>
+      ${w.map(x=>`<div class="bad small">⚠ ${esc(x)}</div>`).join('')}
+      <div class="btnrow small" style="margin-top:4px"><a href="${gm}" target="_blank" rel="noopener">Google Maps 길찾기</a><a href="${kakao}" target="_blank" rel="noopener">카카오맵(도착지)</a></div>
+    </div>`;
+  }).join('');
+  return `<div class="mapgrid">
+    <div class="card"><h2>경로 지도 <span class="muted small">전체 진척 ${tp}%</span></h2>${svg}
+      <div class="legend"><span>━ 진행/완료</span><span>┅ 시작 전</span><span>◆ 점심(채움=확정)</span><span>● 숙박지(채움=완료)</span></div>
+      <p class="muted small">한국에서는 Google Maps 자동차 길찾기가 제한될 수 있어 카카오맵 링크도 함께 둡니다.</p></div>
+    <div><div class="cards">${cards}</div></div>
+  </div>`;
+}
+
+/* ---- 2. 전체현황 ---- */
+function renderOverview(){
+  const planKm = DAYS.reduce((a,d)=>a+d.km,0);
+  const actKm = DAYS.reduce((a,d)=>a+(Number(state.km[d.d])||0),0);
+  const plan = sumLed('plan'), act = sumLed('actual');
+  const pct = Math.min(100, Math.round(act/BUDGET*100));
+  const rows = DAYS.map(day=>{const pr=progress(day.d); return `<tr>
+    <td>${day.d}일차<br><span class="muted small">${esc(dayLabel(day.d))}</span></td>
+    <td class="small">${esc(day.title)}${warnings(day.d).length?' <span class="badge b-unv">경고</span>':''}</td>
+    <td><div class="bar"><i style="width:${pr}%"></i></div><span class="small">${pr}%</span></td>
+    <td class="num small">${day.km}<br><span class="muted">추정</span></td>
+    <td><input type="number" inputmode="numeric" min="0" aria-label="${day.d}일차 실제 km" data-km="${day.d}" value="${esc(state.km[day.d]??'')}" placeholder="실제"></td></tr>`;}).join('');
+  return `<div class="card"><h2>출발일</h2>
+      <div class="btnrow"><input type="date" style="max-width:200px" data-start="1" value="${esc(state.startDate)}" aria-label="출발일">
+      <span class="muted small">기본 2027-04-19(월). 바꾸면 요일·휴관 경고가 다시 계산됩니다.</span></div></div>
+    <div class="kpis" style="margin-bottom:12px">
+      <div class="kpi"><span>전체 진척</span><b>${totalProgress()}%</b></div>
+      <div class="kpi"><span>총 주행거리</span><b>${planKm.toLocaleString()}km</b><span>계획(추정) · 실제 ${actKm.toLocaleString()}km</span></div>
+      <div class="kpi"><span>지출 / 예산</span><b>${won(act)}</b><span>예산 ${won(BUDGET)} · 남음 ${won(BUDGET-act)}</span></div>
+      <div class="kpi"><span>계획 지출(추정)</span><b>${won(plan)}</b><span>여유 ${won(BUDGET-plan)}</span></div>
+    </div>
+    <div class="card"><h2>예산 사용</h2><div class="bar ${act>BUDGET?'over':''}"><i style="width:${pct}%"></i></div>
+      <p class="small muted">실제 ${won(act)} / ${won(BUDGET)} (${Math.round(act/BUDGET*100)}%) · 계획은 가계부 탭에서 수정</p></div>
+    <div class="card"><h2>일별 진행률</h2><table>
+      <colgroup><col style="width:22%"><col><col style="width:20%"><col style="width:13%"><col style="width:20%"></colgroup>
+      <thead><tr><th>일자</th><th>구간</th><th>진행</th><th class="num">km</th><th>실제km</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/* ---- 3. 일별·시간대별 ---- */
+function rowHTML(r){
+  const tags = [];
+  if (r.book) tags.push('<span class="badge b-book">📖 답사기</span>');
+  if (r.lunch) tags.push('<span class="badge b-tel">점심</span>');
+  if (r.touched) tags.push('<span class="badge b-unk">수정됨</span>');
+  return `<div class="row cat-${esc(r.cat)} ${r.done?'done':''}" data-rowid="${esc(r.id)}">
+    <input class="chk" type="checkbox" data-row="${esc(r.id)}" data-f="done" ${r.done?'checked':''} aria-label="완료">
+    <input class="f-time" type="time" data-row="${esc(r.id)}" data-f="time" value="${esc(r.time)}" aria-label="시간">
+    <select class="f-cat" data-row="${esc(r.id)}" data-f="cat" aria-label="구분">${Object.entries(CAT).map(([k,l])=>`<option value="${k}" ${r.cat===k?'selected':''}>${l}</option>`).join('')}</select>
+    <input class="f-place" type="text" data-row="${esc(r.id)}" data-f="place" value="${esc(r.place)}" placeholder="장소" aria-label="장소">
+    <input class="f-memo" type="text" data-row="${esc(r.id)}" data-f="memo" value="${esc(r.memo)}" placeholder="메모" aria-label="메모">
+    <input class="f-res" type="text" data-row="${esc(r.id)}" data-f="result" value="${esc(r.result)}" placeholder="결과 메모" aria-label="결과 메모">
+    <span class="del">${twoBtn('delRow',{id:r.id},'✕','삭제?','sm danger')}</span>
+    ${tags.length?`<div class="tags">${tags.join(' ')}</div>`:''}
+  </div>`;
+}
+function renderDay(){
+  const d = state.ui.day, day = DAYS[d-1], rows = rowsOf(d), w = warnings(d);
+  return `${dayPicker()}
+  <div class="card"><h2>${d}일차 · ${esc(dayLabel(d))} — ${esc(day.title)}</h2>
+    <div class="small muted">약 ${day.km}km(추정) · 진척 ${progress(d)}% · 체크하면 완료로 기록됩니다.</div>
+    <div class="bar" style="margin:6px 0"><i style="width:${progress(d)}%"></i></div>
+    ${w.map(x=>`<div class="bad">⚠ ${esc(x)}</div>`).join('')}
+    <div class="btnrow" style="margin:8px 0">
+      <button type="button" class="btn primary" data-act="addRow">+ 행 추가</button>
+      <button type="button" class="btn" data-act="sortRows">시간순 정렬</button>
+    </div>
+    <div class="rowhead"><span>✓</span><span>시간</span><span>구분</span><span>장소</span><span>메모</span><span>결과 메모</span><span></span></div>
+    <div class="rows" id="rows">${rows.map(rowHTML).join('') || '<p class="muted">행이 없습니다. "+ 행 추가"를 누르세요.</p>'}</div>
+    <p class="muted small">✕는 한 번 더 누르면 삭제됩니다. 시간·메모의 "추정"·"가격 미확인"은 확인 후 고쳐 주세요.</p>
+  </div>`;
+}
+
+/* ---- 4. 맛집 ---- */
+const VERIFY = {unv:['미검증','b-unv'], tel:['전화확인','b-tel'], ok:['방문확인','b-ok']};
+function renderLunch(){
+  const d = state.ui.day, w = weekday(d);
+  const list = LUNCH[d].map(candView).map(c=>{
+    const picked = state.lunch.pick[d]===c.id;
+    const closedToday = c.closed.includes(w);
+    const [vl,vc] = VERIFY[c.verify]||VERIFY.unv;
+    return `<div class="cand ${picked?'picked':''}">
+      <div class="btnrow" style="justify-content:space-between"><b>${esc(c.name)}</b>
+        <button type="button" class="badge ${vc}" style="border:0;cursor:pointer" data-act="verify" data-c="${c.id}" title="눌러서 검증 단계 변경">${vl}</button></div>
+      ${closedToday?`<div class="bad">⚠ ${esc(dayLabel(d))} ${WD[w]}요일은 휴무로 표시됨 — 다른 후보를 고르세요</div>`:''}
+      ${c.closed.length===0?'<div class="warn small">휴무 요일 미확인 — 방문 전 전화 확인</div>':''}
+      <div class="meta">
+        <span>메뉴</span><span>${esc(c.menu)}</span>
+        <span>가격</span><span>${esc(c.price)}</span>
+        <span>주소</span><span>${esc(c.addr)}</span>
+        <span>전화</span><span>${c.tel?esc(c.tel):'<span class="muted">전화 미확인</span>'}</span>
+        <span>영업시간</span><span>${c.hours?esc(c.hours):'<span class="muted">영업시간 미확인</span>'}</span>
+        <span>후기 요약</span><span>${esc(c.review)}${c.note?' · '+esc(c.note):''}</span>
+      </div>
+      <div class="small muted">휴무 요일(눌러서 표시)</div>
+      <div class="wk">${[...WD].map((ch,i)=>`<button type="button" data-act="closed" data-c="${c.id}" data-w="${i}" aria-pressed="${c.closed.includes(i)}">${ch}</button>`).join('')}</div>
+      <div class="edit3">
+        <input type="text" data-lunch="${c.id}" data-f="price" value="${esc(state.lunch.edits[c.id]?.price||'')}" placeholder="확인한 가격" aria-label="확인한 가격">
+        <input type="text" data-lunch="${c.id}" data-f="tel" value="${esc(c.tel)}" placeholder="확인한 전화" aria-label="확인한 전화">
+        <input type="text" data-lunch="${c.id}" data-f="hours" value="${esc(c.hours)}" placeholder="확인한 영업시간" aria-label="확인한 영업시간">
+      </div>
+      <div class="btnrow" style="margin-top:8px">
+        <button type="button" class="btn ${picked?'':'primary'}" data-act="pickLunch" data-d="${d}" data-c="${c.id}">${picked?'✓ 선택됨':'이 가게로 정하기'}</button>
+        <a class="small" href="https://map.kakao.com/link/search/${encodeURIComponent(c.name.replace(/\(.*?\)/g,''))}" target="_blank" rel="noopener">카카오맵 검색</a>
+      </div>
+    </div>`;}).join('');
+  return `${dayPicker()}
+  <div class="card"><h2>${d}일차 점심 후보 · ${esc(dayLabel(d))}</h2>
+    <p class="warn small">모든 후보는 AI 기억 기반 <b>미검증</b> 정보입니다. 폐업·이전·가격 변동이 있을 수 있으니 전화·지도앱으로 확인 후 배지를 바꿔 주세요. 1인 여행이라 "2인 이상 주문"인지 꼭 확인하세요.</p>
+    ${list}</div>`;
+}
+
+/* ---- 5. 숙박·충전 ---- */
+function renderLodge(){
+  const sv = savings();
+  const cards = DAYS.map(day=>{
+    const L = LODGE[day.d], pick = state.lodging.pick[day.d]??0;
+    const kwh = Math.round(day.km/5);
+    return `<div class="card lodge"><h3>${day.d}일차 · ${esc(dayLabel(day.d))} <span class="muted small">${esc(day.pts[day.pts.length-1][0])}</span></h3>
+      ${L.opts.map((o,i)=>`<label><input type="radio" name="lodge${day.d}" data-lodge="${day.d}" value="${i}" ${pick===i?'checked':''}>
+        <span><b>${esc(o.n)}</b> <span class="badge ${o.cost==null?'b-unk':'b-est'}">${o.cost==null?'가격 미확인':o.cost===0?'무료(추정)':won(o.cost)+' 추정'}</span><br><span class="small muted">${esc(o.note)}</span></span></label>`).join('')}
+      <div class="small"><b>⚡ 급속충전</b> · 주행 약 ${day.km}km → 약 ${kwh}kWh · ${won(seedPlan(day.d,'charge'))} <span class="badge b-est">추정</span></div>
+      <ul class="small" style="margin:4px 0 0;padding-left:18px">${L.chg.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    </div>`;}).join('');
+  return `<div class="card"><h2>숙박 절감 추정</h2>
+    <p>모텔 1박 ${won(MOTEL_EST)}(추정) × 9박 대비 <b>${won(sv.known)}</b> 절감 <span class="badge b-est">추정</span>${sv.unk?` <span class="small muted">(가격 미확인 ${sv.unk}박 제외)</span>`:''}</p>
+    <p class="muted small">차박 규정(야영·취사 금지, 야간 주차 제한)은 지자체마다 다르니 현장 표지판과 지자체 공지를 확인하세요. 충전기 위치·출력은 환경부 무공해차 통합누리집 또는 충전 앱에서 실시간으로 확인하세요. 충전 단가는 kWh당 약 400원 가정(추정).</p></div>
+    <div class="grid2">${cards}</div>`;
+}
+
+/* ---- 6. 가계부 ---- */
+function ledgerSummaryHTML(){
+  const rows = LED.map(([c,l])=>{const p=sumLed('plan',0,c), a=sumLed('actual',0,c); return `<tr><td>${l}</td><td class="num">${won(p)}</td><td class="num">${won(a)}</td><td class="num" style="color:${a>p?'var(--bad)':'var(--ok)'}">${(p-a).toLocaleString()}</td></tr>`;}).join('');
+  const P=sumLed('plan'), A=sumLed('actual');
+  return `<table><colgroup><col style="width:22%"><col><col><col style="width:24%"></colgroup>
+    <thead><tr><th>항목</th><th class="num">계획(추정)</th><th class="num">실제</th><th class="num">차이</th></tr></thead>
+    <tbody>${rows}<tr><th>합계</th><th class="num">${won(P)}</th><th class="num">${won(A)}</th><th class="num">${(P-A).toLocaleString()}</th></tr>
+    <tr><td>예산</td><td class="num">${won(BUDGET)}</td><td class="num">남음 ${won(BUDGET-A)}</td><td></td></tr></tbody></table>`;
+}
+function ledgerDayTotal(d){ return `계획 ${won(sumLed('plan',d))} · 실제 ${won(sumLed('actual',d))}`; }
+function renderLedger(){
+  const cards = DAYS.map(day=>`<div class="card"><h3>${day.d}일차 · ${esc(dayLabel(day.d))}</h3>
+    <div class="ledday"><span class="h">항목</span><span class="h">계획(추정)</span><span class="h">실제</span>
+    ${LED.map(([c,l])=>{const pv=state.ledger[day.d]?.[c]?.plan; const av=ledVal(day.d,c,'actual');
+      return `<span class="small">${l}</span>
+      <input type="number" inputmode="numeric" min="0" step="100" data-led="${day.d}" data-cat="${c}" data-kind="plan" value="${typeof pv==='number'?pv:''}" placeholder="${seedPlan(day.d,c).toLocaleString()}" aria-label="${day.d}일차 ${l} 계획">
+      <input type="number" inputmode="numeric" min="0" step="100" data-led="${day.d}" data-cat="${c}" data-kind="actual" value="${av??''}" placeholder="실제" aria-label="${day.d}일차 ${l} 실제">`;}).join('')}
+    </div><div class="small" style="margin-top:6px" id="ledday-${day.d}">${ledgerDayTotal(day.d)}</div></div>`).join('');
+  return `<div class="card"><h2>합계</h2><div id="ledSummary">${ledgerSummaryHTML()}</div>
+    <p class="muted small">계획 칸이 비어 있으면 회색 추정값을 씁니다(충전 = km × ${WON_PER_KM}원 추정). 3일차 "기타"는 어머니와 낙지 저녁(추정).</p></div>
+    <div class="ledcards">${cards}</div>`;
+}
+
+/* ---- 7. 결과·소감 ---- */
+function renderNotes(){
+  return `<div class="grid2">${DAYS.map(day=>{
+    const res = rowsOf(day.d).filter(r=>r.result).map(r=>`<li>${esc(r.time)} ${esc(r.place)} — ${esc(r.result)}</li>`).join('');
+    return `<div class="card"><h3>${day.d}일차 · ${esc(dayLabel(day.d))} <span class="muted small">${esc(day.title)}</span></h3>
+      ${res?`<ul class="small" style="margin:0 0 6px;padding-left:18px">${res}</ul>`:''}
+      <textarea data-note="${day.d}" placeholder="오늘의 소감 · 힐링 포인트 · 답사기에서 떠올린 문장" aria-label="${day.d}일차 소감">${esc(state.notes[day.d]||'')}</textarea></div>`;}).join('')}</div>`;
+}
+
+/* ---- 8. 저장·백업 ---- */
+let pendingImport = null;
+function syncCardHTML(){
+  const S = Sync;
+  if (S.on()) return `<div class="card"><h2>기기 간 자동 동기화</h2>
+    <div class="okbox">켜짐 — 같은 토큰으로 연결한 아이폰·아이패드끼리 입력이 자동으로 맞춰집니다.</div>
+    <p class="small">상태: <span id="syncMsg">${esc(syncStatusText())}</span></p>
+    <div class="btnrow"><button type="button" class="btn primary" data-act="syncNow">지금 동기화</button>
+    ${twoBtn('syncOff',{},'이 기기 연결 해제','한 번 더 누르면 해제','danger')}</div>
+    <p class="small muted">앱을 열 때, 다시 화면에 돌아올 때, 1분마다, 입력 2초 뒤에 자동으로 맞춥니다. 서로 다른 항목은 둘 다 남고, 같은 항목은 나중에 고친 쪽이 남습니다. 초기화·불러오기는 다른 기기에도 그대로 덮어씁니다.</p>
+    <p class="small muted">저장 위치: 내 GitHub 비공개 Gist(${esc(S.cfg.gistId)}). 연결을 해제해도 이 기기의 입력과 Gist의 데이터는 남습니다.</p></div>`;
+  return `<div class="card"><h2>기기 간 자동 동기화</h2>
+    <p class="small">아이폰과 아이패드에서 <b>같은 GitHub 토큰</b>으로 한 번씩 연결하면, 이후 입력이 자동으로 합쳐집니다. 저장 위치는 내 GitHub 계정의 비공개 Gist입니다.</p>
+    ${S.status==='error' ? `<div class="bad">${esc(S.msg)}</div>` : ''}
+    <input type="password" id="syncToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GitHub 토큰 (github_pat_… 또는 ghp_…)" aria-label="GitHub 토큰">
+    <div class="btnrow" style="margin-top:8px"><button type="button" class="btn primary" data-act="syncConnect">연결</button></div>
+    <details style="margin-top:8px"><summary class="small">토큰 만드는 방법 (처음 한 번, PC에서 하면 편합니다)</summary>
+      <ol class="small" style="padding-left:18px">
+        <li>github.com 로그인 → 오른쪽 위 프로필 사진 → Settings → 왼쪽 맨 아래 Developer settings</li>
+        <li>Personal access tokens → Fine-grained tokens → Generate new token</li>
+        <li>Expiration: 여행이 끝난 뒤 날짜 (예: 2027-06-30)</li>
+        <li>Permissions → Account permissions → <b>Gists: Read and write</b> 하나만 설정 (저장소 권한은 필요 없음)</li>
+        <li>Generate token → 나온 토큰을 복사해 아이폰·아이패드 각각 이 칸에 붙여 넣고 "연결"</li>
+      </ol>
+      <p class="small muted">Classic 토큰을 쓸 경우 <b>gist</b> 범위 하나만 체크하세요. 토큰은 이 기기에만 저장되고 백업 JSON에는 들어가지 않습니다. 기기를 잃어버리면 GitHub에서 토큰을 삭제(Delete)하세요. claude.ai 페이지에서는 보안 정책 때문에 동기화가 동작하지 않으니 GitHub Pages 주소(홈 화면 아이콘)에서 쓰세요.</p>
+    </details></div>`;
+}
+function renderBackup(){
+  return syncCardHTML() + `<div class="card"><h2>백업 저장</h2>
+    <p class="small muted">입력은 이 기기 브라우저(localStorage)에 자동 저장됩니다. 기기 변경·브라우저 정리에 대비해 가끔 JSON으로 저장하세요.</p>
+    <div class="btnrow"><button type="button" class="btn primary" data-act="export">JSON 파일로 저장</button>
+    <button type="button" class="btn" data-act="copyJson">JSON 복사</button>
+    <button type="button" class="btn" data-act="showJson">JSON 텍스트 보기</button></div>
+    <p class="small muted">파일 저장이 막힌 환경(아이패드 앱 안, claude.ai 페이지)에서는 "JSON 복사" 후 메모 앱 등에 붙여 넣어 보관하세요.</p>
+    <textarea id="jsonOut" readonly style="display:none;margin-top:8px" aria-label="백업 JSON"></textarea></div>
+  <div class="card"><h2>불러오기</h2>
+    <p class="small muted">구버전 백업도 자동 변환됩니다. 불러오면 현재 입력을 덮어씁니다.</p>
+    <input type="file" accept="application/json,.json" data-act="importFile" aria-label="백업 파일 선택">
+    <textarea id="jsonIn" style="margin-top:8px" placeholder="또는 JSON 텍스트 붙여넣기" aria-label="JSON 붙여넣기"></textarea>
+    <div class="btnrow" style="margin-top:8px"><button type="button" class="btn" data-act="checkJson">붙여넣은 내용 확인</button></div>
+    <div id="importInfo">${pendingImport?importInfoHTML():''}</div></div>
+  <div class="card"><h2>초기화</h2><p class="small muted">모든 입력을 지우고 기본 계획으로 되돌립니다. 먼저 백업하세요.</p>
+    ${twoBtn('reset',{},'전체 초기화','한 번 더 누르면 초기화','danger')}</div>
+  <p class="muted small">적용된 패치: ${esc(state.appliedPatches.join(', '))}</p>`;
+}
+function importInfoHTML(){
+  const s = pendingImport; const n = Object.values(s.rows||{}).reduce((a,r)=>a+(Array.isArray(r)?r.length:0),0);
+  return `<div class="okbox">확인됨: 출발일 ${esc(s.startDate)}, 일정 ${n}행, 소감 ${Object.keys(s.notes||{}).length}일</div>${twoBtn('applyImport',{},'불러오기 적용','한 번 더 누르면 덮어쓰기','primary')}`;
+}
+function parseImport(text){
+  try { const raw = JSON.parse(text); if(!raw || typeof raw!=='object' || Array.isArray(raw)) throw 0;
+    pendingImport = migrate(JSON.parse(JSON.stringify(raw))); }
+  catch(e){ pendingImport = null; toast('JSON 형식이 아닙니다'); }
+  const box = document.getElementById('importInfo'); if(box) box.innerHTML = pendingImport?importInfoHTML():'';
+}
+
+/* ============================ 이벤트 ============================ */
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2500); }
+function findRow(id){ for(const k in state.rows){ const r=(state.rows[k]||[]).find(x=>x.id===id); if(r) return r; } return null; }
+function uid(){ return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-tab],[data-act]'); if(!t) return;
+  if (t.dataset.tab){ state.ui.tab=t.dataset.tab; armed=null; save(); render(); window.scrollTo(0,0); return; }
+  const act = t.dataset.act;
+  if (t.tagName==='INPUT' && t.type==='file') return;
+  if (t.dataset.two){
+    const key = t.dataset.key;
+    if (armed!==key){ armed=key; clearTimeout(armTimer); armTimer=setTimeout(()=>{armed=null; render();},4000); render(); return; }
+    armed=null; clearTimeout(armTimer);
+  }
+  const d = Number(t.dataset.d);
+  switch(act){
+    case 'day': state.ui.day=d; break;
+    case 'mapday': if(e.target.closest('a')) return; state.ui.day=d; break;
+    case 'addRow': { const id=uid(); rowsOf(state.ui.day).push({id,time:'',cat:'sight',place:'',memo:'',done:false,result:'',touched:true,seed:false});
+      state.rows[state.ui.day]=rowsOf(state.ui.day); touch('r:'+id,'ord:'+state.ui.day); save(); render(); const el=document.querySelector(`[data-row="${id}"][data-f="place"]`); if(el) el.focus(); return; }
+    case 'delRow': { const id=t.dataset.id; for(const k in state.rows){ const i=state.rows[k].findIndex(r=>r.id===id); if(i>=0){ if(state.rows[k][i].seed && !state.deletedSeed.includes(id)) state.deletedSeed.push(id); state.rows[k].splice(i,1); touch('r:'+id,'ord:'+k);} } toast('삭제했습니다'); break; }
+    case 'sortRows': rowsOf(state.ui.day).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')); touch('ord:'+state.ui.day); toast('시간순으로 정렬했습니다'); break;
+    case 'pickLunch': { const c=candView(candById(t.dataset.c)); state.lunch.pick[d]=c.id; touch('lp:'+d);
+      const r=rowsOf(d).find(x=>x.lunch);
+      if(r){ r.place='점심: '+c.name; r.memo=c.menu+' · '+c.price; r.touched=true; touch('r:'+r.id); toast('점심을 정하고 일정에 반영했습니다'); }
+      else toast('점심을 정했습니다(일정에 점심 행이 없어 반영하지 않음)');
+      break; }
+    case 'verify': { const id=t.dataset.c; const e2=state.lunch.edits[id]=state.lunch.edits[id]||{}; const order=['unv','tel','ok']; e2.verify=order[(order.indexOf(e2.verify||'unv')+1)%3]; touch('le:'+id); break; }
+    case 'closed': { const id=t.dataset.c, w=Number(t.dataset.w); const e2=state.lunch.edits[id]=state.lunch.edits[id]||{}; const s=new Set(e2.closed||[]); s.has(w)?s.delete(w):s.add(w); e2.closed=[...s].sort(); touch('le:'+id); break; }
+    case 'export': { const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='trip2027-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); toast('백업 파일 저장을 요청했습니다. 안 되면 "JSON 복사"를 쓰세요'); return; }
+    case 'copyJson': { const txt=JSON.stringify(state); const show=()=>{ const o=document.getElementById('jsonOut'); o.style.display='block'; o.value=txt; o.select(); toast('복사가 막혀 있어 아래 텍스트를 직접 복사하세요'); };
+      try { navigator.clipboard.writeText(txt).then(()=>toast('백업 JSON을 복사했습니다'), show); } catch(err){ show(); } return; }
+    case 'showJson': { const o=document.getElementById('jsonOut'); o.style.display='block'; o.value=JSON.stringify(state); o.select(); return; }
+    case 'checkJson': parseImport(document.getElementById('jsonIn').value); return;
+    case 'applyImport': if(!pendingImport) return; pendingImport.ui.tab=state.ui.tab; state=pendingImport; pendingImport=null; state._epoch=Date.now(); Sync.dirty(); toast('불러왔습니다'); break;
+    case 'reset': { const tab=state.ui.tab; state=migrate(null); state.ui.tab=tab; state._epoch=Date.now(); Sync.dirty(); toast('초기화했습니다'); break; }
+    case 'syncConnect': { const v=(document.getElementById('syncToken')||{}).value||''; if(!v.trim()){ toast('토큰을 붙여 넣으세요'); return; } Sync.connect(v).then(render); render(); return; }
+    case 'syncNow': Sync.now().then(()=>{ toast(Sync.status==='ok'?'동기화했습니다':'동기화 실패: '+Sync.msg); render(); }); return;
+    case 'syncOff': Sync.disconnect(); toast('이 기기의 동기화를 껐습니다'); break;
+    default: return;
+  }
+  save(); render();
+});
+document.addEventListener('input', e=>{
+  const t = e.target, ds = t.dataset;
+  if (ds.row && t.type!=='checkbox' && t.tagName!=='SELECT'){ const r=findRow(ds.row); if(!r) return; r[ds.f]=t.value; r.touched=true; touch('r:'+r.id); save(); return; }
+  if (ds.lunch){ const e2=state.lunch.edits[ds.lunch]=state.lunch.edits[ds.lunch]||{}; e2[ds.f]=t.value.trim(); touch('le:'+ds.lunch); save(); return; }
+  if (ds.led){ const d=Number(ds.led); state.ledger[d]=state.ledger[d]||{}; const cell=state.ledger[d][ds.cat]=state.ledger[d][ds.cat]||{};
+    if(t.value===''||isNaN(Number(t.value))) delete cell[ds.kind]; else cell[ds.kind]=Math.max(0,Number(t.value));
+    touch('led:'+d+':'+ds.cat); save(); const s=document.getElementById('ledSummary'); if(s) s.innerHTML=ledgerSummaryHTML(); const dd=document.getElementById('ledday-'+d); if(dd) dd.textContent=ledgerDayTotal(d); return; }
+  if (ds.km){ if(t.value==='') delete state.km[ds.km]; else state.km[ds.km]=Math.max(0,Number(t.value)||0); touch('km:'+ds.km); save(); return; }
+  if (ds.note){ state.notes[ds.note]=t.value; touch('note:'+ds.note); save(); return; }
+});
+document.addEventListener('change', e=>{
+  const t = e.target, ds = t.dataset;
+  if (ds.row && (t.type==='checkbox' || t.tagName==='SELECT')){ const r=findRow(ds.row); if(!r) return; r[ds.f]= t.type==='checkbox'?t.checked:t.value; r.touched=true; touch('r:'+r.id); save(); render(); return; }
+  if (ds.row && ds.f==='time'){ render(); return; }   // 경고 재계산
+  if (ds.lodge){ state.lodging.pick[ds.lodge]=Number(t.value); touch('lg:'+ds.lodge); save(); render(); return; }
+  if (ds.start){ if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)){ state.startDate=t.value; touch('start'); save(); render(); } return; }
+  if (ds.km){ render(); return; }
+  if (ds.act==='importFile' && t.files && t.files[0]){ const fr=new FileReader(); fr.onload=()=>parseImport(String(fr.result)); fr.readAsText(t.files[0]); }
+});
+
+document.addEventListener('focusout', ()=>setTimeout(()=>{ if (Sync.pendingRender && !isEditing()){ Sync.pendingRender=false; render(); } }, 0));
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible') Sync.now(); else if (Sync.timer) Sync.now(); });
+window.addEventListener('online', ()=>Sync.now());
+window.addEventListener('pagehide', ()=>{ if (Sync.timer) Sync.now(); });
+setInterval(()=>{ if (document.visibilityState==='visible') Sync.now(); }, 60000);
+
+Sync.loadCfg();
+load();
+render();
+Sync.now();
+</script>
+</body>
+</html>

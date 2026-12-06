@@ -52,6 +52,8 @@ header{background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:
 .hsub{display:flex;align-items:center;gap:10px;margin-top:4px;min-width:0}
 .hd .now{color:var(--sub);font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hd .now b{color:var(--text)}
+.hrows{display:grid;grid-template-columns:auto minmax(40px,170px) auto;column-gap:10px;row-gap:3px;align-items:center;justify-content:start;margin-top:4px}
+.hrows .hsub{display:contents}
 .hbar{flex:1 1 auto;max-width:170px;min-width:40px;height:6px;border-radius:99px;background:var(--grid);position:relative}
 .hbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 10px var(--glow)}
 .hbar>i::after{content:"";position:absolute;right:-4px;top:-2px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
@@ -186,7 +188,7 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
 .ios-group{background:var(--surface);border:1px solid var(--glass-bd);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px -18px var(--glow),inset 0 1px 0 rgba(255,255,255,.05)}
 .ios-row{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;font-size:19px;color:var(--text);position:relative;cursor:text}
 .ios-row+.ios-row::before,.chips+.ios-row::before{content:"";position:absolute;top:0;left:16px;right:16px;border-top:1px solid var(--line)}
-.ios-row>span{flex:0 0 auto;width:62px;font-weight:700}
+.ios-row>span{flex:0 0 auto;min-width:62px;font-weight:700;white-space:nowrap}
 .ios-row>.ico{flex:0 0 auto;margin-right:-2px;color:var(--sub)}
 .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
 .ico .f{fill:currentColor;stroke:none}
@@ -211,7 +213,7 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
 .ios-btn:active{opacity:.8}
 @media (max-height:720px){.ios-row{min-height:44px;font-size:17px}.ios-row input,.ios-row select{font-size:19px;padding:8px 0}.ios-btn{padding:12px;margin-top:8px}.ios-info{margin-top:6px;padding:6px 10px;font-size:12.5px}.chips{padding-bottom:8px}.chip{min-height:32px;padding:3px 11px;font-size:14px}.hd h1{font-size:19px}}
 @media (max-height:600px){.ios-row{min-height:40px}.ios-row input,.ios-row select{font-size:18px;padding:6px 0}.chip{min-height:30px;padding:2px 10px;font-size:13px}.chips{padding-bottom:6px;margin-top:-2px}.ios-info{display:none}.hd{padding-top:8px}.hd h1{font-size:17px}}
-@media (max-width:370px){.ios-row>span{width:52px}.chips{padding-left:16px}.hcar{display:none}}
+@media (max-width:370px){.hrows{grid-template-columns:auto minmax(40px,1fr)}.hd .now{font-size:12.5px}.ios-row>span{min-width:0}.ios-row em{font-size:15px}.chips{padding-left:16px}.hcar{display:none}}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .prow:last-child{border-bottom:0}
 .chk{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--sub);white-space:nowrap}
@@ -221,7 +223,7 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
 </head>
 <body>
 <header>
-  <div class="hd"><h1>아이오닉6 차계부</h1><div class="hsub"><span class="now" id="nowKm"></span><span class="hbar" aria-hidden="true"><i id="hbarI"></i></span><svg class="hcar" viewBox="0 0 46 23" aria-hidden="true"><path fill="currentColor" d="M2 15.5c0-1.6.9-2.6 2.6-3.1l6-1.6c2.6-2.6 6.2-4.6 11.6-4.6 5.2 0 9 1.6 12.6 4.4l5.6.9c2 .4 3.3 1.6 3.3 3.4v2.4c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2z"/><path fill="currentColor" opacity=".45" d="M14 10.6c2.4-2 5-3 8.4-3v3.2zM24 7.6c3.4.1 6 1.1 8.4 3.1H24z"/><circle cx="12" cy="17.6" r="3.4" fill="#0b1626" stroke="currentColor" stroke-width="1.4"/><circle cx="35" cy="17.6" r="3.4" fill="#0b1626" stroke="currentColor" stroke-width="1.4"/></svg></div></div>
+  <div class="hd"><h1>아이오닉6 차계부</h1><div class="hrows"><div class="hsub"><span class="now" id="nowKm"></span><span class="hbar" aria-hidden="true"><i id="hbarI"></i></span><svg class="hcar" viewBox="0 0 46 23" aria-hidden="true"><path fill="currentColor" d="M2 15.5c0-1.6.9-2.6 2.6-3.1l6-1.6c2.6-2.6 6.2-4.6 11.6-4.6 5.2 0 9 1.6 12.6 4.4l5.6.9c2 .4 3.3 1.6 3.3 3.4v2.4c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2z"/><path fill="currentColor" opacity=".45" d="M14 10.6c2.4-2 5-3 8.4-3v3.2zM24 7.6c3.4.1 6 1.1 8.4 3.1H24z"/><circle cx="12" cy="17.6" r="3.4" fill="#0b1626" stroke="currentColor" stroke-width="1.4"/><circle cx="35" cy="17.6" r="3.4" fill="#0b1626" stroke="currentColor" stroke-width="1.4"/></svg></div><div class="hsub hsub2"><span class="now" id="monKm"></span><span class="hbar" aria-hidden="true"><i id="hbarM"></i></span><svg class="hcar" viewBox="0 0 46 23" aria-hidden="true"><path fill="currentColor" d="M2 15.5c0-1.6.9-2.6 2.6-3.1l6-1.6c2.6-2.6 6.2-4.6 11.6-4.6 5.2 0 9 1.6 12.6 4.4l5.6.9c2 .4 3.3 1.6 3.3 3.4v2.4c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2z"/><path fill="currentColor" opacity=".45" d="M14 10.6c2.4-2 5-3 8.4-3v3.2zM24 7.6c3.4.1 6 1.1 8.4 3.1H24z"/><circle cx="12" cy="17.6" r="3.4" fill="#0b1626" stroke="currentColor" stroke-width="1.4"/><circle cx="35" cy="17.6" r="3.4" fill="#0b1626" stroke="currentColor" stroke-width="1.4"/></svg></div></div></div>
   <nav class="tabs" id="tabs" aria-label="탭"></nav>
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="gs0"/><stop offset="1" class="gs1"/></linearGradient><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="gs2"/><stop offset="1" class="gs3"/></linearGradient><linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="gs0"/><stop offset="1" class="gs1"/></linearGradient></defs></svg>
@@ -280,6 +282,7 @@ const ICONS = {
   cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.5"/>',
   gauge: '<path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0"/><path d="M12 16.5l4-5"/><circle cx="12" cy="16.5" r="1.4"/>',
   batt: '<rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3"/><path d="M11.6 8.8 8.8 12.4h3.8l-2.6 3.4"/>',
+  tag: '<path d="M3.5 12.2V5a1.5 1.5 0 0 1 1.5-1.5h7.2l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-7 7a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.5"/>',
   card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
   pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   info: '<circle class="f" cx="12" cy="12" r="10"/><path d="M12 11v5.5M12 7.6v.1" style="stroke:var(--card)" stroke-width="2.2"/>',
@@ -327,8 +330,8 @@ const hasDraft = () => !!(draft.q || draft.m);
 function captureDraft(form) {
   if (form.id === 'qf') {
     const g = n => form.elements[n].value;
-    const q = { date: g('date'), km: g('km').trim(), kwh: g('kwh').trim(), cost: g('cost').trim(), place: g('place') };
-    draft.q = (q.km || q.kwh || q.cost) ? q : undefined;
+    const q = { date: g('date'), km: g('km').trim(), kwh: g('kwh').trim(), cost: g('cost').trim(), unit: g('unit').trim(), place: g('place') };
+    draft.q = (q.km || q.kwh || q.cost || (q.unit && numIn(q.unit) !== S.settings.unitPrice)) ? q : undefined;
   } else if (form.id === 'mf' && UI.form) {
     const f = {};
     form.querySelectorAll('[name]').forEach(el => { f[el.name] = el.value; });
@@ -709,6 +712,8 @@ function plabel(mode, a, b, short) {
   if (mode === 'month') return short ? `${String(p.y).slice(2)}.${pad(p.m + 1)}` : `${p.y}년 ${p.m + 1}월`;
   return p.y + (short ? '' : '년');
 }
+// 빠른 입력의 충전단가: 비우거나 잘못 넣으면 설정 단가
+const qUnit = u => { const n = numIn(u); return n && n > 0 ? n : S.settings.unitPrice; };
 function quickForm() {
   const sp = S.settings, q = draft.q || {};
   const v = k => q[k] == null ? '' : esc(q[k]);
@@ -721,11 +726,12 @@ function quickForm() {
     <label class="ios-row">${ico('gauge')}<span>계기판</span><input name="km" inputmode="numeric" value="${v('km')}" placeholder="${esc(N(D.cur))}" enterkeyhint="next"><em>km</em></label>
     <label class="ios-row">${ico('batt')}<span>충전량</span><input name="kwh" inputmode="decimal" value="${v('kwh')}" placeholder="0" enterkeyhint="next"><em>kWh</em></label>
     <div class="chips" role="group" aria-label="충전량 더하기">${[10, 20, 50].map(n => `<button type="button" class="chip sq" data-act="kadd" data-v="${n}">+${n}</button>`).join('')}</div>
-    <label class="ios-row">${ico('card')}<span>충전비</span><input name="cost" inputmode="numeric" value="${v('cost')}" placeholder="${k ? '자동 ' + esc(N(Math.round(k * sp.unitPrice))) : '자동 계산'}" enterkeyhint="done"><em>원</em></label>
+    <label class="ios-row">${ico('tag')}<span>충전단가</span><input name="unit" inputmode="numeric" value="${q.unit != null && q.unit !== '' ? esc(q.unit) : esc(sp.unitPrice)}" placeholder="${esc(sp.unitPrice)}" enterkeyhint="next"><em>원/kWh</em></label>
+    <label class="ios-row">${ico('card')}<span>충전비</span><input name="cost" inputmode="numeric" value="${v('cost')}" placeholder="${k ? '자동 ' + esc(N(Math.round(k * qUnit(q.unit)))) : '자동 계산'}" enterkeyhint="done"><em>원</em></label>
     <label class="ios-row">${ico('pin')}<span>장소</span><select name="place" aria-label="충전 장소">${opts}</select><em class="chev" aria-hidden="true">›</em></label>
     <div class="chips" role="group" aria-label="자주 쓰는 장소">${names.slice(0, 4).map(p => `<button type="button" class="chip${p === curPlace ? ' on' : ''}" data-act="qplace" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div>
   </div>
-  <div class="ios-info">${ico('info')}<span>충전량을 비우면 주행거리만 저장 · 충전비를 비우면 kWh × ${esc(N(sp.unitPrice))}원</span></div>
+  <div class="ios-info">${ico('info')}<span>충전량을 비우면 주행거리만 저장 · 충전비를 비우면 kWh × 충전단가(기본 ${esc(N(sp.unitPrice))}원)</span></div>
   <div id="qmsg"></div>
   <button class="ios-btn" type="submit">저장</button>
   <button class="ios-sub" type="button" data-act="add" data-v="service">+ 정비·타이어·메모 기록 추가</button>
@@ -1045,12 +1051,14 @@ function saveForm() {
 function saveQuick() {
   const f = $('#qf'), g = n => f.elements[n].value.trim(), box = $('#qmsg');
   const bad = m => { box.innerHTML = `<div class="errbox">${esc(m)}</div>`; };
-  const date = g('date'), km = numIn(g('km')), kwh = numIn(g('kwh')), cost = numIn(g('cost'));
+  const date = g('date'), km = numIn(g('km')), kwh = numIn(g('kwh')), cost = numIn(g('cost')), unitIn = numIn(g('unit'));
   if (isNaN(parseD(date))) return bad('날짜를 확인해 주세요.');
-  if (km === false || kwh === false || cost === false) return bad('숫자만 넣어 주세요.');
+  if (km === false || kwh === false || cost === false || unitIn === false) return bad('숫자만 넣어 주세요.');
+  if (unitIn != null && (unitIn <= 0 || unitIn > 5000)) return bad('충전단가는 1~5,000원/kWh 사이로 넣어 주세요.');
+  const unit = unitIn || S.settings.unitPrice;
   if (!kwh && km == null) return bad('계기판 km 또는 충전량을 넣어 주세요.');
   if (!kmCheck(f, km, box, date)) return;
-  const l = kwh ? { id: newId(), kind: 'charge', date, km, memo: '', kwh, cost: cost == null ? Math.round(kwh * S.settings.unitPrice) : cost, place: g('place') || S.settings.defaultPlace, eff: null }
+  const l = kwh ? { id: newId(), kind: 'charge', date, km, memo: '', kwh, cost: cost == null ? Math.round(kwh * unit) : cost, place: g('place') || S.settings.defaultPlace, eff: null }
     : { id: newId(), kind: 'odo', date, km, memo: '', soh: null };
   const nl = normLog(l);
   S.logs.push(nl);
@@ -1138,6 +1146,9 @@ function render() {
   $('#tabs').innerHTML = TABS.map(([k, v]) => `<button class="${UI.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-current="${UI.tab === k ? 'page' : 'false'}">${v}</button>`).join('');
   $('#nowKm').innerHTML = '현재 <b>' + esc(kmS(D.cur)) + '</b> / 목표 ' + esc(man(S.settings.goalKm)) + 'km';
   $('#hbarI').style.width = Math.min(100, D.cur / S.settings.goalKm * 100).toFixed(1) + '%';
+  { const [ma, mb] = range('month', D.today), mon = agg(ma, mb).dist, avg = D.kpd * 30.4375;
+    $('#monKm').innerHTML = '이번 달 <b>' + esc(kmS(mon)) + '</b> / 월평균 ' + esc(kmS(avg));
+    $('#hbarM').style.width = (avg > 0 ? Math.min(100, mon / avg * 100) : 0).toFixed(1) + '%'; }
   const fn = { ledger: renderLedger, dash: renderDash, charge: renderCharge, odo: renderOdo, tire: renderTire, maint: renderMaint, set: renderSet }[UI.tab];
   $('#view').innerHTML = fn();
   $('.fab').hidden = UI.tab === 'ledger';
@@ -1196,7 +1207,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => { const f = e.target.form;
   if (f && (f.id === 'qf' || f.id === 'mf')) captureDraft(f);
-  if (f && f.id === 'qf' && e.target.name === 'kwh') { const k = numIn(e.target.value); f.elements.cost.placeholder = k ? '자동 ' + N(Math.round(k * S.settings.unitPrice)) : '자동 계산'; } if (f && e.target.name === 'km') { delete f.dataset.warned; const b = f.querySelector('#mmsg,#qmsg'); if (b) b.innerHTML = ''; } });
+  if (f && f.id === 'qf' && (e.target.name === 'kwh' || e.target.name === 'unit')) { const k = numIn(f.elements.kwh.value); f.elements.cost.placeholder = k ? '자동 ' + N(Math.round(k * qUnit(f.elements.unit.value))) : '자동 계산'; } if (f && e.target.name === 'km') { delete f.dataset.warned; const b = f.querySelector('#mmsg,#qmsg'); if (b) b.innerHTML = ''; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeForm(); });
 
 S = load();

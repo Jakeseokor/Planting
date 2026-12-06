@@ -48,6 +48,7 @@
 - `index.html` 안에 iOS 메타 태그와 180×180 PNG `apple-touch-icon`(data URI)을 둔다(iOS는 SVG 아이콘 미지원).
 - `sw.js`(같은 폴더)는 http/https로 열렸을 때만 등록하는 오프라인 캐시. 페이지를 캐시에서 바로 보여주고 뒤에서 새 버전을 받는다(다음 실행 때 반영). 캐시 구조를 바꾸면 `CACHE` 이름의 숫자를 올린다. `index.html`은 `sw.js` 없이도(file://) 동작해야 한다.
 - 기기별 화면 설정(설치 안내 닫기)은 `ioniq6-ledger.ui` 키. 백업에 넣지 않는다.
+- 작성 중인 입력은 `ioniq6-ledger.draft`(`{q: 빠른 입력, m: 기록 창}`)에 입력할 때마다 임시 저장한다. 새로고침·탭 이동 후 되살리고, 저장·취소하면 지운다. 입력 중이면 `beforeunload`로 새로고침 경고(PC 브라우저; 아이폰 Safari는 경고 창이 없어 임시 저장이 대신 지킨다). 백업에 넣지 않는다.
 - 아이폰에서 백업 파일 저장은 `navigator.share`(파일 공유 → '파일에 저장'), 그 외는 다운로드.
 
 ### 아이폰 네이티브 앱 (`ios/Ioniq6Ledger.swiftpm`)
@@ -63,7 +64,7 @@
 - 사용자 입력은 화면에 넣기 전에 반드시 `esc()`를 거친다(템플릿 문자열 안의 모든 문자열 값).
 - 날짜는 로컬 달력 날짜 → 정수 '일 번호'(`dn`, `parseD`, `fmtD`)로 다룬다. `toISOString` 금지.
 - `alert/confirm/prompt` 금지. 알림은 `toast()`, 삭제는 `arm()` 2단계 버튼 + 6초 되돌리기.
-- 수정 후 `node scripts/test-ioniq6.cjs` 실행(탭 8개, 390/1200px 가로 넘침, 다크 모드, 콘솔 오류, 입력·경고·삭제·되돌리기, 이스케이프, 보간, 타이어·정비 계산, 가져오기, 깨진 데이터, 아이콘, 아이폰 설치 안내, 오프라인).
+- 수정 후 `node scripts/test-ioniq6.cjs` 실행(탭 7개, 390/1200px 가로 넘침, 다크 모드, 콘솔 오류, 입력·경고·삭제·되돌리기, 이스케이프, 보간, 타이어·정비 계산, 가져오기, 깨진 데이터, 아이콘, 아이폰 설치 안내, 오프라인).
 
 ### 데이터 (localStorage `ioniq6-ledger`)
 ```js
@@ -88,7 +89,7 @@
 2. 유틸·날짜 함수, `load/persist/normLog/normSettings`
 3. 계산: `derive()`(주행거리 점 목록 `D.pts`, 현재 km `D.cur`, 하루 평균 `D.kpd`), `kmAt(t)` 선형 보간, `agg(a,b)` 기간 합계, `charges()` 전비, `maint(item)`·`maintAll()` 다음 정비, `tireTrack()` 타이어
 4. 차트: `barChart`, `lineChart`, `goalChart`
-5. 탭 렌더: `renderLedger`(빠른 입력만, 아이폰 설정 앱 스타일 `ios-*` 클래스) / `renderPeriod`(기간별: 일·주·월·년 카드·표·기록 목록) / `renderDash/Charge/Odo/Tire/Maint/Set` → `render()`
+5. 탭 렌더: `renderLedger`(입력칸만, 제목 없음, 아이폰 설정 앱 스타일 `ios-*`, 장소는 선택 목록, 저장 버튼이 첫 화면에 보이게 — 설치 안내는 저장 버튼 아래) / `renderDash`(전체 현황 → 이번 달 요약 → 다가오는 정비(지났거나 1개월 안만) → 기간별 상세 `renderPeriod` → 관리 원칙) / `renderCharge/Odo/Tire/Maint/Set` → `render()`
 6. 입력: `openForm/saveForm`(+ 기록 창), `saveQuick`(빠른 입력), `saveSettings`, `placeRow/savePlaces`(충전 장소), 백업 `download/copyBackup/importText`
 7. 이벤트 위임: `data-act` 속성으로 클릭 처리
 
@@ -100,7 +101,7 @@
   - `rot`: 앞·뒤 쌍을 맞바꾼다. `tire_front`/`tire_rear`: 그 위치의 쌍을 제거하고 새 쌍 장착. `tire_new`: 둘 다.
   - 쌍마다 앞에서·뒤에서 달린 km를 따로 쌓고, 위치 이력(`hist`)과 전체 이력(`timeline`)을 만든다. 기록 이전 주행은 처음 위치에서 달린 것으로 본다.
   - 수명: 그 쌍의 최근 트레드로 (8−mm) ÷ 그 쌍의 총 주행 = 마모율, 3mm까지. 측정 없으면 45,000km(추정).
-  - 정비 탭 연결(`maintAll`): 일반 항목 + `TIRE_MAINT`(트레드 측정 1만km 추정, 앞/뒤 타이어 교체). 위치교환(`rot`)의 다음 예정은 `tireTrack().nextRot`, 앞/뒤 교체 예정은 현재 km + 그 쌍의 남은 수명(3,000km 이내 '임박'). 대시보드 '다가오는 정비'도 같은 목록을 쓴다.
+  - 정비 탭 연결(`maintAll`): 일반 항목 + `TIRE_MAINT`(트레드 측정 1만km 추정, 앞/뒤 타이어 교체). 위치교환(`rot`)의 다음 예정은 `tireTrack().nextRot`, 앞/뒤 교체 예정은 현재 km + 그 쌍의 남은 수명(3,000km 이내 '임박'). 대시보드 '다가오는 정비'도 같은 목록에서 상태 '지남'이거나 1개월 안(`days ≤ 한 달`)인 것만 보여준다.
   - 다음 위치교환: 마지막 `rot` 또는 `tire_new` + 1만km. 목표까지 필요 개수: 앞·뒤 각각 (목표 − 현재 쌍이 끝나는 km) ÷ 평균 수명, 2개씩.
 
 ### 향후 과제

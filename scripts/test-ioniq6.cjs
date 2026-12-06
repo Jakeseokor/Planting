@@ -2,7 +2,7 @@
 // 실행: node scripts/test-ioniq6.cjs   (Playwright + Chromium 필요)
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 
 const FILE = path.join(__dirname, '..', 'public', 'ioniq6', 'index.html');
 const URL = 'file://' + FILE;           // 더블클릭으로 여는 것과 같은 방식
@@ -10,7 +10,7 @@ const html = fs.readFileSync(FILE, 'utf8');
 const SHOT = process.env.SHOT_DIR || '/tmp';
 let failed = 0;
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) failed++; };
-const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
+const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
 
 (async () => {
   const code = html.replace(/\/\/.*$/gm, '');
@@ -49,13 +49,19 @@ const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set
   // 3) 빠른 입력: 충전 (충전비 자동 = kWh×340) / 주행거리
   await p.fill('#qf [name=km]', '81850');
   await p.fill('#qf [name=kwh]', '40');
-  ok(await p.$eval('#qf input[name=place]:checked', e => e.value) === '회사 완속', "빠른 입력 장소 기본값 '회사 완속'");
-  ok(await p.$$eval('#qf input[name=place]', r => r.map(e => e.value).join()) === '회사 완속,집 완속,공용 완속,급속,초급속', '장소 목록에 회사 완속 추가');
-  ok((await p.$$('#view table, #view .plabel, #view .list')).length === 0, '차계부 탭은 빠른 입력만 표시');
+  ok(await p.$eval('#qf select[name=place]', e => e.value) === '회사 완속', "빠른 입력 장소 기본값 '회사 완속'");
+  ok(await p.$$eval('#qf select[name=place] option', r => r.map(e => e.value).join()) === '회사 완속,집 완속,공용 완속,급속,초급속', '장소 목록(선택 목록)에 회사 완속 추가');
+  ok((await p.$$('#view table, #view .plabel, #view .list')).length === 0 && !(await p.textContent('#view')).includes('빠른 입력'), "차계부 탭: 입력칸만('빠른 입력' 제목 없음)");
+  for (const dev of ['iPhone 13', 'iPhone SE']) {
+    const vc = await browser.newContext({ ...devices[dev] }); const vp = await vc.newPage(); await vp.goto(URL);
+    const bottom = await vp.$eval('#qf .ios-btn', e => e.getBoundingClientRect().bottom);
+    ok(bottom <= (await vp.evaluate(() => innerHeight)), `${dev}: 저장 버튼이 첫 화면에 보임 (${Math.round(bottom)}px)`);
+    await vc.close();
+  }
   ok(await p.$eval('#qf [name=km]', e => parseFloat(getComputedStyle(e).fontSize)) >= 20, '입력 글씨 20px 이상');
   await p.fill('#qf [name=kwh]', '40');
   ok(await p.$eval('#qf [name=cost]', e => e.placeholder) === '자동 13,600', '충전비 자동 계산 미리보기');
-  await p.click('#qf label.pill:has(input[value="급속"])');
+  await p.selectOption('#qf select[name=place]', '급속');
   await p.click('#qf button[type=submit]');
   s = await st(p);
   let c = s.logs.find(l => l.kind === 'charge');
@@ -75,8 +81,9 @@ const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set
   ok(await p.isVisible('#qmsg .warnbox'), '2만km 이상 큰 값 경고');
   ok((await st(p)).logs.length === 4, '경고 시 저장 안 됨');
   await p.fill('#qf [name=km]', '');
-  await tab(p, 'period');
-  ok((await p.textContent('#view')).includes('17,000원'), '기간별 탭: 기간 카드에 충전비');
+  await tab(p, 'dash');
+  ok((await p.textContent('#view')).includes('17,000원'), '대시보드: 기간 카드에 충전비');
+  ok(await p.$$eval('#view h2', h => h.map(x => x.textContent.split(' ')[0]).join()) === '전체,이번,다가오는,기간별,최근,이,관리', '대시보드 순서: 전체 현황 → 이번 달 → 정비 → 기간별 상세');
 
   // 5) 기간 전환·이동·표
   for (const m of ['week', 'month', 'year', 'day']) { await p.click(`[data-act=mode][data-v=${m}]`); ok(await p.$$eval('#view tbody tr', r => r.length) > 0, `${m} 표`); }
@@ -131,7 +138,7 @@ const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set
   await p.evaluate(() => { derive(); render(); });
 
   // 7) 2단계 삭제 + 되돌리기
-  await tab(p, 'period');
+  await tab(p, 'dash');
   const n0 = (await st(p)).logs.length;
   const del = p.locator('[data-act=del]').first();
   await del.click();
@@ -159,6 +166,14 @@ const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set
   const ev = await p.evaluate(() => { derive(); const m = maint(ITEMS.find(i => i.id === 'ev')); return { est: m.est, due: fmtD(m.dueT) }; });
   ok(!ev.est && ev.due === '2027-12-06', 'EV 점검 완료 → 다음 12개월 뒤');
 
+  // 8-1) 대시보드 정비: 지났거나 1개월 안인 항목만
+  await p.evaluate(() => { S.logs.push({ id: 'cabin-old', kind: 'service', date: '2026-01-01', km: 70000, memo: '', item: 'cabin', cost: null, shop: '', mm: null, mmF: null, mmR: null, brand: '' }, { id: 'bfl-old', kind: 'service', date: '2025-01-01', km: 30000, memo: '', item: 'bfl', cost: null, shop: '', mm: null, mmF: null, mmR: null, brand: '' }); persist(); });
+  await tab(p, 'dash');
+  const dm = await p.evaluate(() => { derive(); const win = addM(D.today, 1) - D.today; const all = maintAll(); return { want: all.filter(x => x.status === 'over' || x.days <= win).map(x => x.item.name).sort().join(), total: all.length }; });
+  const shown = (await p.$$eval('#view .dash-maint .item .t', r => r.map(e => e.childNodes[0].textContent.trim()))).sort().join();
+  ok(shown === dm.want && dm.want.includes('공조 에어필터') && dm.want.includes('브레이크액') && dm.want.split(',').length < dm.total, `대시보드 정비: 지남·1개월 안 ${dm.want.split(',').length}건만 표시(전체 ${dm.total}건) — ${shown}`);
+  await p.evaluate(() => { S.logs = S.logs.filter(l => !['cabin-old', 'bfl-old'].includes(l.id)); persist(); render(); });
+
   // 9) 백업 가져오기(합치기)
   await tab(p, 'set');
   await p.fill('#impText', JSON.stringify({ logs: [{ id: 'imp1', kind: 'charge', date: '2026-11-01', km: 80000, kwh: 50, cost: 9000, place: '집 완속' }, { kind: 'nope' }] }));
@@ -185,7 +200,7 @@ const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set
   await tab(p, 'charge');
   ok(/급속 비율[\s\S]*?[1-9]/.test(await p.textContent('#view')), '바뀐 이름도 급속 비율에 포함');
   await tab(p, 'ledger');
-  ok(await p.$eval('#qf input[name=place]:checked', e => e.value) === '집 완속' && (await p.textContent('#qf')).includes('마트 완속'), '빠른 입력에 바뀐 장소·기본값 반영');
+  ok(await p.$eval('#qf select[name=place]', e => e.value) === '집 완속' && (await p.textContent('#qf')).includes('마트 완속'), '빠른 입력에 바뀐 장소·기본값 반영');
   await tab(p, 'set');
   await p.locator('#plist [name=pname]').first().fill('');
   await p.click('#pf button[type=submit]');
@@ -216,7 +231,7 @@ const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set
   const e = await newPage({ viewport: { width: 390, height: 860 } });
   await e.evaluate(() => localStorage.setItem('ioniq6-ledger', JSON.stringify({ settings: {}, logs: [] })));
   await e.reload();
-  await tab(e, 'period');
+  await tab(e, 'dash');
   ok((await e.textContent('#view')).includes('아직 기록이 없어요'), '빈 상태 안내(기간별)');
   await tab(e, 'charge');
   ok((await e.textContent('#view')).includes('아직 충전 기록이 없어요'), '빈 상태 안내(충전)');
@@ -230,7 +245,6 @@ const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set
   const png = icon && Buffer.from(icon[1], 'base64');
   ok(png && png.readUInt32BE(16) === 180 && png.readUInt32BE(20) === 180, '홈 화면 아이콘: 180×180 PNG 내장');
   ok(/apple-mobile-web-app-capable" content="yes"/.test(html), '홈 화면 앱 메타 태그');
-  const { devices } = require('playwright');
   const ip = await browser.newContext({ ...devices['iPhone 13'] });
   const ipp = await ip.newPage();
   ipp.on('pageerror', e => errors.push(String(e)));
@@ -271,6 +285,34 @@ const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set
   await off.setOffline(true);
   await op.reload();
   ok((await op.textContent('#nowKm')).includes('82,000km'), '오프라인에서도 열리고 기록 유지');
+
+  // 12-1) 새로고침해도 작성 중인 입력 유지 + 새로고침 경고
+  const dc = await browser.newContext({ viewport: { width: 390, height: 860 } });
+  const dp = await dc.newPage();
+  dp.on('dialog', d => d.accept());
+  dp.on('pageerror', e => errors.push(String(e)));
+  await dp.goto(URL);
+  ok(await dp.evaluate(() => { const ev = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(ev); return !ev.defaultPrevented; }), '입력 없으면 새로고침 경고 없음');
+  await dp.fill('#qf [name=km]', '81800');
+  await dp.fill('#qf [name=kwh]', '33.3');
+  await dp.selectOption('#qf select[name=place]', '집 완속');
+  ok(await dp.evaluate(() => { const ev = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(ev); return ev.defaultPrevented; }), '입력 중이면 새로고침 경고');
+  await dp.click('nav.tabs button[data-v="dash"]');
+  await dp.click('nav.tabs button[data-v="ledger"]');
+  ok(await dp.$eval('#qf [name=kwh]', e => e.value) === '33.3', '탭을 옮겨도 입력 유지');
+  await dp.reload();
+  ok(await dp.$eval('#qf [name=km]', e => e.value) === '81800' && await dp.$eval('#qf [name=kwh]', e => e.value) === '33.3' && await dp.$eval('#qf select[name=place]', e => e.value) === '집 완속', '새로고침 후 입력 되살림');
+  ok((await dp.textContent('#toast')).includes('되살렸어요'), '되살림 안내 메시지');
+  await dp.click('#qf .ios-btn');
+  ok(await dp.evaluate(() => localStorage.getItem('ioniq6-ledger.draft') === null), '저장하면 임시 입력 삭제');
+  await dp.click('.fab');
+  await dp.fill('#mf [name=kwh]', '12');
+  await dp.fill('#mf [name=memo]', '기록 창 메모');
+  await dp.reload();
+  ok(await dp.isVisible('#mf') && await dp.$eval('#mf [name=memo]', e => e.value) === '기록 창 메모', '새로고침 후 기록 창도 되살림');
+  await dp.click('[data-act=close]');
+  ok(await dp.evaluate(() => localStorage.getItem('ioniq6-ledger.draft') === null), '기록 창 취소하면 임시 입력 삭제');
+  await dc.close();
 
   // 13) 아이폰 앱(ios/Ioniq6Ledger.swiftpm): 웹 파일 복사본 일치 · 앱 안 동작
   const APP = path.join(__dirname, '..', 'ios', 'Ioniq6Ledger.swiftpm');

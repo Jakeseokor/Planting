@@ -136,30 +136,25 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
 .toast{background:#222b36;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:auto}
 .toast button{background:none;border:1px solid #fff6;color:#9cc2ff;font:inherit;font-weight:700;border-radius:7px;padding:3px 10px;cursor:pointer}
 .qwrap{max-width:560px;margin-left:auto;margin-right:auto}
-.ios-large{font-size:32px;font-weight:800;letter-spacing:-.6px;margin:4px 4px 2px}
-.ios-cap{color:var(--sub);font-size:15px;margin:0 4px 14px}
-.ios-head{color:var(--sub);font-size:14px;margin:22px 16px 7px}
 .ios-foot{color:var(--sub);font-size:13px;margin:7px 16px 0}
 .ios-group{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.ios-row{display:flex;align-items:center;gap:10px;min-height:60px;padding:0 16px;font-size:19px;color:var(--text);position:relative;cursor:text}
+.ios-row{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;font-size:19px;color:var(--text);position:relative;cursor:text}
 .ios-row+.ios-row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
 .ios-row>span{flex:0 0 auto;width:72px;font-weight:600}
 .ios-row em{flex:0 0 auto;font-style:normal;color:var(--sub);font-size:17px;min-width:30px}
-.ios-row input{flex:1 1 auto;min-width:0;width:auto;border:0;border-radius:0;background:transparent;font-size:22px;font-weight:600;text-align:right;padding:14px 0;color:var(--text);-webkit-appearance:none;appearance:none}
+.ios-row select{flex:1 1 auto;min-width:0;width:auto;border:0;border-radius:0;background:transparent;font-size:20px;font-weight:600;text-align:right;text-align-last:right;padding:12px 0;color:var(--text);-webkit-appearance:none;appearance:none;cursor:pointer}
+.ios-row select:focus{outline:none;border:0}
+.ios-row em.chev{min-width:0;font-size:24px;line-height:1;color:var(--sub)}
+.ios-row input{flex:1 1 auto;min-width:0;width:auto;border:0;border-radius:0;background:transparent;font-size:22px;font-weight:600;text-align:right;padding:12px 0;color:var(--text);-webkit-appearance:none;appearance:none}
 .ios-row input::placeholder{color:var(--sub);opacity:.55;font-weight:500}
 .ios-row input:focus{outline:none;border:0}
 .ios-row input[type=date]{display:flex;justify-content:flex-end;min-height:30px}
 .ios-row input[type=date]::-webkit-date-and-time-value{text-align:right}
 .ios-row:focus-within{background:var(--accent-soft)}
-.pills{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
-.pill{position:relative}
-.pill input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.pill span{display:inline-block;padding:11px 16px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:17px;font-weight:600;cursor:pointer;user-select:none}
-.pill input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.pill input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 #qmsg{margin-top:12px}
-.ios-btn{display:block;width:100%;margin-top:16px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:19px;font-weight:700;padding:16px;cursor:pointer}
+.ios-btn{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:19px;font-weight:700;padding:16px;cursor:pointer}
 .ios-btn:active{opacity:.8}
+@media (max-height:600px){.ios-row{min-height:46px;font-size:17px}.ios-row input,.ios-row select{font-size:19px;padding:9px 0}.ios-btn{padding:13px;margin-top:10px}.ios-foot{margin-top:5px}}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .prow:last-child{border-bottom:0}
 .chk{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--sub);white-space:nowrap}
@@ -215,7 +210,7 @@ const TIRE_MAINT = [
   { id: 'tire_rear', name: '뒤 타이어 교체(2개)', tire: 'rear', soonKm: 3000 },
 ];
 const POS = { front: '앞', rear: '뒤', removed: '교체됨' };
-const TABS = [['ledger', '차계부'], ['period', '기간별'], ['dash', '대시보드'], ['charge', '충전·전비'], ['odo', '주행거리'], ['tire', '타이어'], ['maint', '정비'], ['set', '설정·백업']];
+const TABS = [['ledger', '차계부'], ['dash', '대시보드'], ['charge', '충전·전비'], ['odo', '주행거리'], ['tire', '타이어'], ['maint', '정비'], ['set', '설정·백업']];
 const UIKEY = KEY + '.ui';   // 기기별 화면 설정(안내 닫기 등). 백업에는 넣지 않는다
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // 아이폰 앱(ios/Ioniq6Ledger.swiftpm) 안에서 열렸는지: 앱이 넣어 주는 백업 저장 통로가 있으면 앱
@@ -254,6 +249,23 @@ const ym = n => { const p = parts(n); return p.y + '년 ' + (p.m + 1) + '월'; }
 
 const placeNames = () => S.settings.places.map(p => p.name);
 const isFast = name => { const p = S.settings.places.find(x => x.name === name); return p ? p.fast : /급속/.test(name || ''); };   // 지운 장소는 이름으로 짐작
+// 작성 중인 입력(빠른 입력 q, 기록 창 m)은 기기에만 임시 저장해 새로고침·탭 이동에도 지워지지 않게 한다. 백업에는 넣지 않는다
+const DRAFTKEY = KEY + '.draft';
+let draft = (() => { try { return JSON.parse(localStorage.getItem(DRAFTKEY)) || {}; } catch (e) { return {}; } })();
+function saveDraft() { try { if (draft.q || draft.m) localStorage.setItem(DRAFTKEY, JSON.stringify(draft)); else localStorage.removeItem(DRAFTKEY); } catch (e) { } }
+const hasDraft = () => !!(draft.q || draft.m);
+function captureDraft(form) {
+  if (form.id === 'qf') {
+    const g = n => form.elements[n].value;
+    const q = { date: g('date'), km: g('km').trim(), kwh: g('kwh').trim(), cost: g('cost').trim(), place: g('place') };
+    draft.q = (q.km || q.kwh || q.cost) ? q : undefined;
+  } else if (form.id === 'mf' && UI.form) {
+    const f = {};
+    form.querySelectorAll('[name]').forEach(el => { f[el.name] = el.value; });
+    draft.m = { kind: UI.form.kind, id: UI.form.id, f };
+  }
+  saveDraft();
+}
 /* ---------- 저장 ---------- */
 let S;
 function normLog(o) {
@@ -579,27 +591,27 @@ function plabel(mode, a, b, short) {
   return p.y + (short ? '' : '년');
 }
 function quickForm() {
-  const sp = S.settings;
-  const lastKm = D.cur ? `현재 계기판 ${kmS(D.cur)} · ` : '';
+  const sp = S.settings, q = draft.q || {};
+  const v = k => q[k] == null ? '' : esc(q[k]);
+  const curPlace = q.place || sp.defaultPlace, names = placeNames();
+  const opts = (names.includes(curPlace) ? names : names.concat(curPlace)).map(p => `<option value="${esc(p)}" ${p === curPlace ? 'selected' : ''}>${esc(p)}</option>`).join('');
+  const k = numIn(q.kwh);
   return `<form id="qf" class="qwrap" autocomplete="off">
-  <div class="ios-large">빠른 입력</div>
-  <div class="ios-cap">${lastKm}충전량을 비우면 주행거리만 저장돼요</div>
   <div class="ios-group">
-    <label class="ios-row"><span>날짜</span><input type="date" name="date" value="${fmtD(D.today)}" required></label>
-    <label class="ios-row"><span>계기판</span><input name="km" inputmode="numeric" placeholder="${esc(N(D.cur))}" enterkeyhint="next"><em>km</em></label>
-    <label class="ios-row"><span>충전량</span><input name="kwh" inputmode="decimal" placeholder="0" enterkeyhint="next"><em>kWh</em></label>
-    <label class="ios-row"><span>충전비</span><input name="cost" inputmode="numeric" placeholder="자동 계산" enterkeyhint="done"><em>원</em></label>
+    <label class="ios-row"><span>날짜</span><input type="date" name="date" value="${q.date ? esc(q.date) : fmtD(D.today)}" required></label>
+    <label class="ios-row"><span>계기판</span><input name="km" inputmode="numeric" value="${v('km')}" placeholder="${esc(N(D.cur))}" enterkeyhint="next"><em>km</em></label>
+    <label class="ios-row"><span>충전량</span><input name="kwh" inputmode="decimal" value="${v('kwh')}" placeholder="0" enterkeyhint="next"><em>kWh</em></label>
+    <label class="ios-row"><span>충전비</span><input name="cost" inputmode="numeric" value="${v('cost')}" placeholder="${k ? '자동 ' + esc(N(Math.round(k * sp.unitPrice))) : '자동 계산'}" enterkeyhint="done"><em>원</em></label>
+    <label class="ios-row"><span>장소</span><select name="place" aria-label="충전 장소">${opts}</select><em class="chev" aria-hidden="true">›</em></label>
   </div>
-  <div class="ios-foot">충전비를 비우면 충전량 × ${esc(N(sp.unitPrice))}원으로 계산해요</div>
-  <div class="ios-head">충전 장소</div>
-  <div class="ios-group pills" role="radiogroup" aria-label="충전 장소">${sp.places.map(p => `<label class="pill"><input type="radio" name="place" value="${esc(p.name)}" ${p.name === sp.defaultPlace ? 'checked' : ''}><span>${esc(p.name)}</span></label>`).join('')}</div>
+  <div class="ios-foot">충전량을 비우면 주행거리만 저장 · 충전비를 비우면 kWh × ${esc(N(sp.unitPrice))}원</div>
   <div id="qmsg"></div>
   <button class="ios-btn" type="submit">저장</button>
   </form>`;
 }
 function renderLedger() {
-  const inst = (IS_IOS && !STANDALONE && !uiPref.hideInstall) ? `<div class="install qwrap"><div><b>아이폰 앱처럼 쓰기</b><div class="small">Safari 공유 버튼(□↑) → <b>홈 화면에 추가</b>. 홈 화면 아이콘으로 열면 인터넷 없이도 열려요.</div></div><button class="btn sm" data-act="hideInstall" aria-label="안내 닫기">닫기</button></div>` : '';
-  return inst + quickForm();
+  const inst = (IS_IOS && !STANDALONE && !uiPref.hideInstall) ? `<div class="install qwrap" style="margin-top:16px"><div><b>아이폰 앱처럼 쓰기</b><div class="small">Safari 공유 버튼(□↑) → <b>홈 화면에 추가</b>. 홈 화면 아이콘으로 열면 인터넷 없이도 열려요.</div></div><button class="btn sm" data-act="hideInstall" aria-label="안내 닫기">닫기</button></div>` : '';
+  return quickForm() + inst;   // 저장 버튼이 첫 화면에 보이도록 설치 안내는 아래에
 }
 function renderPeriod() {
   const m = UI.mode, [a, b] = range(m, UI.anchor), r = agg(a, b);
@@ -631,23 +643,30 @@ function renderPeriod() {
   const logs = D.L.filter(l => l.t >= a && l.t < b).sort((x, y) => y.t - x.t || (y.km || 0) - (x.km || 0));
   h += `<h2>이 기간의 기록 (${logs.length})</h2>`;
   h += logs.length ? `<div class="list">${logs.map(logItem).join('')}</div>`
-    : empty(S.logs.length ? '이 기간에는 기록이 없어요. <b>차계부</b> 탭의 빠른 입력에 <b>날짜·계기판 km</b>를 넣거나, 충전했다면 <b>충전량(kWh)</b>도 함께 넣어 저장하세요.'
-      : '아직 기록이 없어요. <b>차계부</b> 탭의 빠른 입력에 오늘 <b>계기판 km</b>를 넣고 저장해 보세요. 충전했다면 <b>충전량(kWh)</b>과 충전비도 넣으면 돼요.');
+    : empty(S.logs.length ? '이 기간에는 기록이 없어요. <b>차계부</b> 탭에 <b>날짜·계기판 km</b>를 넣거나, 충전했다면 <b>충전량(kWh)</b>도 함께 넣어 저장하세요.'
+      : '아직 기록이 없어요. <b>차계부</b> 탭에 오늘 <b>계기판 km</b>를 넣고 저장해 보세요. 충전했다면 <b>충전량(kWh)</b>과 충전비도 넣으면 돼요.');
   return h;
 }
 
 /* ---------- 2. 대시보드 ---------- */
 function renderDash() {
-  const ms = maintAll().sort((x, y) => x.days - y.days);
   const [a, b] = range('month', D.today), r = agg(a, b), goal = S.settings.goalKm;
-  let h = `<h2>다가오는 정비</h2><div class="list">` + ms.slice(0, 6).map(maintRow).join('') + `</div>
-  <div class="row" style="margin-top:8px"><button class="btn sm" data-act="tab" data-v="maint">정비 전체 보기 ›</button></div>`;
-  h += `<h2>이번 달 요약 <span class="muted small">${esc(ym(D.today))}</span></h2><div class="grid">${stat('주행거리', kmS(r.dist))}${stat('충전량', kwhS(r.kwh), r.n + '회')}${stat('충전비', won(r.cost), r.wpk ? 'km당 ' + N(r.wpk, 1) + '원' : '')}${stat('정비비', won(r.svc))}</div>`;
   const pct = Math.min(100, D.cur / goal * 100), monthly = D.kpd * 30.4375;
   const eta = D.kpd > 0 && D.cur < goal ? D.lastT + (goal - D.cur) / D.kpd : null;
-  h += `<h2>장기 목표 ${esc(man(goal))}km</h2><div class="card"><div class="row" style="justify-content:space-between"><b>${kmS(D.cur)}</b><span class="muted">${N(pct, 1)}%</span></div><div class="bar" style="margin:8px 0" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  // 1. 전체 현황
+  let h = `<h2>전체 현황 <span class="muted small">목표 ${esc(man(goal))}km</span></h2><div class="card"><div class="row" style="justify-content:space-between"><b>${kmS(D.cur)}</b><span class="muted">${N(pct, 1)}%</span></div><div class="bar" style="margin:8px 0" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
   <div class="grid" style="margin-top:10px">${stat('월평균 주행', kmS(monthly), '구입일부터 마지막 기록까지')}${stat('남은 거리', kmS(Math.max(0, goal - D.cur)))}${stat('예상 도달', eta ? esc(ym(eta)) : (D.cur >= goal ? '달성!' : '-'), eta ? '지금 속도 유지 시' + estTag() : '')}</div>
   <div style="margin-top:12px">${goalChart()}</div></div>`;
+  // 2. 이번 달
+  h += `<h2>이번 달 요약 <span class="muted small">${esc(ym(D.today))}</span></h2><div class="grid">${stat('주행거리', kmS(r.dist))}${stat('충전량', kwhS(r.kwh), r.n + '회')}${stat('충전비', won(r.cost), r.wpk ? 'km당 ' + N(r.wpk, 1) + '원' : '')}${stat('정비비', won(r.svc))}</div>`;
+  // 3. 알릴 정비: 지났거나 1개월 안에 할 것만
+  const win = addM(D.today, 1) - D.today;
+  const ms = maintAll().filter(x => x.status === 'over' || x.days <= win).sort((x, y) => x.days - y.days);
+  h += `<h2>다가오는 정비 <span class="muted small">지났거나 1개월 안</span></h2>`;
+  h += ms.length ? `<div class="list dash-maint">${ms.map(maintRow).join('')}</div>` : `<div class="empty dash-maint">지났거나 1개월 안에 할 정비가 없어요. 전체 일정은 정비 탭에서 볼 수 있어요.</div>`;
+  h += `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="tab" data-v="maint">정비 전체 보기 ›</button></div>`;
+  // 4. 기간별 상세
+  h += `<h2>기간별 상세</h2>` + renderPeriod();
   h += `<h2>관리 원칙</h2><div class="card"><ul class="tips">
   <li>평소 충전은 <b>80%</b>까지. 장거리 직전에만 100%.</li>
   <li>급속(초급속 포함) 충전은 kWh 기준 <b>30% 이하</b>로. 지금 비율은 충전·전비 탭에서 확인.</li>
@@ -796,6 +815,7 @@ function renderSet() {
 /* ---------- 입력 창 ---------- */
 function numIn(s) { s = String(s ?? '').replace(/[,\s]/g, ''); if (s === '') return null; const v = Number(s); return isFinite(v) && v >= 0 ? v : false; }
 function openForm(kind, log, preset) {
+  if (draft.m) { draft.m = undefined; saveDraft(); }
   UI.form = { kind, id: log ? log.id : null };
   const l = Object.assign({ date: fmtD(D.today) }, preset || {}, log || {});
   if (l.item === 'tread' && l.mm != null && l.mmF == null && l.mmR == null) { l.mmF = l.mm; l.mmR = l.mm; }   // 예전 기록(앞뒤 공통 mm)
@@ -834,7 +854,7 @@ function toggleSvc() {
   const it = f.querySelector('[name=item]').value;
   f.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(it); });
 }
-function closeForm() { $('#modal').hidden = true; $('#modal').innerHTML = ''; UI.form = null; }
+function closeForm() { $('#modal').hidden = true; $('#modal').innerHTML = ''; UI.form = null; if (draft.m) { draft.m = undefined; saveDraft(); } }
 function kmCheck(form, km, box) {       // 현재 km보다 2만km 이상 크면 경고 → 한 번 더 저장하면 진행
   if (km != null && km >= D.cur + 20000 && form.dataset.warned !== String(km)) {
     form.dataset.warned = String(km);
@@ -885,6 +905,7 @@ function saveQuick() {
     : { id: newId(), kind: 'odo', date, km, memo: '', soh: null };
   S.logs.push(normLog(l));
   UI.anchor = parseD(date);
+  draft.q = undefined; saveDraft();
   persist(); render(); toast(kwh ? '충전 기록을 저장했어요.' : '주행거리 기록을 저장했어요.');
 }
 function saveSettings() {
@@ -947,7 +968,7 @@ function render() {
   derive();
   $('#tabs').innerHTML = TABS.map(([k, v]) => `<button class="${UI.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-current="${UI.tab === k ? 'page' : 'false'}">${v}</button>`).join('');
   $('#nowKm').textContent = '현재 ' + kmS(D.cur) + ' · 목표 ' + man(S.settings.goalKm) + 'km';
-  const fn = { ledger: renderLedger, period: renderPeriod, dash: renderDash, charge: renderCharge, odo: renderOdo, tire: renderTire, maint: renderMaint, set: renderSet }[UI.tab];
+  const fn = { ledger: renderLedger, dash: renderDash, charge: renderCharge, odo: renderOdo, tire: renderTire, maint: renderMaint, set: renderSet }[UI.tab];
   $('#view').innerHTML = fn();
 }
 
@@ -989,6 +1010,7 @@ document.addEventListener('submit', e => {
   else if (e.target.id === 'pf') savePlaces();
 });
 document.addEventListener('change', e => {
+  if (e.target.form && (e.target.form.id === 'qf' || e.target.form.id === 'mf')) captureDraft(e.target.form);
   if (e.target.name === 'item') toggleSvc();
   if (e.target.id === 'impFile' && e.target.files[0]) {
     const r = new FileReader();
@@ -997,6 +1019,7 @@ document.addEventListener('change', e => {
   }
 });
 document.addEventListener('input', e => { const f = e.target.form;
+  if (f && (f.id === 'qf' || f.id === 'mf')) captureDraft(f);
   if (f && f.id === 'qf' && e.target.name === 'kwh') { const k = numIn(e.target.value); f.elements.cost.placeholder = k ? '자동 ' + N(Math.round(k * S.settings.unitPrice)) : '자동 계산'; } if (f && e.target.name === 'km') { delete f.dataset.warned; const b = f.querySelector('#mmsg,#qmsg'); if (b) b.innerHTML = ''; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeForm(); });
 
@@ -1004,6 +1027,19 @@ S = load();
 persist();
 applyTheme();
 render();
+// 작성 중이던 기록 창 되살리기
+if (draft.m) {
+  const dm = draft.m, log = dm.id ? S.logs.find(x => x.id === dm.id) : null;
+  if (KIND[dm.kind] && (!dm.id || log)) {
+    openForm(dm.kind, log);
+    const f = $('#mf');
+    Object.entries(dm.f || {}).forEach(([k, v]) => { const el = f.querySelector(`[name="${k}"]`); if (el) el.value = v; });
+    toggleSvc(); captureDraft(f);
+  } else { draft.m = undefined; saveDraft(); }
+}
+if (hasDraft()) toast('저장하지 않은 입력을 되살렸어요. 저장을 눌러야 기록돼요.', { ms: 4000 });
+// 새로고침·닫기 전 경고(PC 브라우저). 아이폰 Safari는 경고 창을 띄우지 않으므로 위 임시 저장으로 내용을 지킨다
+window.addEventListener('beforeunload', e => { if (hasDraft()) { e.preventDefault(); e.returnValue = ''; } });
 // 홈 화면 앱: 웹 주소(http/https)로 열렸을 때만 오프라인 캐시(sw.js)를 등록한다. 파일 더블클릭(file://)은 그대로 동작
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });

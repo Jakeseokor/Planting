@@ -331,7 +331,26 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   ok(await up.isVisible('#mf') && await up.$eval('#mf [name=item]', e => !!e), "차계부 탭 '정비·타이어 기록 추가' → 정비 기록 창");
   await up.click('[data-act=close]');
   // 디자인: 아이콘 행·충전량 칩·장소 칩
-  ok((await up.$$('#qf .ios-row .ico')).length === 5, '입력 행마다 아이콘');
+  ok((await up.$$('#qf .ios-row .ico')).length === 6, '입력 행마다 아이콘');
+  // 충전단가: 기본값 = 설정 단가, 바꾸면 충전비 자동 계산에 반영
+  ok(await up.$eval('#qf [name=unit]', e => e.value) === '340', '충전단가 기본값 = 설정 단가(340)');
+  await up.fill('#qf [name=kwh]', '10'); await up.fill('#qf [name=unit]', '390');
+  ok(await up.$eval('#qf [name=cost]', e => e.placeholder) === '자동 3,900', '충전단가 바꾸면 충전비 미리보기 반영');
+  ok(await up.evaluate(() => JSON.parse(localStorage.getItem('ioniq6-ledger.draft')).q.unit) === '390', '입력한 충전단가 임시 저장');
+  await tab(up, 'dash'); await tab(up, 'ledger');
+  ok(await up.$eval('#qf [name=unit]', e => e.value) === '390', '탭을 옮겨도 입력한 충전단가 유지');
+  await up.fill('#qf [name=km]', '81720');
+  await up.click('#qf .ios-btn');
+  ok((await st(up)).logs.some(l => l.kind === 'charge' && l.kwh === 10 && l.cost === 3900), '충전단가 390 × 10kWh = 3,900원 저장');
+  ok(await up.$eval('#qf [name=unit]', e => e.value) === '340', '저장 후 충전단가는 설정값으로 돌아감');
+  await up.fill('#qf [name=kwh]', '5'); await up.fill('#qf [name=unit]', '0');
+  await up.click('#qf .ios-btn');
+  ok((await up.textContent('#qmsg')).includes('충전단가는'), '충전단가 0원은 거부');
+  await up.evaluate(() => { S.logs = S.logs.filter(l => l.kind !== 'charge'); persist(); draft = {}; saveDraft(); render(); $('#toast').innerHTML = ''; });
+  // 머리글 둘째 줄: 이번 달 주행 / 월평균
+  const mon = await up.evaluate(() => { const [a, b] = range('month', D.today); return { mon: kmS(agg(a, b).dist), avg: kmS(D.kpd * 30.4375), w: parseFloat($('#hbarM').style.width) }; });
+  ok((await up.textContent('#monKm')) === `이번 달 ${mon.mon} / 월평균 ${mon.avg}` && mon.w >= 0 && mon.w <= 100, `머리글: 이번 달 ${mon.mon} / 월평균 ${mon.avg} 막대(${mon.w}%)`);
+  ok((await up.$$('header .hbar')).length === 2 && (await up.$$('header .hcar')).length === 2, '머리글 두 줄 모두 빛나는 막대 + 자동차 아이콘');
   await up.click('[data-act=kadd][data-v="20"]'); await up.click('[data-act=kadd][data-v="10"]');
   ok(await up.$eval('#qf [name=kwh]', e => e.value) === '30' && await up.$eval('#qf [name=cost]', e => e.placeholder) === '자동 10,200', '충전량 칩(+20 +10) → 30kWh, 충전비 미리보기');
   await up.click('[data-act=qplace][data-v="집 완속"]');

@@ -33,6 +33,7 @@
   }
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
 body{overflow-x:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 button,a,select,input{touch-action:manipulation}
@@ -153,7 +154,7 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
    ========================================================= */
 const KEY = 'ioniq6-ledger';
 const BASE = { date: '2026-12-06', km: 81701 };        // 기준점(계기판). 구입일 0km와 함께 주행거리 기준
-const DEF_SETTINGS = { buyDate: '2023-04-01', goalKm: 300000, unitPrice: 340, tireStartKm: 0, theme: 'auto' };
+const DEF_SETTINGS = { buyDate: '2023-04-01', goalKm: 300000, unitPrice: 340, tireStartKm: 0, tireRearStartKm: null, theme: 'auto' };
 const PLACES = ['집 완속', '공용 완속', '급속', '초급속'];
 const FAST = ['급속', '초급속'];
 const TREAD_NEW = 8, TREAD_MIN = 3, TIRE_LIFE_EST = 45000, ROT_KM = 10000;
@@ -176,7 +177,9 @@ const ITEMS = [
   { id: 'align', name: '휠 얼라인먼트 점검', km: 20000, est: true },
   { id: 'wiper', name: '와이퍼 블레이드 교체', months: 12, est: true },
 ];
-const EXTRA = { tread: '트레드 측정', tire_new: '새 타이어', etc: '기타 정비' };
+const EXTRA = { tread: '트레드 측정(앞·뒤)', tire_front: '앞 타이어 2개 교체', tire_rear: '뒤 타이어 2개 교체', tire_new: '타이어 4개 모두 교체', etc: '기타 정비' };
+const TIRE_EV = ['rot', 'tread', 'tire_front', 'tire_rear', 'tire_new'];
+const POS = { front: '앞', rear: '뒤', removed: '교체됨' };
 const TABS = [['ledger', '차계부'], ['dash', '대시보드'], ['charge', '충전·전비'], ['odo', '주행거리'], ['tire', '타이어'], ['maint', '정비'], ['set', '설정·백업']];
 const UIKEY = KEY + '.ui';   // 기기별 화면 설정(안내 닫기 등). 백업에는 넣지 않는다
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -221,15 +224,16 @@ function normLog(o) {
   const l = { id: str(o.id || newId(), 60), kind: o.kind, date: o.date, km: n(o.km), memo: str(o.memo, 500) };
   if (o.kind === 'charge') { l.kwh = n(o.kwh); l.cost = n(o.cost); l.place = PLACES.includes(o.place) ? o.place : PLACES[0]; l.eff = n(o.eff); }
   if (o.kind === 'odo') l.soh = n(o.soh);
-  if (o.kind === 'service') { l.item = str(o.item || 'etc', 40); l.cost = n(o.cost); l.shop = str(o.shop, 100); l.mm = n(o.mm); l.brand = str(o.brand, 100); }
+  if (o.kind === 'service') { l.item = str(o.item || 'etc', 40); l.cost = n(o.cost); l.shop = str(o.shop, 100); l.mm = n(o.mm); l.mmF = n(o.mmF); l.mmR = n(o.mmR); l.brand = str(o.brand, 100); }
   return l;
 }
 function normSettings(s) {
   s = Object.assign({}, DEF_SETTINGS, s && typeof s === 'object' ? s : {});
   if (isNaN(parseD(s.buyDate))) s.buyDate = DEF_SETTINGS.buyDate;
   for (const k of ['goalKm', 'unitPrice', 'tireStartKm']) { const v = Number(s[k]); s[k] = isFinite(v) && v >= 0 ? v : DEF_SETTINGS[k]; }
+  { const v = s.tireRearStartKm, x = Number(v); s.tireRearStartKm = v === '' || v == null || !isFinite(x) || x < 0 ? null : x; }   // null = 앞과 같음
   if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
-  return { buyDate: s.buyDate, goalKm: s.goalKm, unitPrice: s.unitPrice, tireStartKm: s.tireStartKm, theme: s.theme };
+  return { buyDate: s.buyDate, goalKm: s.goalKm, unitPrice: s.unitPrice, tireStartKm: s.tireStartKm, tireRearStartKm: s.tireRearStartKm, theme: s.theme };
 }
 function load() {
   let raw = null;
@@ -324,18 +328,70 @@ function cycleText(it) {
   if (it.cool) return '최초 20만km 또는 10년, 이후 4만km 또는 2년';
   return [it.km ? man(it.km) + 'km' : '', it.months ? it.months + '개월' : ''].filter(Boolean).join(' 또는 ');
 }
-function tireInfo() {
-  const st = S.settings, start = st.tireStartKm, used = Math.max(0, D.cur - start);
-  const treads = D.L.filter(l => l.kind === 'service' && l.item === 'tread' && l.mm != null && l.km > start).sort((a, b) => a.km - b.km);
-  const lt = treads[treads.length - 1];
-  let life = TIRE_LIFE_EST, est = true, rate = null;
-  if (lt && lt.mm < TREAD_NEW) { rate = (TREAD_NEW - lt.mm) / (lt.km - start); life = (TREAD_NEW - TREAD_MIN) / rate; est = false; }
-  const remain = start + life - D.cur;
-  const rots = D.L.filter(l => l.kind === 'service' && l.item === 'rot' && l.km >= start).map(l => l.km);
-  const lastRot = rots.length ? Math.max(...rots) : null;
-  const nextRot = lastRot != null ? lastRot + ROT_KM : start + (Math.floor(used / ROT_KM) + 1) * ROT_KM;
-  const sets = Math.max(0, Math.ceil((S.settings.goalKm - (start + life)) / life));
-  return { start, used, life, est, rate, lt, remain, lastRot, nextRot, rotEst: lastRot == null, sets };
+// 타이어: 앞·뒤 2개씩을 한 '쌍'으로 보고 기록을 시간순으로 다시 재생해 쌍마다 앞/뒤 주행거리와 위치 이력을 만든다
+function tireTrack() {
+  const st = S.settings, f0 = st.tireStartKm, r0 = st.tireRearStartKm == null ? st.tireStartKm : st.tireRearStartKm;
+  const kmOf = l => l.km > 0 ? l.km : Math.round(kmAt(l.t + 1));
+  const ev = D.L.map((l, i) => ({ l, i })).filter(x => x.l.kind === 'service' && TIRE_EV.includes(x.l.item))
+    .map(x => Object.assign(x, { km: kmOf(x.l) })).sort((a, b) => a.l.t - b.l.t || a.km - b.km || a.i - b.i);
+  const pairs = [], timeline = [];
+  let no = 0;
+  const mk = (km, date, brand, pos, base) => {
+    const p = { no: ++no, brand: brand || '', installKm: km, installDate: date, pos, base, km: { front: 0, rear: 0 }, since: km, removedKm: null, removedDate: null, hist: [], treads: [] };
+    p.hist.push({ date, km, text: (base ? '기록 시작 시 ' : '새로 장착 → ') + POS[pos] });
+    pairs.push(p); return p;
+  };
+  const run = (p, km) => { if (km > p.since) { p.km[p.pos] += km - p.since; p.since = km; } };
+  const total = (p, km) => p.km.front + p.km.rear + (p.pos !== 'removed' && km > p.since ? km - p.since : 0);
+  const tag = p => '#' + p.no + (p.brand ? ' ' + p.brand : '');
+  const at = { front: mk(f0, null, '', 'front', true), rear: mk(r0, null, '', 'rear', true) };
+  const replace = (pos, km, l, parts) => {
+    const old = at[pos]; run(old, km);
+    old.removedKm = km; old.removedDate = l.date; old.hist.push({ date: l.date, km, text: POS[pos] + ' → 교체되어 제거' }); old.pos = 'removed';
+    const nw = mk(km, l.date, l.brand, pos, false); at[pos] = nw;
+    parts.push(`${POS[pos]}: ${tag(old)} 제거(총 ${kmS(total(old, km))}) → ${tag(nw)} 장착`);
+  };
+  ev.forEach(({ l, km }) => {
+    const parts = [];
+    if (l.item === 'rot') {
+      run(at.front, km); run(at.rear, km);
+      const a = at.front, b = at.rear;
+      a.pos = 'rear'; b.pos = 'front'; at.front = b; at.rear = a;
+      a.hist.push({ date: l.date, km, text: '위치교환 앞 → 뒤' }); b.hist.push({ date: l.date, km, text: '위치교환 뒤 → 앞' });
+      parts.push(`${tag(a)} 앞→뒤, ${tag(b)} 뒤→앞`);
+    } else if (l.item === 'tire_front') replace('front', km, l, parts);
+    else if (l.item === 'tire_rear') replace('rear', km, l, parts);
+    else if (l.item === 'tire_new') { replace('front', km, l, parts); replace('rear', km, l, parts); }
+    else if (l.item === 'tread') {
+      [['front', l.mmF != null ? l.mmF : l.mm], ['rear', l.mmR != null ? l.mmR : l.mm]].forEach(([pos, mm]) => {
+        if (mm == null) return;
+        const p = at[pos]; p.treads.push({ km, mm, total: total(p, km), date: l.date });
+        p.hist.push({ date: l.date, km, text: `트레드 ${N(mm, 1)}mm (${POS[pos]})` });
+        parts.push(`${POS[pos]} ${tag(p)} ${N(mm, 1)}mm`);
+      });
+    }
+    timeline.push({ l, km, text: parts.join(' / ') });
+  });
+  const cur = Math.max(D.cur, at.front.since, at.rear.since);
+  run(at.front, cur); run(at.rear, cur);
+  pairs.forEach(p => {
+    p.total = p.km.front + p.km.rear;
+    const lt = p.treads.filter(x => x.mm < TREAD_NEW && x.total > 0).pop();
+    p.lastTread = p.treads[p.treads.length - 1] || null;
+    if (lt) { p.rate = (TREAD_NEW - lt.mm) / lt.total; p.life = (TREAD_NEW - TREAD_MIN) / p.rate; p.est = false; }
+    else { p.rate = null; p.life = TIRE_LIFE_EST; p.est = true; }
+    p.remain = p.life - p.total;
+  });
+  // 다음 위치교환: 마지막 위치교환(또는 4개 교체) + 1만km. 기록이 없으면 기준 km의 배수로 추정
+  const resets = ev.filter(x => x.l.item === 'rot' || x.l.item === 'tire_new').map(x => x.km);
+  const lastRot = resets.length ? Math.max(...resets) : null;
+  const b0 = Math.min(f0, r0);
+  const nextRot = lastRot != null ? lastRot + ROT_KM : b0 + (Math.floor(Math.max(0, D.cur - b0) / ROT_KM) + 1) * ROT_KM;
+  // 목표까지 필요한 타이어: 앞·뒤 각각 현재 쌍이 끝나는 km 이후를 평균 수명으로 나눔
+  const goal = S.settings.goalKm, life = (at.front.life + at.rear.life) / 2;
+  const need = pos => Math.max(0, Math.ceil((goal - (D.cur + Math.max(0, at[pos].remain))) / life));
+  const shown = pairs.filter(p => !(p.base && p.pos === 'removed' && p.total === 0));   // 기록 시작과 동시에 교체된 빈 쌍은 숨김
+  return { front: at.front, rear: at.rear, pairs: shown, timeline, nextRot, rotEst: lastRot == null, needF: need('front'), needR: need('rear'), life, base: { f0, r0 } };
 }
 
 /* ---------- 상태 (화면) ---------- */
@@ -434,7 +490,7 @@ function logDesc(l) {
   const a = [];
   if (l.kind === 'charge') { a.push(kwhS(l.kwh), won(l.cost), esc(l.place)); if (l.eff) a.push('전비 ' + N(l.eff, 1)); }
   if (l.kind === 'odo' && l.soh != null) a.push('SOH ' + N(l.soh, 1) + '%');
-  if (l.kind === 'service') { if (l.cost) a.push(won(l.cost)); if (l.mm != null) a.push(N(l.mm, 1) + 'mm'); if (l.brand) a.push(esc(l.brand)); if (l.shop) a.push(esc(l.shop)); }
+  if (l.kind === 'service') { if (l.cost) a.push(won(l.cost)); if (l.mmF != null) a.push('앞 ' + N(l.mmF, 1) + 'mm'); if (l.mmR != null) a.push('뒤 ' + N(l.mmR, 1) + 'mm'); if (l.mm != null) a.push(N(l.mm, 1) + 'mm'); if (l.brand) a.push(esc(l.brand)); if (l.shop) a.push(esc(l.shop)); }
   if (l.km != null) a.unshift(kmS(l.km));
   return a.join(' · ') + (l.memo ? ' · ' + esc(l.memo) : '');
 }
@@ -580,20 +636,27 @@ function renderOdo() {
 }
 
 /* ---------- 5. 타이어 ---------- */
+function tirePairCard(p, pos) {
+  const e = p.est ? estTag() : '';
+  return `<div class="card"><div class="row" style="justify-content:space-between"><b>${POS[pos]} 타이어 #${p.no}${p.brand ? ' · ' + esc(p.brand) : ''}</b><span class="muted small">장착 ${p.installDate ? esc(p.installDate) + ' · ' : '기록 이전 · '}${kmS(p.installKm)}</span></div>
+  <div class="grid" style="margin-top:8px">${stat('이 타이어 총 주행', kmS(p.total))}${stat('위치별 주행', `<span class="small muted">앞</span> ${kmS(p.km.front)}<br><span class="small muted">뒤</span> ${kmS(p.km.rear)}`)}
+  ${stat('남은 수명', p.remain >= 0 ? kmS(p.remain) + e : '<span class="st over">● 교체 시기 지남</span>' + e, p.est ? '측정값 없음: 수명 4.5만km로 추정' : `최근 ${N(p.lastTread.mm, 1)}mm @ ${kmS(p.lastTread.km)} → 수명 약 ${kmS(p.life)}`)}</div></div>`;
+}
 function renderTire() {
-  const t = tireInfo(), e = t.est ? estTag() : '';
+  const t = tireTrack();
   let h = `<h2>현재 타이어</h2>`;
-  if (t.start === 0 && !D.L.some(l => l.item === 'tire_new')) h += `<div class="warnbox" style="margin-bottom:10px">현재 타이어 장착 km가 0(출고 타이어)으로 되어 있어요. 타이어를 바꾼 적이 있다면 설정·백업 탭에서 장착 km를 고치거나 '새 타이어'로 기록하세요.</div>`;
-  h += `<div class="grid">${stat('현재 타이어 주행', kmS(t.used), '장착 ' + kmS(t.start))}
-  ${stat('남은 수명', t.remain >= 0 ? kmS(t.remain) + e : '<span class="st over">● 교체 시기 지남</span>' + e, (t.est ? '측정값 없음: 수명 4.5만km로 추정' : `최근 측정 ${N(t.lt.mm, 1)}mm @ ${kmS(t.lt.km)} → 수명 약 ${kmS(t.life)}`))}
-  ${stat('다음 위치교환', kmS(t.nextRot) + (t.rotEst ? estTag() : ''), (t.nextRot - D.cur >= 0 ? N(t.nextRot - D.cur) + 'km 남음' : N(D.cur - t.nextRot) + 'km 지남') + ' · 1만km마다')}
-  ${stat(esc(man(S.settings.goalKm)) + 'km까지 필요한 세트', t.sets + '세트' + estTag(), '현재 타이어 이후 새로 살 세트 수')}</div>
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="preset" data-v="rot">위치교환 기록</button><button class="btn" data-act="preset" data-v="tread">트레드 측정</button><button class="btn" data-act="preset" data-v="tire_new">새 타이어</button></div>
-  <p class="muted small">마모율 = (새 타이어 8mm − 측정값) ÷ 장착 후 주행거리. 3mm가 되는 시점을 교체 시기로 봐요.</p>`;
-  const T = D.L.filter(l => l.kind === 'service' && ['rot', 'tread', 'tire_new'].includes(l.item)).sort((a, b) => b.t - a.t || (b.km || 0) - (a.km || 0));
-  h += `<h2>타이어 이력</h2>`;
-  h += T.length ? `<div class="tw"><table><thead><tr><th>날짜</th><th>내용</th><th>계기판</th><th>트레드</th><th>브랜드</th><th>비용</th><th>메모</th><th></th></tr></thead><tbody>${T.map(l => `<tr><td>${esc(l.date)}</td><td>${esc(itemName(l.item))}</td><td>${kmS(l.km)}</td><td>${l.mm != null ? N(l.mm, 1) + 'mm' : '-'}</td><td>${esc(l.brand) || '-'}</td><td>${l.cost ? won(l.cost) : '-'}</td><td class="l">${esc(l.memo)}</td><td>${acts(l.id)}</td></tr>`).join('')}</tbody></table></div>`
-    : empty('타이어 기록이 없어요. 위 버튼으로 <b>위치교환</b>, <b>트레드 측정(mm)</b>, <b>새 타이어</b>를 계기판 km와 함께 기록하세요. 트레드를 한 번만 재도 남은 수명이 더 정확해져요.');
+  if (t.base.f0 === 0 && t.base.r0 === 0 && !D.L.some(l => ['tire_new', 'tire_front', 'tire_rear'].includes(l.item))) h += `<div class="warnbox" style="margin-bottom:10px">타이어 장착 km가 0(출고 타이어)으로 되어 있어요. 타이어를 바꾼 적이 있다면 설정·백업 탭에서 앞/뒤 장착 km를 고치거나 아래 교체 버튼으로 기록하세요.</div>`;
+  h += `<div class="grid2">${tirePairCard(t.front, 'front')}${tirePairCard(t.rear, 'rear')}</div>
+  <div class="grid" style="margin-top:10px">${stat('다음 위치교환', kmS(t.nextRot) + (t.rotEst ? estTag() : ''), (t.nextRot - D.cur >= 0 ? N(t.nextRot - D.cur) + 'km 남음' : N(D.cur - t.nextRot) + 'km 지남') + ' · 1만km마다')}
+  ${stat(esc(man(S.settings.goalKm)) + 'km까지 필요한 타이어', (t.needF + t.needR) * 2 + '개' + estTag(), `앞 ${t.needF}회 · 뒤 ${t.needR}회 교체(2개씩)`)}</div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="preset" data-v="rot">위치교환(앞↔뒤)</button><button class="btn" data-act="preset" data-v="tread">트레드 측정</button><button class="btn" data-act="preset" data-v="tire_front">앞 2개 교체</button><button class="btn" data-act="preset" data-v="tire_rear">뒤 2개 교체</button><button class="btn" data-act="preset" data-v="tire_new">4개 모두 교체</button></div>
+  <p class="muted small">타이어는 앞 2개·뒤 2개를 한 쌍(#번호)으로 추적해요. 위치교환하면 두 쌍의 앞·뒤가 바뀌고, 각 쌍이 앞에서·뒤에서 달린 거리를 따로 쌓아요. 마모율 = (새 타이어 8mm − 측정값) ÷ 그 쌍의 총 주행, 3mm가 되는 시점을 교체 시기로 봐요.${(t.base.f0 || t.base.r0) ? ' 기록 이전 주행은 처음 위치에서 달린 것으로 계산해요.' : ''}</p>`;
+  h += `<h2>타이어별 주행 기록</h2><div class="tw"><table><thead><tr><th>타이어</th><th>지금 위치</th><th>장착</th><th>앞에서</th><th>뒤에서</th><th>총 주행</th><th>최근 트레드</th><th>제거</th></tr></thead><tbody>`;
+  h += t.pairs.slice().reverse().map(p => `<tr class="${p.pos === 'removed' ? 'muted' : ''}"><td>#${p.no}${p.brand ? ' ' + esc(p.brand) : ''}</td><td>${p.pos === 'removed' ? '교체됨' : `<b>${POS[p.pos]}</b>`}</td><td>${p.installDate ? esc(p.installDate) + ' · ' : ''}${kmS(p.installKm)}</td><td>${kmS(p.km.front)}</td><td>${kmS(p.km.rear)}</td><td>${kmS(p.total)}</td><td>${p.lastTread ? N(p.lastTread.mm, 1) + 'mm' : '-'}</td><td>${p.removedKm != null ? esc(p.removedDate) + ' · ' + kmS(p.removedKm) : '-'}</td></tr>`).join('');
+  h += `</tbody></table></div>`;
+  h += `<h2>위치·교체 이력</h2>`;
+  h += t.timeline.length ? `<div class="tw"><table><thead><tr><th>날짜</th><th>내용 · 앞↔뒤 변화</th><th>계기판</th><th>비용</th><th>메모</th><th></th></tr></thead><tbody>${t.timeline.slice().reverse().map(x => `<tr><td>${esc(x.l.date)}</td><td class="l" style="min-width:190px"><b>${esc(itemName(x.l.item))}</b><br><span class="small">${esc(x.text) || '-'}</span></td><td>${kmS(x.km)}${x.l.km > 0 ? '' : estTag()}</td><td>${x.l.cost ? won(x.l.cost) : '-'}</td><td class="l">${esc(x.l.memo)}</td><td>${acts(x.l.id)}</td></tr>`).join('')}</tbody></table></div>`
+    : empty('타이어 기록이 없어요. 위 버튼으로 <b>위치교환</b>, <b>트레드 측정(앞·뒤 mm)</b>, <b>앞/뒤 2개 교체</b>, <b>4개 모두 교체</b>를 계기판 km와 함께 기록하세요. 트레드를 한 번만 재도 남은 수명이 더 정확해져요.');
   return h;
 }
 
@@ -619,7 +682,8 @@ function renderSet() {
   <label class="f">구입일<input type="date" name="buyDate" value="${esc(s.buyDate)}" required></label>
   <label class="f">목표 km<input name="goalKm" inputmode="numeric" value="${esc(s.goalKm)}"></label>
   <label class="f">기본 충전 단가(원/kWh)<input name="unitPrice" inputmode="decimal" value="${esc(s.unitPrice)}"></label>
-  <label class="f">현재 타이어 장착 km<input name="tireStartKm" inputmode="numeric" value="${esc(s.tireStartKm)}"></label>
+  <label class="f">기존 앞 타이어 장착 km<input name="tireStartKm" inputmode="numeric" value="${esc(s.tireStartKm)}"></label>
+  <label class="f">기존 뒤 타이어 장착 km<input name="tireRearStartKm" inputmode="numeric" value="${esc(s.tireRearStartKm == null ? s.tireStartKm : s.tireRearStartKm)}"></label>
   <label class="f">화면 모드<select name="theme">${[['auto', '기기 설정 따름'], ['light', '라이트'], ['dark', '다크']].map(([k, v]) => `<option value="${k}" ${s.theme === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
   </div><div id="smsg" style="margin-top:8px"></div><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">설정 저장</button></div></form>
   <h2>아이폰 앱으로 쓰기</h2><div class="card">${STANDALONE ? '<b>지금 홈 화면 앱으로 실행 중이에요.</b> 기록은 이 앱 안에 저장돼요.' : `<ol class="steps">
@@ -642,6 +706,7 @@ function numIn(s) { s = String(s ?? '').replace(/[,\s]/g, ''); if (s === '') ret
 function openForm(kind, log, preset) {
   UI.form = { kind, id: log ? log.id : null };
   const l = Object.assign({ date: fmtD(D.today) }, preset || {}, log || {});
+  if (l.item === 'tread' && l.mm != null && l.mmF == null && l.mmR == null) { l.mmF = l.mm; l.mmR = l.mm; }   // 예전 기록(앞뒤 공통 mm)
   const v = k => l[k] == null ? '' : esc(l[k]);
   const kinds = log ? '' : `<div class="seg" style="margin-bottom:12px">${Object.entries(KIND).map(([k, [ic, nm]]) => `<button type="button" class="btn ${k === kind ? 'on' : ''}" data-act="fkind" data-v="${k}">${ic} ${nm}</button>`).join('')}</div>`;
   let f = `<label class="f">날짜<input type="date" name="date" value="${v('date')}" required></label>
@@ -657,8 +722,10 @@ function openForm(kind, log, preset) {
     f += `<label class="f wide">항목<select name="item">${ITEMS.map(i => opt(i.id, i.name + (i.est ? ' (주기 추정)' : ''))).join('')}${Object.entries(EXTRA).map(([k, n]) => opt(k, n)).join('')}${l.item && !known ? opt(l.item, l.item) : ''}</select></label>
     <label class="f">비용 원<input name="cost" inputmode="numeric" value="${v('cost')}"></label>
     <label class="f">정비소<input name="shop" value="${v('shop')}" maxlength="100"></label>
-    <label class="f" data-for="tread">트레드 깊이 mm<input name="mm" inputmode="decimal" value="${v('mm')}" placeholder="새 타이어 8mm"></label>
-    <label class="f" data-for="tire_new">타이어 브랜드<input name="brand" value="${v('brand')}" maxlength="100"></label>`;
+    <label class="f" data-for="tread">앞 타이어 트레드 mm<input name="mmF" inputmode="decimal" value="${v('mmF')}" placeholder="새 타이어 8mm"></label>
+    <label class="f" data-for="tread">뒤 타이어 트레드 mm<input name="mmR" inputmode="decimal" value="${v('mmR')}" placeholder="새 타이어 8mm"></label>
+    <label class="f" data-for="tire_new tire_front tire_rear">새 타이어 브랜드<input name="brand" value="${v('brand')}" maxlength="100"></label>
+    <p class="muted small wide" data-for="rot" style="margin:0;grid-column:1/-1">위치교환을 기록하면 지금 앞 타이어는 뒤로, 뒤 타이어는 앞으로 바뀌어요.</p>`;
   }
   f += `<label class="f wide">메모<input name="memo" value="${v('memo')}" maxlength="500"></label>`;
   const title = (log ? '기록 수정' : '기록 추가');
@@ -673,7 +740,7 @@ function openForm(kind, log, preset) {
 function toggleSvc() {
   const f = $('#mf'); if (!f || !f.querySelector('[name=item]')) return;
   const it = f.querySelector('[name=item]').value;
-  f.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== it; });
+  f.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(it); });
 }
 function closeForm() { $('#modal').hidden = true; $('#modal').innerHTML = ''; UI.form = null; }
 function kmCheck(form, km, box) {       // 현재 km보다 2만km 이상 크면 경고 → 한 번 더 저장하면 진행
@@ -701,19 +768,18 @@ function saveForm() {
   }
   if (kind === 'odo') { const soh = numIn(g('soh')); if (soh === false || soh > 100) return bad('SOH는 0~100 사이 숫자로 넣어 주세요.'); l.soh = soh; }
   if (kind === 'service') {
-    const cost = numIn(g('cost')), mm = numIn(g('mm')), item = g('item') || 'etc';
-    if (cost === false || mm === false) return bad('비용·트레드 깊이는 숫자로 넣어 주세요.');
-    if (item === 'tread' && mm == null) return bad('트레드 깊이(mm)를 넣어 주세요.');
-    if (item === 'tread' && km == null) return bad('트레드 측정은 계기판 km가 있어야 마모율을 계산할 수 있어요.');
-    Object.assign(l, { item, cost, shop: g('shop'), mm: item === 'tread' ? mm : null, brand: item === 'tire_new' ? g('brand') : '' });
+    const cost = numIn(g('cost')), mmF = numIn(g('mmF')), mmR = numIn(g('mmR')), item = g('item') || 'etc', isTread = item === 'tread';
+    if (cost === false || (isTread && (mmF === false || mmR === false))) return bad('비용·트레드 깊이는 숫자로 넣어 주세요.');
+    if (isTread && mmF == null && mmR == null) return bad('앞 또는 뒤 트레드 깊이(mm)를 넣어 주세요.');
+    if (isTread && ((mmF != null && mmF > 12) || (mmR != null && mmR > 12))) return bad('트레드 깊이는 보통 0~12mm예요. 값을 확인해 주세요.');
+    if ((isTread || ['tire_new', 'tire_front', 'tire_rear'].includes(item)) && km == null) return bad('타이어 기록은 계기판 km가 있어야 앞·뒤 주행거리를 계산할 수 있어요.');
+    Object.assign(l, { item, cost, shop: g('shop'), mm: null, mmF: isTread ? mmF : null, mmR: isTread ? mmR : null, brand: ['tire_new', 'tire_front', 'tire_rear'].includes(item) ? g('brand') : '' });
   }
   if (!kmCheck(f, km, box)) return;
   const norm = normLog(l);
   const i = S.logs.findIndex(x => x.id === norm.id);
   if (i >= 0) S.logs[i] = norm; else S.logs.push(norm);
-  let extra = '';
-  if (kind === 'service' && l.item === 'tire_new' && km != null && km >= S.settings.tireStartKm) { S.settings.tireStartKm = km; extra = ' 타이어 장착 km를 ' + kmS(km) + '로 바꿨어요.'; }
-  persist(); closeForm(); render(); toast((i >= 0 ? '수정했어요.' : '저장했어요.') + extra);
+  persist(); closeForm(); render(); toast(i >= 0 ? '수정했어요.' : '저장했어요.');
 }
 function saveQuick() {
   const f = $('#qf'), g = n => f.elements[n].value.trim(), box = $('#qmsg');
@@ -731,9 +797,9 @@ function saveQuick() {
 }
 function saveSettings() {
   const f = $('#sf'), g = n => f.elements[n].value.trim(), box = $('#smsg');
-  const o = { buyDate: g('buyDate'), goalKm: numIn(g('goalKm')), unitPrice: numIn(g('unitPrice')), tireStartKm: numIn(g('tireStartKm')), theme: g('theme') };
+  const o = { buyDate: g('buyDate'), goalKm: numIn(g('goalKm')), unitPrice: numIn(g('unitPrice')), tireStartKm: numIn(g('tireStartKm')), tireRearStartKm: numIn(g('tireRearStartKm')), theme: g('theme') };
   if (isNaN(parseD(o.buyDate))) { box.innerHTML = '<div class="errbox">구입일을 확인해 주세요.</div>'; return; }
-  if (!o.goalKm || o.unitPrice == null || o.unitPrice === false || o.tireStartKm == null || o.tireStartKm === false) { box.innerHTML = '<div class="errbox">숫자 칸을 확인해 주세요. (목표 km는 0보다 커야 해요)</div>'; return; }
+  if (!o.goalKm || o.unitPrice == null || o.unitPrice === false || o.tireStartKm == null || o.tireStartKm === false || o.tireRearStartKm == null || o.tireRearStartKm === false) { box.innerHTML = '<div class="errbox">숫자 칸을 확인해 주세요. (목표 km는 0보다 커야 해요)</div>'; return; }
   S.settings = normSettings(o); persist(); applyTheme(); render(); toast('설정을 저장했어요.');
 }
 

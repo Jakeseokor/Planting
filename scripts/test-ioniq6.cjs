@@ -305,7 +305,8 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   ok((await dp.textContent('#toast')).includes('되살렸어요'), '되살림 안내 메시지');
   await dp.click('#qf .ios-btn');
   ok(await dp.evaluate(() => localStorage.getItem('ioniq6-ledger.draft') === null), '저장하면 임시 입력 삭제');
-  await dp.click('.fab');
+  await dp.click('[data-act=add]:visible');
+  await dp.click('[data-act=fkind][data-v=charge]');
   await dp.fill('#mf [name=kwh]', '12');
   await dp.fill('#mf [name=memo]', '기록 창 메모');
   await dp.reload();
@@ -313,6 +314,53 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await dp.click('[data-act=close]');
   ok(await dp.evaluate(() => localStorage.getItem('ioniq6-ledger.draft') === null), '기록 창 취소하면 임시 입력 삭제');
   await dc.close();
+
+  // 12-2) 사용성·보안 점검 항목
+  ok(/Content-Security-Policy[^>]+default-src 'none'[^>]+connect-src 'self'/.test(html), 'CSP: 외부 접속·외부 스크립트 차단');
+  for (const dev of ['iPhone 13', 'iPhone SE']) {
+    const uc = await browser.newContext({ ...devices[dev] }); const up = await uc.newPage();
+    up.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    await up.goto(URL);
+    const r = await up.evaluate(() => { const vw = innerWidth; const bs = [...document.querySelectorAll('nav.tabs button')]; return { hidden: bs.filter(b => { const q = b.getBoundingClientRect(); return q.left < 0 || q.right > vw + 0.5; }).map(b => b.textContent), minH: Math.min(...bs.map(b => b.getBoundingClientRect().height)) }; });
+    ok(r.hidden.length === 0 && r.minH >= 44, `${dev}: 탭 7개가 한 화면에 모두 보이고 높이 44px 이상 (${r.hidden.join() || '모두 보임'}, ${Math.round(r.minH)}px)`);
+    ok(await up.isHidden('.fab'), `${dev}: 차계부 탭에서는 + 기록 버튼이 입력칸을 가리지 않음(숨김)`);
+    await uc.close();
+  }
+  const up = await newPage({ viewport: { width: 390, height: 860 } });
+  await up.click('#qf .ios-sub');
+  ok(await up.isVisible('#mf') && await up.$eval('#mf [name=item]', e => !!e), "차계부 탭 '정비·타이어 기록 추가' → 정비 기록 창");
+  await up.click('[data-act=close]');
+  // 저장 결과 안내 + 되돌리기
+  await up.fill('#qf [name=km]', '81750'); await up.fill('#qf [name=kwh]', '20');
+  await up.click('#qf .ios-btn');
+  ok((await up.textContent('#toast')).includes('충전 20.0kWh · 6,800원 (회사 완속) 저장'), '저장 안내에 kWh·금액·장소 표시');
+  await up.click('#toast button');
+  ok((await st(up)).logs.filter(l => l.kind === 'charge').length === 0, '빠른 입력 저장 되돌리기');
+  // km가 이전 기록보다 작으면 경고
+  await up.fill('#qf [name=km]', '80000');
+  await up.click('#qf .ios-btn');
+  ok((await up.textContent('#qmsg')).includes('보다 적어요') && (await st(up)).logs.length === 1, 'km가 이전 기록보다 작으면 경고(저장 안 함)');
+  await up.click('#qf .ios-btn');
+  ok((await st(up)).logs.length === 2, '한 번 더 누르면 저장');
+  // 백업 알림
+  await up.evaluate(() => { for (let i = 0; i < 4; i++) S.logs.push(normLog({ id: 'nag' + i, kind: 'odo', date: '2026-12-0' + (i + 1), km: 81000 + i })); persist(); });
+  await tab(up, 'dash');
+  ok(await up.isVisible('.backup-nag'), '기록 5건 이상·백업 없음 → 대시보드 백업 알림');
+  await tab(up, 'set');
+  await up.click('[data-act=copy]');
+  await tab(up, 'dash');
+  ok(!(await up.$('.backup-nag')) && !!(await up.evaluate(() => JSON.parse(localStorage.getItem('ioniq6-ledger.ui')).lastBackup)), '백업하면 알림 사라짐(마지막 백업 날짜 기록)');
+  ok(!(await up.evaluate(() => backupText())).includes('lastBackup'), '백업 시각은 기기 설정(백업 파일에 안 들어감)');
+  // CSV: BOM·따옴표·수식 주입 방지
+  const csv = await up.evaluate(() => { S.logs.push(normLog({ id: 'csv1', kind: 'service', date: '2026-12-06', km: 81701, item: 'etc', cost: 1000, shop: '=HYPERLINK("x")', memo: '쉼표, "따옴표"\n줄바꿈' })); return csvText(); });
+  ok(csv.charCodeAt(0) === 0xfeff && csv.startsWith('﻿날짜,종류,계기판km'), 'CSV: 엑셀용 BOM과 머리글');
+  ok(csv.includes(`"'=HYPERLINK(""x"")"`) && csv.includes('"쉼표, ""따옴표""\n줄바꿈"'), 'CSV: 수식 주입 방지·따옴표 처리');
+  // 가져오기 크기 제한
+  await tab(up, 'set');
+  await up.evaluate(() => { $('#impText').value = '{"logs":[' + ' '.repeat(5 * 1024 * 1024) + ']}'; });
+  await up.click('[data-act=import]');
+  ok((await up.textContent('#toast')).includes('5MB 초과'), '가져오기 5MB 초과 거부');
+  await up.context().close();
 
   // 13) 아이폰 앱(ios/Ioniq6Ledger.swiftpm): 웹 파일 복사본 일치 · 앱 안 동작
   const APP = path.join(__dirname, '..', 'ios', 'Ioniq6Ledger.swiftpm');

@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>아이오닉6 차계부</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -46,7 +48,8 @@ header{background:var(--card);border-bottom:1px solid var(--line);position:stick
 .hd .now{color:var(--sub);font-size:13px}
 nav.tabs{max-width:1080px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:6px 10px 0;scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs button{flex:0 0 auto;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;padding:8px 10px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button{flex:1 0 auto;min-height:44px;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;padding:8px 6px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+@media (max-width:370px){nav.tabs{padding:6px 4px 0;gap:0}nav.tabs button{font-size:13px;padding:8px 4px}}
 nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
 main{max-width:1080px;margin:0 auto;padding:14px 14px 110px}
 h2{font-size:16px;margin:22px 0 8px}
@@ -60,10 +63,11 @@ h2:first-child{margin-top:4px}
 .muted{color:var(--sub)}
 .small{font-size:12.5px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14px;padding:7px 12px;border-radius:9px;cursor:pointer;min-height:36px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14px;padding:7px 12px;border-radius:9px;cursor:pointer;min-height:40px}
 .btn:hover{border-color:var(--accent)}
 .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
-.btn.sm{font-size:13px;padding:4px 9px;min-height:30px}
+.btn.sm{font-size:13px;padding:6px 10px;min-height:36px}
+.ios-sub{display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--accent);font:inherit;font-size:16px;font-weight:600;padding:10px;min-height:44px;cursor:pointer}
 .btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
 .btn.danger{color:var(--bad)}
 .btn.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
@@ -210,7 +214,7 @@ const TIRE_MAINT = [
   { id: 'tire_rear', name: '뒤 타이어 교체(2개)', tire: 'rear', soonKm: 3000 },
 ];
 const POS = { front: '앞', rear: '뒤', removed: '교체됨' };
-const TABS = [['ledger', '차계부'], ['dash', '대시보드'], ['charge', '충전·전비'], ['odo', '주행거리'], ['tire', '타이어'], ['maint', '정비'], ['set', '설정·백업']];
+const TABS = [['ledger', '차계부'], ['dash', '대시보드'], ['charge', '충전'], ['odo', '주행'], ['tire', '타이어'], ['maint', '정비'], ['set', '설정']];
 const UIKEY = KEY + '.ui';   // 기기별 화면 설정(안내 닫기 등). 백업에는 넣지 않는다
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // 아이폰 앱(ios/Ioniq6Ledger.swiftpm) 안에서 열렸는지: 앱이 넣어 주는 백업 저장 통로가 있으면 앱
@@ -607,6 +611,7 @@ function quickForm() {
   <div class="ios-foot">충전량을 비우면 주행거리만 저장 · 충전비를 비우면 kWh × ${esc(N(sp.unitPrice))}원</div>
   <div id="qmsg"></div>
   <button class="ios-btn" type="submit">저장</button>
+  <button class="ios-sub" type="button" data-act="add" data-v="service">정비·타이어·메모 기록 추가 ›</button>
   </form>`;
 }
 function renderLedger() {
@@ -653,8 +658,12 @@ function renderDash() {
   const [a, b] = range('month', D.today), r = agg(a, b), goal = S.settings.goalKm;
   const pct = Math.min(100, D.cur / goal * 100), monthly = D.kpd * 30.4375;
   const eta = D.kpd > 0 && D.cur < goal ? D.lastT + (goal - D.cur) / D.kpd : null;
+  // 0. 백업 알림
+  const lastB = uiPref.lastBackup ? parseD(uiPref.lastBackup) : null;
+  let h = (S.logs.length >= 5 && (lastB == null || isNaN(lastB) || D.today - lastB > 30))
+    ? `<div class="warnbox backup-nag" style="margin-top:12px">기록이 이 기기에만 있어요. ${lastB == null || isNaN(lastB) ? '아직 백업한 적이 없어요.' : '마지막 백업 ' + esc(fmtD(lastB)) + '.'} <button class="btn sm" data-act="dl">지금 백업</button></div>` : '';
   // 1. 전체 현황
-  let h = `<h2>전체 현황 <span class="muted small">목표 ${esc(man(goal))}km</span></h2><div class="card"><div class="row" style="justify-content:space-between"><b>${kmS(D.cur)}</b><span class="muted">${N(pct, 1)}%</span></div><div class="bar" style="margin:8px 0" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  h += `<h2>전체 현황 <span class="muted small">목표 ${esc(man(goal))}km</span></h2><div class="card"><div class="row" style="justify-content:space-between"><b>${kmS(D.cur)}</b><span class="muted">${N(pct, 1)}%</span></div><div class="bar" style="margin:8px 0" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
   <div class="grid" style="margin-top:10px">${stat('월평균 주행', kmS(monthly), '구입일부터 마지막 기록까지')}${stat('남은 거리', kmS(Math.max(0, goal - D.cur)))}${stat('예상 도달', eta ? esc(ym(eta)) : (D.cur >= goal ? '달성!' : '-'), eta ? '지금 속도 유지 시' + estTag() : '')}</div>
   <div style="margin-top:12px">${goalChart()}</div></div>`;
   // 2. 이번 달
@@ -803,10 +812,11 @@ function renderSet() {
   <li>홈 화면의 <b>차계부</b> 아이콘으로 엽니다. 한 번 열어 두면 인터넷 없이도 열려요.</li></ol>
   <p class="muted small" style="margin-bottom:0">Safari 탭과 홈 화면 앱은 기록을 따로 저장해요. 이미 Safari에 기록했다면 <b>백업 내용 복사</b> → 홈 화면 앱의 <b>가져오기</b>에 붙여넣으세요.</p>`}</div>
   <h2>백업</h2><div class="card"><p class="muted small" style="margin-top:0">기록은 이 브라우저 안에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장하세요. (기록 ${S.logs.length}건)</p>
-  <div class="row"><button class="btn pri" data-act="dl">백업 파일 저장</button><button class="btn" data-act="copy">백업 내용 복사</button></div></div>
+  <div class="row"><button class="btn pri" data-act="dl">백업 파일 저장</button><button class="btn" data-act="copy">백업 내용 복사</button><button class="btn" data-act="csv">CSV(엑셀) 저장</button></div>
+  <p class="muted small" style="margin-bottom:0">마지막 백업: ${uiPref.lastBackup ? esc(uiPref.lastBackup) : '없음'} · 백업 파일에는 차량 기록만 들어 있고 이 기기 밖으로 자동 전송되는 정보는 없어요. CSV는 보기용이라 가져오기에는 JSON 백업을 쓰세요.</p></div>
   <h2>가져오기 <span class="muted small">기존 기록과 합치기</span></h2><div class="card">
   <p class="muted small" style="margin-top:0">백업 JSON을 붙여넣거나 파일을 고르세요. 같은 id의 기록은 가져온 내용으로 바뀌고, 새 기록은 추가돼요. 지금 기록은 지워지지 않아요.</p>
-  <label class="f wide">백업 파일<input type="file" id="impFile"></label>
+  <label class="f wide">백업 파일<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
   <label class="f wide" style="margin-top:8px">JSON 붙여넣기<textarea id="impText" placeholder='{"settings":{...},"logs":[...]}'></textarea></label>
   <label class="row small" style="margin-top:8px"><input type="checkbox" id="impSet" style="width:auto"> 설정도 가져온 값으로 바꾸기</label>
   <div class="row" style="margin-top:10px"><button class="btn pri" data-act="import">합치기</button></div></div>`;
@@ -855,13 +865,17 @@ function toggleSvc() {
   f.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(it); });
 }
 function closeForm() { $('#modal').hidden = true; $('#modal').innerHTML = ''; UI.form = null; if (draft.m) { draft.m = undefined; saveDraft(); } }
-function kmCheck(form, km, box) {       // 현재 km보다 2만km 이상 크면 경고 → 한 번 더 저장하면 진행
-  if (km != null && km >= D.cur + 20000 && form.dataset.warned !== String(km)) {
-    form.dataset.warned = String(km);
-    box.innerHTML = `<div class="warnbox">입력한 ${esc(kmS(km))}는 현재 ${esc(kmS(D.cur))}보다 2만km 이상 많아요. 맞다면 저장을 한 번 더 누르세요.</div>`;
-    return false;
-  }
-  return true;
+function kmCheck(form, km, box, date, exceptId) {   // 이상한 km는 경고 → 한 번 더 저장하면 진행
+  if (km == null || form.dataset.warned === String(km)) return true;
+  const t = parseD(date);
+  const before = S.logs.filter(l => l.id !== exceptId && l.km != null && parseD(l.date) <= t).reduce((m, l) => Math.max(m, l.km), 0);
+  let w = '';
+  if (km >= D.cur + 20000) w = `입력한 ${kmS(km)}는 현재 ${kmS(D.cur)}보다 2만km 이상 많아요.`;
+  else if (km < before) w = `입력한 ${kmS(km)}는 그날까지의 기록(${kmS(before)})보다 적어요. 오타가 아닌지 확인하세요.`;
+  if (!w) return true;
+  form.dataset.warned = String(km);
+  box.innerHTML = `<div class="warnbox">${esc(w)} 맞다면 저장을 한 번 더 누르세요.</div>`;
+  return false;
 }
 function saveForm() {
   const f = $('#mf'), g = n => { const el = f.querySelector(`[name="${n}"]`); return el ? el.value.trim() : ''; }, box = $('#mmsg'), kind = UI.form.kind;
@@ -887,7 +901,7 @@ function saveForm() {
     if ((isTread || ['tire_new', 'tire_front', 'tire_rear'].includes(item)) && km == null) return bad('타이어 기록은 계기판 km가 있어야 앞·뒤 주행거리를 계산할 수 있어요.');
     Object.assign(l, { item, cost, shop: g('shop'), mm: null, mmF: isTread ? mmF : null, mmR: isTread ? mmR : null, brand: ['tire_new', 'tire_front', 'tire_rear'].includes(item) ? g('brand') : '' });
   }
-  if (!kmCheck(f, km, box)) return;
+  if (!kmCheck(f, km, box, date, UI.form.id)) return;
   const norm = normLog(l);
   const i = S.logs.findIndex(x => x.id === norm.id);
   if (i >= 0) S.logs[i] = norm; else S.logs.push(norm);
@@ -900,13 +914,18 @@ function saveQuick() {
   if (isNaN(parseD(date))) return bad('날짜를 확인해 주세요.');
   if (km === false || kwh === false || cost === false) return bad('숫자만 넣어 주세요.');
   if (!kwh && km == null) return bad('계기판 km 또는 충전량을 넣어 주세요.');
-  if (!kmCheck(f, km, box)) return;
+  if (!kmCheck(f, km, box, date)) return;
   const l = kwh ? { id: newId(), kind: 'charge', date, km, memo: '', kwh, cost: cost == null ? Math.round(kwh * S.settings.unitPrice) : cost, place: g('place') || S.settings.defaultPlace, eff: null }
     : { id: newId(), kind: 'odo', date, km, memo: '', soh: null };
-  S.logs.push(normLog(l));
+  const nl = normLog(l);
+  S.logs.push(nl);
   UI.anchor = parseD(date);
   draft.q = undefined; saveDraft();
-  persist(); render(); toast(kwh ? '충전 기록을 저장했어요.' : '주행거리 기록을 저장했어요.');
+  persist(); render();
+  const msg = kwh ? `충전 ${kwhS(nl.kwh)} · ${won(nl.cost)} (${nl.place}) 저장` : `주행거리 ${kmS(nl.km)} 저장`;
+  toast(msg, { action: '되돌리기', ms: 6000, onAction: () => {
+    S.logs = S.logs.filter(x => x.id !== nl.id); persist(); render(); toast('저장을 취소했어요');
+  } });
 }
 function saveSettings() {
   const f = $('#sf'), g = n => f.elements[n].value.trim(), box = $('#smsg');
@@ -918,35 +937,50 @@ function saveSettings() {
 
 /* ---------- 백업 ---------- */
 const backupText = () => JSON.stringify({ settings: S.settings, logs: S.logs }, null, 2);
-async function download() {
-  const name = 'ioniq6-ledger-' + fmtD(D.today) + '.json';
-  if (NATIVE) {     // 아이폰 앱: 앱이 공유 창을 띄운다
-    window.webkit.messageHandlers.ioniq6Backup.postMessage({ name, text: backupText() });
-    toast('공유 창에서 "파일에 저장"을 고르면 보관돼요.');
-    return;
+const markBackup = () => { uiPref.lastBackup = fmtD(D.today); saveUiPref(); };
+async function saveFile(name, text, mime, done) {   // 앱: 공유 창 / 아이폰 Safari: 공유 시트 / 그 외: 다운로드
+  if (NATIVE) {
+    window.webkit.messageHandlers.ioniq6Backup.postMessage({ name, text });
+    toast('공유 창에서 "파일에 저장"을 고르면 보관돼요.'); done(); return;
   }
-  if (IS_IOS && navigator.canShare && window.File) {      // 아이폰: 공유 시트 → '파일에 저장'
-    const file = new File([backupText()], name, { type: 'application/json' });
+  if (IS_IOS && navigator.canShare && window.File) {
+    const file = new File([text], name, { type: mime });
     if (navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); toast('공유 창에서 "파일에 저장"을 고르면 보관돼요.'); }
+      try { await navigator.share({ files: [file] }); toast('공유 창에서 "파일에 저장"을 고르면 보관돼요.'); done(); }
       catch (e) { if (e.name !== 'AbortError') toast('공유하지 못했어요. 백업 내용 복사를 이용하세요.'); }
       return;
     }
   }
-  const blob = new Blob([backupText()], { type: 'application/json' }), a = document.createElement('a');
+  const blob = new Blob([text], { type: mime }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast('백업 파일을 저장했어요.');
+  toast('파일을 저장했어요.'); done();
 }
+function download() { saveFile('ioniq6-ledger-' + fmtD(D.today) + '.json', backupText(), 'application/json', () => { markBackup(); render(); }); }
+// CSV(엑셀용): BOM + 따옴표 처리 + 수식 주입 방지(=,+,-,@로 시작하는 글자는 앞에 ' 붙임)
+const csvCell = v => { if (v == null) return ''; let x = String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(x)) x = "'" + x; return /[",\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+function csvText() {
+  const rows = [['날짜', '종류', '계기판km', '충전kWh', '비용(원)', '장소·정비소', '항목', '전비(km/kWh)', 'SOH(%)', '트레드 앞mm', '트레드 뒤mm', '브랜드', '메모']];
+  S.logs.slice().sort((a, b) => parseD(a.date) - parseD(b.date) || (a.km || 0) - (b.km || 0)).forEach(l => rows.push([
+    l.date, KIND[l.kind][1], l.km, l.kind === 'charge' ? l.kwh : null, l.kind === 'odo' ? null : l.cost,
+    l.kind === 'charge' ? l.place : l.kind === 'service' ? l.shop : '', l.kind === 'service' ? itemName(l.item) : '',
+    l.kind === 'charge' ? l.eff : null, l.kind === 'odo' ? l.soh : null, l.kind === 'service' ? (l.mmF != null ? l.mmF : l.mm) : null,
+    l.kind === 'service' ? (l.mmR != null ? l.mmR : l.mm) : null, l.kind === 'service' ? l.brand : '', l.memo]));
+  return '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+}
+function downloadCsv() { saveFile('ioniq6-ledger-' + fmtD(D.today) + '.csv', csvText(), 'text/csv', () => { }); }
 function copyBackup() {
   const txt = backupText();
   const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } ta.remove(); toast(ok ? '백업 내용을 복사했어요.' : '복사하지 못했어요. 백업 파일 저장을 이용하세요.'); };
+  markBackup();
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => toast('백업 내용을 복사했어요.'), fallback); else fallback();
 }
+const MAX_IMPORT = 5 * 1024 * 1024;
 function importText() {
   const txt = $('#impText').value.trim();
   if (!txt) return toast('붙여넣은 내용이 없어요.');
+  if (txt.length > MAX_IMPORT) return toast('내용이 너무 커요(5MB 초과). 차계부 백업 파일이 맞는지 확인하세요.');
   let o;
   try { o = JSON.parse(txt); } catch (e) { return toast('JSON 형식이 아니에요. 백업 내용을 그대로 붙여넣어 주세요.'); }
   const arr = Array.isArray(o) ? o : (o && Array.isArray(o.logs) ? o.logs : null);
@@ -970,6 +1004,7 @@ function render() {
   $('#nowKm').textContent = '현재 ' + kmS(D.cur) + ' · 목표 ' + man(S.settings.goalKm) + 'km';
   const fn = { ledger: renderLedger, dash: renderDash, charge: renderCharge, odo: renderOdo, tire: renderTire, maint: renderMaint, set: renderSet }[UI.tab];
   $('#view').innerHTML = fn();
+  $('.fab').hidden = UI.tab === 'ledger';
 }
 
 /* ---------- 이벤트 ---------- */
@@ -984,7 +1019,7 @@ document.addEventListener('click', e => {
     case 'next': UI.anchor = stepP(UI.mode, range(UI.mode, UI.anchor)[0], 1); render(); break;
     case 'today': UI.anchor = D.today; render(); break;
     case 'goto': UI.anchor = Number(v); render(); break;
-    case 'add': openForm('charge'); break;
+    case 'add': openForm(v || 'charge'); break;
     case 'fkind': {
       const f = $('#mf'), keep = f ? { date: f.elements.date.value, km: f.elements.km.value, memo: f.elements.memo.value } : {};
       openForm(v, null, keep); break;
@@ -995,6 +1030,7 @@ document.addEventListener('click', e => {
     case 'done': case 'preset': openForm('service', null, { item: v }); break;
     case 'dl': download(); break;
     case 'copy': copyBackup(); break;
+    case 'csv': downloadCsv(); break;
     case 'import': importText(); break;
     case 'padd': { $('#plist').insertAdjacentHTML('beforeend', placeRow()); const ins = $('#plist').querySelectorAll('[name=pname]'); ins[ins.length - 1].focus(); break; }
     case 'pdel': t.closest('.prow').remove(); break;
@@ -1013,6 +1049,7 @@ document.addEventListener('change', e => {
   if (e.target.form && (e.target.form.id === 'qf' || e.target.form.id === 'mf')) captureDraft(e.target.form);
   if (e.target.name === 'item') toggleSvc();
   if (e.target.id === 'impFile' && e.target.files[0]) {
+    if (e.target.files[0].size > MAX_IMPORT) { e.target.value = ''; toast('파일이 너무 커요(5MB 초과). 차계부 백업 파일이 맞는지 확인하세요.'); return; }
     const r = new FileReader();
     r.onload = () => { $('#impText').value = String(r.result || ''); toast('파일을 읽었어요. 합치기를 누르세요.'); };
     r.readAsText(e.target.files[0]);

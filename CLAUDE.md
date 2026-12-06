@@ -79,7 +79,8 @@
 ```js
 {
   settings: { buyDate:'2023-04-01', goalKm:300000, unitPrice:340, tireStartKm:0 /*기존 앞 타이어 장착 km*/, tireRearStartKm:null /*기존 뒤, null=앞과 같음*/, theme:'auto'|'light'|'dark',
-              places:[{name:'회사 완속', fast:false}, …] /*충전 장소 목록·순서, fast=급속 비율 포함*/, defaultPlace:'회사 완속' },
+              places:[{name:'회사 완속', fast:false}, …] /*충전 장소 목록·순서, fast=급속 비율 포함*/, defaultPlace:'회사 완속',
+              tireLifeKm:45000 /*타이어 교체주기: 트레드 측정값 없을 때 수명, 1만~20만*/, batteryMonths:48 /*12V 배터리 교체주기(개월), 6~240*/ },
   logs: [
     // 공통: id, kind, date('YYYY-MM-DD'), km(계기판|null), memo
     { kind:'charge', kwh, cost /*비우면 저장 시 kwh×unitPrice*/, place /*장소 이름(문자열). 목록에서 지운 장소 이름도 그대로 둔다*/, eff /*계기판 전비|null*/ },
@@ -94,11 +95,11 @@
 - 타이어 기록은 설정을 바꾸지 않는다. `tireTrack()`이 기록을 다시 재생해 계산하므로, 기록을 고치거나 지우면 자동으로 다시 계산된다. (예전 버전은 `tire_new` 저장 시 `tireStartKm`을 바꿨으므로 그런 데이터에는 0km짜리 기존 쌍이 생기는데, 화면에서는 숨긴다.)
 
 ### 코드 구조 (스크립트 순서)
-1. 상수: `BASE`, `DEF_SETTINGS`, `PLACES`, `ITEMS`(정비 항목·주기, `est`=주기 추정, `cool`=냉각수 특수 규칙), `EXTRA`, `TABS`
+1. 상수: `BASE`, `DEF_SETTINGS`, `PLACES`, `ITEMS`(정비 항목·주기, `est`=주기 추정, `cool`=냉각수 특수 규칙, `cfg`=주기를 설정값에서 읽음 — `v12chg` 12V 배터리 교체는 `batteryMonths`), `EXTRA`, `TABS`
 2. 유틸·날짜 함수, `load/persist/normLog/normSettings`
 3. 계산: `derive()`(주행거리 점 목록 `D.pts`, 현재 km `D.cur`, 하루 평균 `D.kpd`), `kmAt(t)` 선형 보간, `agg(a,b)` 기간 합계, `charges()` 전비, `maint(item)`·`maintAll()` 다음 정비, `tireTrack()` 타이어
 4. 차트: `barChart`, `lineChart`, `goalChart`
-5. 탭 렌더: `renderLedger`(입력칸만, 제목 없음, 아이폰 설정 앱 스타일 `ios-*`, 장소는 선택 목록, 저장 버튼이 첫 화면에 보이게 — 설치 안내는 저장 버튼 아래) / `renderDash`(전체 현황(진행률 링 + 목표 그래프) → 이번 달 요약(지난달 대비) → 그래프로 보기(월별 주행·월별 비용 누적·충전 장소 비율 도넛·월별 전비) → 다가오는 정비(지났거나 1개월 안만) → 기간별 상세 `renderPeriod` → 관리 원칙) / `renderCharge/Odo/Tire/Maint/Set` → `render()`
+5. 탭 렌더: `renderLedger`(입력칸만, 제목 없음, 아이폰 설정 앱 스타일 `ios-*`, 장소는 선택 목록, 저장 버튼이 첫 화면에 보이게 — 설치 안내는 저장 버튼 아래) / `renderDash`(전체 현황(진행률 링 + 목표 그래프) → 이번 달 요약(지난달 대비) → 그래프로 보기(월별 주행·월별 비용 누적·충전 장소 비율 도넛·월별 전비) → 다가오는 정비(지났거나 1개월 안만) → 기간별 상세 `renderPeriod`) / `renderMaint`(맨 위 관리 원칙 `TIPS` → 정비 항목 → 정비 기록) / `renderCharge/Odo/Tire/Set` → `render()`
 6. 입력: `openForm/saveForm`(+ 기록 창), `saveQuick`(빠른 입력), `saveSettings`, `placeRow/savePlaces`(충전 장소), 백업 `download/copyBackup/importText`
 7. 이벤트 위임: `data-act` 속성으로 클릭 처리
 
@@ -109,7 +110,7 @@
 - 타이어(`tireTrack`): 앞 2개·뒤 2개를 한 '쌍'(#번호)으로 본다. 설정의 앞/뒤 장착 km에서 기존 쌍 2개로 시작해, 타이어 기록(`rot`, `tread`, `tire_front`, `tire_rear`, `tire_new`)을 날짜→km→입력 순으로 재생한다.
   - `rot`: 앞·뒤 쌍을 맞바꾼다. `tire_front`/`tire_rear`: 그 위치의 쌍을 제거하고 새 쌍 장착. `tire_new`: 둘 다.
   - 쌍마다 앞에서·뒤에서 달린 km를 따로 쌓고, 위치 이력(`hist`)과 전체 이력(`timeline`)을 만든다. 기록 이전 주행은 처음 위치에서 달린 것으로 본다.
-  - 수명: 그 쌍의 최근 트레드로 (8−mm) ÷ 그 쌍의 총 주행 = 마모율, 3mm까지. 측정 없으면 45,000km(추정).
+  - 수명: 그 쌍의 최근 트레드로 (8−mm) ÷ 그 쌍의 총 주행 = 마모율, 3mm까지. 측정 없으면 설정의 타이어 교체주기 `tireLifeKm`(기본 45,000km).
   - 정비 탭 연결(`maintAll`): 일반 항목 + `TIRE_MAINT`(트레드 측정 1만km 추정, 앞/뒤 타이어 교체). 위치교환(`rot`)의 다음 예정은 `tireTrack().nextRot`, 앞/뒤 교체 예정은 현재 km + 그 쌍의 남은 수명(3,000km 이내 '임박'). 대시보드 '다가오는 정비'도 같은 목록에서 상태 '지남'이거나 1개월 안(`days ≤ 한 달`)인 것만 보여준다.
   - 다음 위치교환: 마지막 `rot` 또는 `tire_new` + 1만km. 목표까지 필요 개수: 앞·뒤 각각 (목표 − 현재 쌍이 끝나는 km) ÷ 평균 수명, 2개씩.
 

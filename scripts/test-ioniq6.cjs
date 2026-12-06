@@ -83,7 +83,7 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await p.fill('#qf [name=km]', '');
   await tab(p, 'dash');
   ok((await p.textContent('#view')).includes('17,000원'), '대시보드: 기간 카드에 충전비');
-  ok(await p.$$eval('#view h2', h => h.map(x => x.textContent.split(' ')[0]).join()) === '전체,이번,그래프로,다가오는,기간별,최근,이,관리', '대시보드 순서: 전체 현황 → 이번 달 → 정비 → 기간별 상세');
+  ok(await p.$$eval('#view h2', h => h.map(x => x.textContent.split(' ')[0]).join()) === '전체,이번,그래프로,다가오는,기간별,최근,이', '대시보드 순서: 전체 현황 → 이번 달 → 정비 → 기간별 상세');
 
   // 5) 기간 전환·이동·표
   for (const m of ['week', 'month', 'year', 'day']) { await p.click(`[data-act=mode][data-v=${m}]`); ok(await p.$$eval('#view tbody tr', r => r.length) > 0, `${m} 표`); }
@@ -150,7 +150,8 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
 
   // 8) 정비 탭: 완료 기록 → 상태
   await tab(p, 'maint');
-  ok(await p.$$eval('#view .list .item', r => r.length) === 19, '정비 항목 19개(일반 16 + 타이어 연결 3)');
+  ok(await p.$$eval('#view .list .item', r => r.length) === 20, '정비 항목 20개(일반 17 + 타이어 연결 3)');
+  ok(await p.$eval('#view h2', e => e.textContent) === '관리 원칙' && (await p.textContent('#view .tips')).includes('위치교환 1만km'), '정비 탭 맨 위에 관리 원칙');
   const mt = await p.evaluate(() => { derive(); const t = tireTrack(); const m = maintAll(); const g = id => m.find(x => x.item.id === id);
     return { rot: g('rot').dueKm === t.nextRot, f: g('tire_front').dueKm === Math.round(D.cur + t.front.remain), r: g('tire_rear').dueKm === Math.round(D.cur + t.rear.remain), rtxt: g('tire_rear').cycle, order: m.slice(0, 4).map(x => x.item.id).join() }; });
   ok(mt.rot, '정비 위치교환 = 타이어 탭 다음 위치교환');
@@ -210,6 +211,21 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await p.click('#sf button[type=submit]');
   s = await st(p);
   ok(s.settings.unitPrice === 350 && s.settings.defaultPlace === '집 완속' && s.settings.places.length === 6, '설정 저장해도 장소 목록 유지');
+  // 타이어·배터리 교체주기
+  ok(s.settings.tireLifeKm === 45000 && s.settings.batteryMonths === 48, '교체주기 기본값: 타이어 4.5만km · 12V 배터리 48개월');
+  await p.fill('#sf [name=tireLifeKm]', '60000');
+  await p.fill('#sf [name=batteryMonths]', '36');
+  await p.click('#sf button[type=submit]');
+  s = await st(p);
+  ok(s.settings.tireLifeKm === 60000 && s.settings.batteryMonths === 36, '교체주기 설정 저장');
+  const cyc = await p.evaluate(() => { derive(); const m = maintAll(); const b = m.find(x => x.item.id === 'v12chg'); const tf = m.find(x => x.item.id === 'tire_front'); return { bm: b.item.months, tf: tf.cycle || '', life: tireTrack().pairs.map(q => q.life) }; });
+  ok(cyc.bm === 36, '12V 배터리 교체 일정에 설정 주기(36개월) 적용');
+  ok(cyc.tf.includes('설정 교체주기') || cyc.life.includes(60000), `측정값 없는 타이어 수명에 설정 주기 적용 (${cyc.tf.slice(0, 40)})`);
+  await p.fill('#sf [name=batteryMonths]', '0');
+  await p.click('#sf button[type=submit]');
+  ok((await p.textContent('#smsg')).includes('12V 배터리 교체주기'), '잘못된 배터리 주기 거부');
+  await p.fill('#sf [name=batteryMonths]', '48'); await p.fill('#sf [name=tireLifeKm]', '45000');
+  await p.click('#sf button[type=submit]');
 
   // 10) 모든 탭 · 가로 넘침 (390 / 1200) · 다크 모드
   for (const [w, scheme] of [[390, 'light'], [1200, 'light'], [390, 'dark']]) {

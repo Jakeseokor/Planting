@@ -6,7 +6,7 @@
 - 타이어 수첩: `public/tire/index.html` 단일 파일
 - 2027 전국일주 여행계획표: `public/trip/index.html` 단일 파일 (빌드 후 `/trip/`)
 - 사주 명식: `public/saju/` (index.html + `saju-core.js` 계산 + `saju-reading.js` 풀이 + `saju-shorts.js` 쇼츠 영상, 빌드 후 `/saju/`). 쇼츠 CLI는 `scripts/saju-shorts/make.mjs`
-- 아이오닉6 차계부: `public/ioniq6/index.html` 단일 파일 (빌드 후 `/ioniq6/`). 규칙·데이터 형식은 아래 '아이오닉6 차계부 규칙', 테스트는 `node scripts/test-ioniq6.cjs`
+- 아이오닉6 차계부: `public/ioniq6/index.html` 단일 파일 (빌드 후 `/ioniq6/`), 아이폰 네이티브 앱 `ios/Ioniq6Ledger.swiftpm`. 규칙·데이터 형식은 아래 '아이오닉6 차계부 규칙', 테스트는 `node scripts/test-ioniq6.cjs`
 
 ## 전국일주 여행계획표 규칙 (`public/trip/index.html`)
 
@@ -49,6 +49,14 @@
 - `sw.js`(같은 폴더)는 http/https로 열렸을 때만 등록하는 오프라인 캐시. 페이지를 캐시에서 바로 보여주고 뒤에서 새 버전을 받는다(다음 실행 때 반영). 캐시 구조를 바꾸면 `CACHE` 이름의 숫자를 올린다. `index.html`은 `sw.js` 없이도(file://) 동작해야 한다.
 - 기기별 화면 설정(설치 안내 닫기)은 `ioniq6-ledger.ui` 키. 백업에 넣지 않는다.
 - 아이폰에서 백업 파일 저장은 `navigator.share`(파일 공유 → '파일에 저장'), 그 외는 다운로드.
+
+### 아이폰 네이티브 앱 (`ios/Ioniq6Ledger.swiftpm`)
+- Swift Playgrounds(iPad·Mac)와 Xcode(Mac)에서 바로 여는 앱 패키지. SwiftUI + WKWebView로 `Web/index.html`을 보여준다. `public/` 밖이라 웹에 배포되지 않는다.
+- `Web/index.html`은 `public/ioniq6/index.html`의 복사본이다. 웹 앱을 고친 뒤에는 반드시 `cp public/ioniq6/index.html ios/Ioniq6Ledger.swiftpm/Web/index.html` (테스트가 같은지 검사한다).
+- 앱 안에서는 `window.webkit.messageHandlers.ioniq6Backup`이 있으므로 `NATIVE`=true: 설치 안내를 숨기고, 백업 파일 저장은 이 통로로 앱에 넘겨 공유 창을 띄운다. 통로 이름을 바꾸면 `LedgerApp.swift`도 같이 바꾼다.
+- 상단 여백은 웹 쪽 `header{padding-top:env(safe-area-inset-top)}`가 처리한다(앱은 `ignoresSafeArea`).
+- 앱 아이콘: `Assets.xcassets/AppIcon.appiconset/AppIcon.png` 1024×1024, 투명 없음(RGB).
+- 이 저장소 환경에는 Swift가 없어 빌드 확인은 Mac/iPad에서 한다.
 
 ### 규칙
 - 외부 라이브러리·CDN·웹폰트 금지. 차트는 직접 그린 인라인 SVG.

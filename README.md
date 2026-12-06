@@ -105,6 +105,35 @@ npm run build:artifact   # dist-artifact/planting.html (JS·CSS를 넣은 단일
 - 정비 주기는 현대 아이오닉6 취급설명서를 기준으로 했고, '추정' 표시는 확인이 필요한 값입니다.
 - 화면 모드(라이트/다크)는 설정 탭에서 고를 수 있습니다.
 
+### 아이폰 네이티브 앱으로 설치하기 (선택)
+
+`ios/Ioniq6Ledger.swiftpm`은 앱스토어 앱과 같은 방식으로 아이폰에 설치하는 **차계부 앱 프로젝트**입니다. 화면과 기능은 웹 버전과 같고, 인터넷 없이 동작합니다.
+설치하려면 **Mac** 또는 **iPad**가 필요합니다(아이폰만으로는 앱을 빌드할 수 없음).
+
+**준비: 프로젝트 받기**
+1. GitHub 저장소 페이지 → **Code → Download ZIP** → 압축 풀기.
+2. 안에 있는 `ios/Ioniq6Ledger.swiftpm` 폴더가 앱 프로젝트입니다.
+
+**방법 A. Mac + Xcode (무료 Apple ID로 가능)**
+1. Mac App Store에서 **Xcode** 설치(무료).
+2. `Ioniq6Ledger.swiftpm`을 더블클릭 → Xcode로 열림.
+3. 아이폰을 케이블로 Mac에 연결하고, 아이폰 **설정 → 개인정보 보호 및 보안 → 개발자 모드** 켜기.
+4. Xcode 위쪽 실행 대상에서 내 아이폰 선택 → 왼쪽 **차계부** 프로젝트 → **Signing & Capabilities → Team**에서 내 Apple ID 선택(없으면 *Add Account*).
+   - "Bundle Identifier가 이미 사용 중"이라고 나오면 `kr.planting.ioniq6ledger` 끝에 아무 글자나 덧붙이세요.
+5. ▶(실행) 버튼 → 아이폰에 **차계부** 앱 설치.
+6. 처음 열 때 "신뢰하지 않는 개발자"가 뜨면 아이폰 **설정 → 일반 → VPN 및 기기 관리**에서 내 Apple ID를 **신뢰**.
+- 무료 Apple ID로 설치한 앱은 **7일마다** 다시 설치해야 합니다(5단계 반복, 기록은 유지). 유료 개발자 계정(연 99달러)이면 1년 유지되고 TestFlight·앱스토어 배포도 가능합니다.
+
+**방법 B. iPad + Swift Playgrounds**
+1. iPad App Store에서 **Swift Playgrounds** 설치(무료).
+2. 파일 앱에서 `Ioniq6Ledger.swiftpm`을 탭 → Swift Playgrounds로 열림 → ▶ 실행하면 iPad에서 바로 사용.
+3. 아이폰에 설치하려면 유료 개발자 계정으로 **App Store Connect에 업로드 → TestFlight**로 아이폰에 설치합니다.
+
+**알아 둘 점**
+- 네이티브 앱의 기록은 **앱 안에 따로** 저장됩니다. 웹·홈 화면 앱에서 쓰던 기록은 그쪽 **설정·백업 → 백업 내용 복사** → 새 앱 **가져오기**에 붙여넣으세요.
+- 앱을 지우면 기록도 지워지니 **백업 파일 저장**(공유 창 → '파일에 저장')을 해 두세요.
+- 웹 버전이 바뀌면 앱은 자동으로 바뀌지 않습니다. 새 프로젝트를 받아 다시 설치하세요.
+
 ## 타이어 수첩 (전기차 타이어 교체·위치교환 기록, 별도 앱)
 
 `public/tire/index.html` 단일 파일. 빌드하면 그대로 복사되어 **https://jakeseokor.github.io/Planting/tire/** 에서 열립니다.

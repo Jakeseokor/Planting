@@ -40,7 +40,7 @@ button,a,select,input{touch-action:manipulation}
 .install{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
 .steps{margin:6px 0 0;padding-left:20px}
 .steps li{margin:3px 0}
-header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
 .hd{max-width:1080px;margin:0 auto;padding:10px 14px 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .hd h1{font-size:18px;margin:0}
 .hd .now{color:var(--sub);font-size:13px}
@@ -218,7 +218,9 @@ const POS = { front: '앞', rear: '뒤', removed: '교체됨' };
 const TABS = [['ledger', '차계부'], ['period', '기간별'], ['dash', '대시보드'], ['charge', '충전·전비'], ['odo', '주행거리'], ['tire', '타이어'], ['maint', '정비'], ['set', '설정·백업']];
 const UIKEY = KEY + '.ui';   // 기기별 화면 설정(안내 닫기 등). 백업에는 넣지 않는다
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const STANDALONE = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+// 아이폰 앱(ios/Ioniq6Ledger.swiftpm) 안에서 열렸는지: 앱이 넣어 주는 백업 저장 통로가 있으면 앱
+const NATIVE = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ioniq6Backup);
+const STANDALONE = NATIVE || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 const uiPref = (() => { try { return JSON.parse(localStorage.getItem(UIKEY)) || {}; } catch (e) { return {}; } })();
 const saveUiPref = () => { try { localStorage.setItem(UIKEY, JSON.stringify(uiPref)); } catch (e) { } };
 const KIND = { charge: ['⚡', '충전'], odo: ['🛣', '주행거리'], service: ['🔧', '정비'] };
@@ -776,7 +778,7 @@ function renderSet() {
   <div id="plist">${s.places.map(placeRow).join('')}</div>
   <div id="pmsg" style="margin-top:8px"></div>
   <div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="padd">+ 장소 추가</button><button class="btn pri" type="submit">장소 저장</button></div></form>
-  <h2>아이폰 앱으로 쓰기</h2><div class="card">${STANDALONE ? '<b>지금 홈 화면 앱으로 실행 중이에요.</b> 기록은 이 앱 안에 저장돼요.' : `<ol class="steps">
+  <h2>아이폰 앱으로 쓰기</h2><div class="card">${STANDALONE ? '<b>지금 ' + (NATIVE ? '아이폰 앱' : '홈 화면 앱') + '으로 실행 중이에요.</b> 기록은 이 앱 안에 저장돼요. 다른 곳(웹·홈 화면 앱)의 기록은 그쪽에서 <b>백업 내용 복사</b> → 여기 <b>가져오기</b>로 옮기세요.' : `<ol class="steps">
   <li>아이폰 <b>Safari</b>로 이 페이지 주소를 엽니다.</li>
   <li>아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b> → <b>추가</b>.</li>
   <li>홈 화면의 <b>차계부</b> 아이콘으로 엽니다. 한 번 열어 두면 인터넷 없이도 열려요.</li></ol>
@@ -897,6 +899,11 @@ function saveSettings() {
 const backupText = () => JSON.stringify({ settings: S.settings, logs: S.logs }, null, 2);
 async function download() {
   const name = 'ioniq6-ledger-' + fmtD(D.today) + '.json';
+  if (NATIVE) {     // 아이폰 앱: 앱이 공유 창을 띄운다
+    window.webkit.messageHandlers.ioniq6Backup.postMessage({ name, text: backupText() });
+    toast('공유 창에서 "파일에 저장"을 고르면 보관돼요.');
+    return;
+  }
   if (IS_IOS && navigator.canShare && window.File) {      // 아이폰: 공유 시트 → '파일에 저장'
     const file = new File([backupText()], name, { type: 'application/json' });
     if (navigator.canShare({ files: [file] })) {

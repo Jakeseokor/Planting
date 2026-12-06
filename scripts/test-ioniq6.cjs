@@ -271,6 +271,27 @@ const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set
   await off.setOffline(true);
   await op.reload();
   ok((await op.textContent('#nowKm')).includes('82,000km'), '오프라인에서도 열리고 기록 유지');
+
+  // 13) 아이폰 앱(ios/Ioniq6Ledger.swiftpm): 웹 파일 복사본 일치 · 앱 안 동작
+  const APP = path.join(__dirname, '..', 'ios', 'Ioniq6Ledger.swiftpm');
+  ok(fs.readFileSync(path.join(APP, 'Web', 'index.html'), 'utf8') === html, '앱의 Web/index.html = public/ioniq6/index.html (cp로 맞추기)');
+  const pkg = fs.readFileSync(path.join(APP, 'Package.swift'), 'utf8');
+  ok(/\.iOSApplication\(/.test(pkg) && /\.copy\("Web"\)/.test(pkg) && /\.asset\("AppIcon"\)/.test(pkg), 'Package.swift: 앱·웹 파일·아이콘 설정');
+  const appIcon = fs.readFileSync(path.join(APP, 'Assets.xcassets', 'AppIcon.appiconset', 'AppIcon.png'));
+  ok(appIcon.readUInt32BE(16) === 1024 && appIcon.readUInt32BE(20) === 1024 && appIcon[25] === 2, '앱 아이콘 1024×1024, 투명 없음');
+  ok(/ioniq6Backup/.test(fs.readFileSync(path.join(APP, 'LedgerApp.swift'), 'utf8')), 'Swift 쪽 백업 저장 통로 이름 일치');
+  const na = await browser.newContext({ ...devices['iPhone 13'] });
+  await na.addInitScript(() => { window.__posted = []; window.webkit = { messageHandlers: { ioniq6Backup: { postMessage: m => window.__posted.push(m) } } }; });
+  const nap = await na.newPage();
+  nap.on('pageerror', e => errors.push(String(e)));
+  await nap.goto(URL);
+  ok(!(await nap.isVisible('.install')), '아이폰 앱 안: 설치 안내 숨김');
+  await nap.click('nav.tabs button[data-v="set"]');
+  ok((await nap.textContent('#view')).includes('아이폰 앱으로 실행 중'), '아이폰 앱 안: 실행 중 안내');
+  await nap.click('[data-act=dl]');
+  const posted = await nap.evaluate(() => window.__posted);
+  ok(posted.length === 1 && /^ioniq6-ledger-\d{4}-\d{2}-\d{2}\.json$/.test(posted[0].name) && JSON.parse(posted[0].text).logs.length > 0, '아이폰 앱 안: 백업 파일을 앱 공유 창으로 전달');
+  await na.close();
   await off.close();
   server.close();
 

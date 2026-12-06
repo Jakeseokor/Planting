@@ -1,0 +1,162 @@
+// 아이오닉6 차계부(public/ioniq6/index.html) 회귀 테스트
+// 실행: node scripts/test-ioniq6.cjs   (Playwright + Chromium 필요)
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const FILE = path.join(__dirname, '..', 'public', 'ioniq6', 'index.html');
+const URL = 'file://' + FILE;           // 더블클릭으로 여는 것과 같은 방식
+const html = fs.readFileSync(FILE, 'utf8');
+const SHOT = process.env.SHOT_DIR || '/tmp';
+let failed = 0;
+const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) failed++; };
+const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
+
+(async () => {
+  const code = html.replace(/\/\/.*$/gm, '');
+  ok(!/toISOString/.test(code), 'toISOString 미사용');
+  ok(!/\b(alert|confirm|prompt)\s*\(/.test(code), 'alert/confirm/prompt 미사용');
+  ok(!/<script[^>]+src=|<link[^>]+href=["']https?:/.test(html), '외부 라이브러리 없음');
+
+  const browser = await chromium.launch();
+  const errors = [];
+  const newPage = async (opt) => {
+    const ctx = await browser.newContext(opt);
+    const p = await ctx.newPage();
+    p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    p.on('pageerror', e => errors.push(String(e)));
+    p.on('dialog', d => { errors.push('dialog ' + d.type()); d.dismiss(); });
+    await p.goto(URL);
+    return p;
+  };
+  const tab = (p, t) => p.click(`nav.tabs button[data-v="${t}"]`);
+  const st = p => p.evaluate(() => JSON.parse(localStorage.getItem('ioniq6-ledger')));
+
+  // 1) 첫 화면·기본 데이터
+  let p = await newPage({ viewport: { width: 390, height: 860 } });
+  ok(await p.$eval('nav.tabs button.on', b => b.textContent) === '차계부', '첫 화면은 차계부');
+  let s = await st(p);
+  ok(s && s.settings.goalKm === 300000 && s.settings.unitPrice === 340 && s.settings.buyDate === '2023-04-01', '기본 설정 저장');
+  ok(s.logs.some(l => l.km === 81701 && l.date === '2026-12-06'), '기준점 81,701km 기록');
+  ok((await p.textContent('#nowKm')).includes('81,701km'), '헤더에 현재 km');
+
+  // 2) 선형 보간: 구입일 0km → 2026-12-06 81,701km
+  const interp = await p.evaluate(() => { derive(); const a = parseD('2025-01-01'), b = parseD('2026-01-01'); return { y: agg(a, b).dist, tot: agg(parseD('2023-04-01'), parseD('2026-12-07')).dist }; });
+  const perDay = 81701 / (Date.UTC(2026, 11, 7) / 864e5 - Date.UTC(2023, 3, 1) / 864e5);
+  ok(Math.abs(interp.y - perDay * 365) < 1, `2025년 주행 보간 ${Math.round(interp.y)}km`);
+  ok(Math.abs(interp.tot - 81701) < 0.01, '전체 기간 합 = 81,701km');
+
+  // 3) 빠른 입력: 충전 (충전비 자동 = kWh×340) / 주행거리
+  await p.fill('#qf [name=km]', '81850');
+  await p.fill('#qf [name=kwh]', '40');
+  await p.selectOption('#qf [name=place]', '급속');
+  await p.click('#qf button[type=submit]');
+  s = await st(p);
+  let c = s.logs.find(l => l.kind === 'charge');
+  ok(c && c.cost === 13600 && c.place === '급속' && c.km === 81850, '빠른 입력 충전 저장(충전비 자동 계산)');
+  await p.fill('#qf [name=km]', '81900');
+  await p.click('#qf button[type=submit]');
+  s = await st(p);
+  ok(s.logs.filter(l => l.kind === 'odo').length === 2, '충전량 비우면 주행거리 기록');
+  ok((await p.textContent('#view')).includes('13,600원'), '기간 카드에 충전비');
+
+  // 4) 2만km 경고
+  await p.fill('#qf [name=km]', '150000');
+  await p.click('#qf button[type=submit]');
+  ok(await p.isVisible('#qmsg .warnbox'), '2만km 이상 큰 값 경고');
+  ok((await st(p)).logs.length === 3, '경고 시 저장 안 됨');
+  await p.fill('#qf [name=km]', '');
+
+  // 5) 기간 전환·이동·표
+  for (const m of ['week', 'month', 'year', 'day']) { await p.click(`[data-act=mode][data-v=${m}]`); ok(await p.$$eval('#view tbody tr', r => r.length) > 0, `${m} 표`); }
+  await p.click('[data-act=prev]');
+  ok((await p.textContent('.plabel')).includes('2026-12-05'), '이전 버튼');
+  await p.click('[data-act=today]');
+  await p.click('#view tbody tr:nth-child(3)');
+  ok((await p.textContent('.plabel')).includes('2026-12-04'), '표 행 클릭 → 그 기간으로 이동');
+  await p.click('[data-act=today]');
+
+  // 6) + 기록 → 정비(새 타이어), 이스케이프
+  await p.click('.fab');
+  await p.click('[data-act=fkind][data-v=service]');
+  await p.selectOption('#mf [name=item]', 'tire_new');
+  await p.fill('#mf [name=km]', '81900');
+  await p.fill('#mf [name=brand]', '<img src=x onerror="window.__xss=1">');
+  await p.fill('#mf [name=memo]', '<b>굵게</b>');
+  await p.click('#mf button[type=submit]');
+  s = await st(p);
+  ok(s.settings.tireStartKm === 81900, '새 타이어 → 장착 km 갱신');
+  await tab(p, 'tire');
+  ok(!(await p.evaluate(() => window.__xss)) && (await p.$$('#view img')).length === 0 && (await p.textContent('#view')).includes('<img'), '입력값 이스케이프');
+  // 트레드 측정 → 예측
+  await p.click('[data-act=preset][data-v=tread]');
+  await p.fill('#mf [name=km]', '91900');
+  await p.fill('#mf [name=mm]', '7');
+  await p.click('#mf button[type=submit]');
+  await p.click('#mf button[type=submit]').catch(() => {});   // 2만km 경고 아님(1만) → 첫 클릭에 저장
+  const ti = await p.evaluate(() => { derive(); return tireInfo(); });
+  ok(Math.round(ti.life) === 50000 && !ti.est, `트레드 마모율 → 수명 ${Math.round(ti.life)}km`);
+
+  // 7) 2단계 삭제 + 되돌리기
+  await tab(p, 'ledger');
+  const n0 = (await st(p)).logs.length;
+  const del = p.locator('[data-act=del]').first();
+  await del.click();
+  ok((await st(p)).logs.length === n0 && (await del.textContent()).includes('한 번 더'), '첫 클릭은 확인 상태');
+  await del.click();
+  ok((await st(p)).logs.length === n0 - 1, '두 번째 클릭에 삭제');
+  await p.click('.toast button');
+  ok((await st(p)).logs.length === n0, '되돌리기');
+
+  // 8) 정비 탭: 완료 기록 → 상태
+  await tab(p, 'maint');
+  ok(await p.$$eval('#view .list .item', r => r.length) === 16, '정비 항목 16개');
+  ok((await p.textContent('#view')).includes('주기 추정'), '추정 태그');
+  await p.click('[data-act=done][data-v=ev]');
+  await p.click('#mf button[type=submit]');
+  const ev = await p.evaluate(() => { derive(); const m = maint(ITEMS.find(i => i.id === 'ev')); return { est: m.est, due: fmtD(m.dueT) }; });
+  ok(!ev.est && ev.due === '2027-12-06', 'EV 점검 완료 → 다음 12개월 뒤');
+
+  // 9) 백업 가져오기(합치기)
+  await tab(p, 'set');
+  await p.fill('#impText', JSON.stringify({ logs: [{ id: 'imp1', kind: 'charge', date: '2026-11-01', km: 80000, kwh: 50, cost: 9000, place: '집 완속' }, { kind: 'nope' }] }));
+  await p.click('[data-act=import]');
+  s = await st(p);
+  ok(s.logs.some(l => l.id === 'imp1') && s.logs.length === n0 + 2, '가져오기: 기존 기록 유지 + 추가');
+  await p.fill('#impText', '{깨진');
+  await p.click('[data-act=import]');
+  ok((await st(p)).logs.length === n0 + 2, '깨진 JSON은 무시');
+
+  // 10) 모든 탭 · 가로 넘침 (390 / 1200) · 다크 모드
+  for (const [w, scheme] of [[390, 'light'], [1200, 'light'], [390, 'dark']]) {
+    const q = await newPage({ viewport: { width: w, height: 900 }, colorScheme: scheme });
+    await q.evaluate(d => localStorage.setItem('ioniq6-ledger', d), JSON.stringify(s));
+    await q.reload();
+    for (const t of TABS) {
+      await tab(q, t);
+      const o = await q.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      ok(o[0] <= o[1], `${w}px ${scheme} ${t}: 가로 넘침 없음 (${o[0]}≤${o[1]})`);
+      if (t === 'ledger' || t === 'dash' || t === 'charge') await q.screenshot({ path: path.join(SHOT, `ioniq6-${w}-${scheme}-${t}.png`), fullPage: true });
+    }
+    await q.click('.fab');
+    ok(await q.isVisible('#mf'), `${w}px 입력 창 열림`);
+    await q.keyboard.press('Escape');
+  }
+
+  // 11) 빈 상태 안내
+  const e = await newPage({ viewport: { width: 390, height: 860 } });
+  await e.evaluate(() => localStorage.setItem('ioniq6-ledger', JSON.stringify({ settings: {}, logs: [] })));
+  await e.reload();
+  ok((await e.textContent('#view')).includes('아직 기록이 없어요'), '빈 상태 안내(차계부)');
+  await tab(e, 'charge');
+  ok((await e.textContent('#view')).includes('아직 충전 기록이 없어요'), '빈 상태 안내(충전)');
+  // 깨진 저장 데이터
+  await e.evaluate(() => localStorage.setItem('ioniq6-ledger', '{broken'));
+  await e.reload();
+  ok(await e.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('ioniq6-ledger.corrupt.'))), '깨진 데이터 보관 후 새로 시작');
+
+  ok(errors.length === 0, '콘솔 오류 없음' + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await browser.close();
+  console.log(failed ? `\n실패 ${failed}건` : '\n모두 통과');
+  process.exit(failed ? 1 : 0);
+})();

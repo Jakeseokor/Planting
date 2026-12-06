@@ -10,8 +10,14 @@ const html = fs.readFileSync(FILE, 'utf8');
 let failed = 0;
 const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if (!cond) failed++; };
 
+const Sync_ok = s => Array.isArray(s.rows[1]) && s.rows[1].length > 0;
+
 (async () => {
   ok(!/\b(alert|confirm|prompt)\s*\(/.test(html.replace(/\/\/.*$/gm, '')), '코드에 alert/confirm/prompt 없음');
+
+  const icon = /rel="apple-touch-icon" sizes="180x180" href="data:image\/png;base64,([^"]+)"/.exec(html);
+  const png = icon && Buffer.from(icon[1], 'base64');
+  ok(png && png.readUInt32BE(16) === 180 && png.readUInt32BE(20) === 180, '홈 화면 아이콘: 180×180 PNG data URI 내장');
 
   const server = http.createServer((q, s) => { s.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); s.end(fs.readFileSync(FILE)); });
   await new Promise(r => server.listen(0, r));
@@ -157,6 +163,99 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await p.reload();
   s = await state(p);
   ok(s.rows[1].length > 0 && await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('trip2027.corrupt'))), '깨진 JSON → 원본 보관 후 기본값으로 시작');
+
+  // 8) 기기 간 동기화 (GitHub Gist API를 가짜 서버로 대체)
+  console.log('[동기화] 아이폰 ↔ 아이패드');
+  const gists = {}; let gidN = 0, patches = 0;
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PATCH,OPTIONS', 'content-type': 'application/json' };
+  const mock = async (ctxX) => ctxX.route('https://api.github.com/**', async route => {
+    const req = route.request(), u = new globalThis.URL(req.url()), m = req.method();
+    const send = (status, body) => route.fulfill({ status, headers: cors, body: JSON.stringify(body) });
+    if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors, body: '' });
+    if (req.headers()['authorization'] !== 'Bearer test-token') return send(401, { message: 'Bad credentials' });
+    const view = id => ({ id, files: { [gists[id].name]: { content: gists[id].content, truncated: false } } });
+    if (u.pathname === '/gists' && m === 'GET') return send(200, Object.keys(gists).map(view));
+    if (u.pathname === '/gists' && m === 'POST') { const b = JSON.parse(req.postData()); const id = 'g' + (++gidN); const [name] = Object.keys(b.files); gists[id] = { name, content: b.files[name].content, public: b.public }; return send(201, view(id)); }
+    const mm = /^\/gists\/(\w+)$/.exec(u.pathname);
+    if (mm && gists[mm[1]] && m === 'GET') return send(200, view(mm[1]));
+    if (mm && gists[mm[1]] && m === 'PATCH') { const b = JSON.parse(req.postData()); gists[mm[1]].content = b.files[gists[mm[1]].name].content; patches++; return send(200, view(mm[1])); }
+    return send(404, {});
+  });
+  const ctxA = await browser.newContext({ viewport: { width: 390, height: 844 } });   // 아이폰
+  const ctxB = await browser.newContext({ viewport: { width: 1024, height: 768 } });  // 아이패드
+  await mock(ctxA); await mock(ctxB);
+  const A = await newPage(ctxA), B = await newPage(ctxB);
+  const syncNow = async X => { await X.evaluate(() => Sync.now()); await X.waitForFunction(() => !Sync.busy && !Sync.timer); };
+  const connect = async X => {
+    await X.goto(URL); await tab(X, 'backup');
+    await X.fill('#syncToken', 'test-token'); await X.click('[data-act="syncConnect"]');
+    await X.waitForFunction(() => Sync.on() && Sync.status === 'ok');
+  };
+  await connect(A);
+  const gid = Object.keys(gists)[0];
+  ok(gid && gists[gid].public === false, '아이폰 연결 → 비공개 Gist 생성');
+  ok((await A.textContent('#syncChip')).includes('동기화됨'), '헤더에 "동기화됨" 표시');
+  await tab(A, 'notes'); await A.fill('[data-note="1"]', '아이폰에서 쓴 소감');
+  await A.waitForFunction(() => Sync.timer !== null);
+  await A.waitForFunction(() => !Sync.timer && !Sync.busy && Sync.status === 'ok', null, { timeout: 8000 });
+  ok(JSON.parse(gists[gid].content).notes[1] === '아이폰에서 쓴 소감', '입력 2초 뒤 자동 업로드');
+
+  await connect(B);
+  ok(Object.keys(gists).length === 1, '아이패드 연결 → 새 Gist를 만들지 않고 기존 Gist 사용');
+  ok((await state(B)).notes[1] === '아이폰에서 쓴 소감', '아이패드가 아이폰 기록을 받아옴');
+
+  // 서로 다른 항목을 동시에 수정 → 둘 다 남음
+  await tab(A, 'ledger'); await A.fill('[data-led="2"][data-cat="lunch"][data-kind="actual"]', '11000');
+  await tab(B, 'notes'); await B.fill('[data-note="2"]', '아이패드 소감');
+  await syncNow(A); await syncNow(B); await syncNow(A);
+  let sa = await state(A), sb = await state(B);
+  ok(sa.notes[2] === '아이패드 소감' && sa.ledger[2].lunch.actual === 11000 && sb.notes[2] === '아이패드 소감' && sb.ledger[2].lunch.actual === 11000, '다른 항목 동시 수정 → 두 기기 모두 둘 다 보존');
+
+  // 같은 항목 → 나중에 고친 쪽
+  await tab(A, 'notes'); await A.fill('[data-note="2"]', '아이폰이 먼저 고침');
+  await B.waitForTimeout(20); await B.fill('[data-note="2"]', '아이패드가 나중에 고침');
+  await syncNow(A); await syncNow(B); await syncNow(A);
+  ok((await state(A)).notes[2] === '아이패드가 나중에 고침' && (await state(B)).notes[2] === '아이패드가 나중에 고침', '같은 항목 → 나중에 고친 쪽이 남음');
+
+  // 행 추가·삭제·완료 체크 전파
+  await tab(A, 'day'); await A.click('[data-act="day"][data-d="2"]');
+  await A.click('[data-act="delRow"][data-id="2b"]'); await A.click('[data-act="delRow"][data-id="2b"]');
+  await A.check('[data-row="2c"][data-f="done"]');
+  await A.click('[data-act="addRow"]'); await A.keyboard.type('아이폰에서 추가한 일정');
+  await syncNow(A); await syncNow(B);
+  sb = await state(B);
+  ok(!sb.rows[2].some(r => r.id === '2b') && sb.rows[2].find(r => r.id === '2c').done && sb.rows[2].some(r => r.place === '아이폰에서 추가한 일정'), '행 삭제·완료·추가가 아이패드에 반영');
+  ok(sb.rows[2].map(r => r.id).join() === (await state(A)).rows[2].map(r => r.id).join(), '행 순서도 같음');
+  await B.reload(); await B.waitForFunction(() => Sync.status === 'ok');
+  ok((await B.textContent('#main')).length > 0 && (await state(B)).notes[1] === '아이폰에서 쓴 소감', '아이패드 새로고침 후에도 유지');
+
+  // 토큰은 백업·Gist·state에 없음
+  const allA = await A.evaluate(() => localStorage.getItem('trip2027'));
+  ok(!allA.includes('test-token') && !gists[gid].content.includes('test-token'), '토큰은 state·백업·Gist에 저장되지 않음');
+  ok(!JSON.parse(gists[gid].content).ui, '보고 있는 탭(ui)은 기기별로 따로 — Gist에 없음');
+
+  // 초기화는 다른 기기에도 반영
+  await tab(A, 'backup'); await A.click('[data-act="reset"]'); await A.click('[data-act="reset"]');
+  await syncNow(A); await syncNow(B);
+  ok(!(await state(B)).notes[1] && Sync_ok(await state(B)), '아이폰 초기화 → 아이패드도 초기화');
+
+  // 변화 없으면 업로드하지 않음
+  const p0 = patches; await syncNow(A); await syncNow(B);
+  ok(patches === p0, '변경 없으면 Gist에 다시 쓰지 않음');
+
+  // 연결 해제(2단계)
+  await tab(B, 'backup'); await B.click('[data-act="syncOff"]');
+  ok(await B.evaluate(() => Sync.on()), '연결 해제 첫 클릭: 유지');
+  await B.click('[data-act="syncOff"]');
+  ok(!(await B.evaluate(() => Sync.on())) && !(await B.evaluate(() => localStorage.getItem('trip2027.sync'))), '두 번째 클릭: 해제, 토큰 삭제');
+
+  // 잘못된 토큰 (네트워크 401 로그는 정상이므로 오류 수집에서 제외)
+  const ctxC = await browser.newContext({ viewport: { width: 390, height: 844 } }); await mock(ctxC);
+  const C = await ctxC.newPage(); await C.goto(URL); await tab(C, 'backup');
+  await C.fill('#syncToken', 'wrong'); await C.click('[data-act="syncConnect"]');
+  await C.waitForSelector('#main .bad');
+  ok((await C.textContent('#main .bad')).includes('토큰이 거부') && !(await C.evaluate(() => Sync.on())), '잘못된 토큰 → 안내 문구, 연결 안 됨');
+  for (const X of [A, B]) { const o = await X.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth); ok(o, '동기화 화면 가로 넘침 없음'); }
 
   ok(errors.length === 0, '콘솔 오류·대화상자 없음' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();

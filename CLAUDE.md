@@ -1,16 +1,18 @@
 # CLAUDE.md
 
-이 저장소에는 네 개의 앱이 있다.
+이 저장소에는 다섯 개의 앱이 있다.
 
 - 화초 앱(초록 친구): 루트 `index.html` + `src/` (Vite·React). 루트 `index.html`은 Vite 진입점이므로 덮어쓰지 않는다.
 - 타이어 수첩: `public/tire/index.html` 단일 파일
 - 2027 전국일주 여행계획표: `public/trip/index.html` 단일 파일 (빌드 후 `/trip/`)
 - 사주 명식: `public/saju/` (index.html + `saju-core.js` 계산 + `saju-reading.js` 풀이 + `saju-shorts.js` 쇼츠 영상, 빌드 후 `/saju/`). 쇼츠 CLI는 `scripts/saju-shorts/make.mjs`
+- 아이오닉6 차계부: `public/ioniq6/index.html` 단일 파일 (빌드 후 `/ioniq6/`). 규칙·데이터 형식은 `public/ioniq6/CLAUDE.md`, 테스트는 `node scripts/test-ioniq6.cjs`
 
 ## 전국일주 여행계획표 규칙 (`public/trip/index.html`)
 
 ### 형식
 - 단일 파일(HTML+CSS+JS). 외부 라이브러리·이미지·웹폰트·CDN 사용 금지. 지도는 인라인 SVG.
+- 홈 화면 아이콘(apple-touch-icon)은 180×180 PNG를 data URI로 파일 안에 넣는다(iOS는 SVG 아이콘 미지원).
 
 ### 저장·마이그레이션
 - 모든 입력은 localStorage 키 `trip2027`에 즉시 자동 저장한다. 키 이름은 바꾸지 않는다.
@@ -18,6 +20,13 @@
 - 구조나 기본 데이터를 바꿀 때는 `PATCHES`에 **새 id**를 가진 패치를 추가한다. 이미 있는 패치를 고치거나 지우지 않는다. `migrate()`는 `appliedPatches`에 기록된 id를 다시 실행하지 않는다(멱등).
 - 사용자가 건드린 행(`touched: true`)은 어떤 패치도 수정하지 않는다. 사용자가 지운 SEED 행(`deletedSeed`)은 다시 넣지 않는다. SEED 문구를 바꾼 뒤 반영하려면 `syncSeed(s)`를 호출하는 새 패치를 추가한다.
 - 구버전(v1) 데이터는 `p002-legacy-v1`이 변환하고 원본은 `_legacyV1`에 보존한다. 깨진 JSON은 `trip2027.corrupt.<시각>` 키에 보관한 뒤 기본값으로 시작한다.
+
+### 기기 간 동기화 (GitHub 비공개 Gist)
+- 데이터를 바꾸는 코드는 반드시 `touch(키)`를 호출한다(키: `start`, `note:일`, `km:일`, `led:일:항목`, `lp:일`, `le:가게id`, `lg:일`, `r:행id`, `ord:일`). 새 종류의 데이터를 추가하면 `getUnit`/`setUnit`에 키를 추가하고, 기존 데이터에 시각을 찍는 새 패치를 넣는다.
+- 합치기(`mergeStates`): 같은 키는 수정 시각(`_mt`)이 늦은 쪽, 다른 키는 둘 다 보존. 초기화·불러오기는 `_epoch`를 올려 다른 기기를 통째로 대체한다.
+- 토큰·Gist id는 localStorage `trip2027.sync`에만 둔다. `state`, 백업 JSON, Gist 내용에 토큰을 넣지 않는다. `ui`(보고 있는 탭·일자)는 기기별이라 Gist에 올리지 않는다.
+- 동기화가 화면을 다시 그릴 때 입력 중인 칸이 있으면 `safeRender()`로 미룬다.
+- 테스트는 GitHub API를 가짜 Gist 서버로 대체해 두 기기(390px·1024px)를 시뮬레이션한다. 실제 토큰을 테스트에 쓰지 않는다.
 
 ### UI
 - `alert` / `confirm` / `prompt` 사용 금지. 알림은 `toast()`로 띄운다.
@@ -29,4 +38,4 @@
 - 전화번호·영업시간·휴무일을 지어내지 않는다. 맛집 후보는 기본 "미검증" 배지로 두고, 사용자가 전화확인 또는 방문확인으로 바꾼다.
 
 ### 테스트
-- 수정한 뒤에는 `node scripts/test-trip.cjs`(Playwright)를 실행해 모두 통과하는지 확인한다. 이 스크립트는 탭 8개, 390/1200px 가로 넘침, 콘솔 오류, 편집·추가·2단계 삭제·정렬, 맛집 선택, 휴관 경고, 가계부, JSON 저장·초기화·불러오기, v1 복원, 멱등성, touched 보호, 깨진 데이터를 검사한다.
+- 수정한 뒤에는 `node scripts/test-trip.cjs`(Playwright)를 실행해 모두 통과하는지 확인한다. 이 스크립트는 탭 8개, 390/1200px 가로 넘침, 콘솔 오류, 편집·추가·2단계 삭제·정렬, 맛집 선택, 휴관 경고, 가계부, JSON 저장·초기화·불러오기, v1 복원, 멱등성, touched 보호, 깨진 데이터, 아이콘, 두 기기 동기화를 검사한다.

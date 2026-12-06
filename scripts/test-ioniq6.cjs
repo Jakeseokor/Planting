@@ -155,6 +155,55 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await e.reload();
   ok(await e.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('ioniq6-ledger.corrupt.'))), '깨진 데이터 보관 후 새로 시작');
 
+  // 12) 아이폰 홈 화면 앱: 아이콘·메타·설치 안내·오프라인
+  const icon = /rel="apple-touch-icon" sizes="180x180" href="data:image\/png;base64,([^"]+)"/.exec(html);
+  const png = icon && Buffer.from(icon[1], 'base64');
+  ok(png && png.readUInt32BE(16) === 180 && png.readUInt32BE(20) === 180, '홈 화면 아이콘: 180×180 PNG 내장');
+  ok(/apple-mobile-web-app-capable" content="yes"/.test(html), '홈 화면 앱 메타 태그');
+  const { devices } = require('playwright');
+  const ip = await browser.newContext({ ...devices['iPhone 13'] });
+  const ipp = await ip.newPage();
+  ipp.on('pageerror', e => errors.push(String(e)));
+  await ipp.goto(URL);
+  ok(await ipp.isVisible('.install'), '아이폰 Safari: 설치 안내 표시');
+  let o = await ipp.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  ok(o[0] <= o[1], `아이폰 13 화면 가로 넘침 없음 (${o[0]}≤${o[1]})`);
+  await ipp.click('[data-act=hideInstall]');
+  await ipp.reload();
+  ok(!(await ipp.isVisible('.install')), '안내 닫기 유지');
+  await ip.close();
+  const sa = await browser.newContext({ ...devices['iPhone 13'] });
+  await sa.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
+  const sap = await sa.newPage();
+  await sap.goto(URL);
+  ok(!(await sap.isVisible('.install')), '홈 화면 앱 실행 시 안내 숨김');
+  await sa.close();
+  // 오프라인: http로 서빙 → 서비스 워커 등록 → 오프라인에서 다시 열기
+  const http = require('http');
+  const DIR = path.dirname(FILE);
+  const server = http.createServer((q, r) => {
+    const f = q.url.split('?')[0].endsWith('/') ? 'index.html' : path.basename(q.url.split('?')[0]);
+    const fp = path.join(DIR, f);
+    if (!fs.existsSync(fp)) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8' });
+    r.end(fs.readFileSync(fp));
+  });
+  await new Promise(r => server.listen(0, r));
+  const off = await browser.newContext({ viewport: { width: 390, height: 860 } });
+  const op = await off.newPage();
+  op.on('pageerror', e => errors.push(String(e)));
+  await op.goto(`http://127.0.0.1:${server.address().port}/ioniq6/`);
+  await op.evaluate(() => navigator.serviceWorker.ready);
+  await op.reload();
+  await op.waitForFunction(() => navigator.serviceWorker.controller);
+  await op.fill('#qf [name=km]', '82000');
+  await op.click('#qf button[type=submit]');
+  await off.setOffline(true);
+  await op.reload();
+  ok((await op.textContent('#nowKm')).includes('82,000km'), '오프라인에서도 열리고 기록 유지');
+  await off.close();
+  server.close();
+
   ok(errors.length === 0, '콘솔 오류 없음' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();
   console.log(failed ? `\n실패 ${failed}건` : '\n모두 통과');

@@ -66,6 +66,12 @@ npm run build:artifact   # dist-artifact/planting.html (JS·CSS를 넣은 단일
 - 앱을 지우면 기록도 함께 지워집니다.
 - 새 버전을 배포하면, 인터넷이 켜진 상태에서 앱을 한 번 열었다가 **다시 열 때** 반영됩니다.
 
+## 아이오닉6 차계부 (충전·주행·정비·타이어 기록, 별도 앱)
+
+`public/ioniq6/index.html` 단일 파일(+ 오프라인 캐시 `sw.js`). 빌드하면 **https://jakeseokor.github.io/Planting/ioniq6/** 에서 열립니다.
+iPhone Safari → 공유 → 홈 화면에 추가 → 홈 화면의 **차계부** 아이콘으로 실행(한 번 연 뒤에는 오프라인 동작).
+자세한 사용법은 `public/ioniq6/README.md`.
+
 ## 타이어 수첩 (전기차 타이어 교체·위치교환 기록, 별도 앱)
 
 `public/tire/index.html` 단일 파일. 빌드하면 그대로 복사되어 **https://jakeseokor.github.io/Planting/tire/** 에서 열립니다.

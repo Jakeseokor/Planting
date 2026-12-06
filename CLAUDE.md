@@ -1,10 +1,11 @@
 # CLAUDE.md
 
-이 저장소에는 세 개의 앱이 있다.
+이 저장소에는 네 개의 앱이 있다.
 
 - 화초 앱(초록 친구): 루트 `index.html` + `src/` (Vite·React). 루트 `index.html`은 Vite 진입점이므로 덮어쓰지 않는다.
 - 타이어 수첩: `public/tire/index.html` 단일 파일
 - 2027 전국일주 여행계획표: `public/trip/index.html` 단일 파일 (빌드 후 `/trip/`)
+- 아이오닉6 차계부: `public/ioniq6/index.html` 단일 파일 (빌드 후 `/ioniq6/`). 규칙·데이터 형식은 `public/ioniq6/CLAUDE.md`, 테스트는 `node scripts/test-ioniq6.cjs`
 
 ## 전국일주 여행계획표 규칙 (`public/trip/index.html`)
 

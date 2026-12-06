@@ -59,18 +59,18 @@
 ### 데이터 (localStorage `ioniq6-ledger`)
 ```js
 {
-  settings: { buyDate:'2023-04-01', goalKm:300000, unitPrice:340, tireStartKm:0, theme:'auto'|'light'|'dark' },
+  settings: { buyDate:'2023-04-01', goalKm:300000, unitPrice:340, tireStartKm:0 /*기존 앞 타이어 장착 km*/, tireRearStartKm:null /*기존 뒤, null=앞과 같음*/, theme:'auto'|'light'|'dark' },
   logs: [
     // 공통: id, kind, date('YYYY-MM-DD'), km(계기판|null), memo
     { kind:'charge', kwh, cost /*비우면 저장 시 kwh×unitPrice*/, place:'집 완속'|'공용 완속'|'급속'|'초급속', eff /*계기판 전비|null*/ },
     { kind:'odo', soh /*%|null*/ },
-    { kind:'service', item /*ITEMS id | tread | tire_new | etc*/, cost, shop, mm /*tread*/, brand /*tire_new*/ },
+    { kind:'service', item /*ITEMS id | tread | tire_front | tire_rear | tire_new | etc*/, cost, shop, mmF, mmR /*tread 앞·뒤 mm*/, mm /*예전 형식: 앞뒤 공통*/, brand /*tire_front·tire_rear·tire_new*/ },
   ]
 }
 ```
 - 처음 실행 시 기준점 기록 `seed-base`(2026-12-06, 81,701km, odo)를 넣는다. 구입일 0km는 `settings.buyDate`에서 자동으로 쓴다.
 - 키 이름과 필드 이름은 바꾸지 않는다. 읽을 때 `normLog`/`normSettings`로 정리하고, JSON이 깨졌으면 `ioniq6-ledger.corrupt.<시각>`에 보관 후 새로 시작한다.
-- 새 타이어(`tire_new`) 기록을 저장하면 `settings.tireStartKm`을 그 km로 바꾼다(기존 값보다 크거나 같을 때).
+- 타이어 기록은 설정을 바꾸지 않는다. `tireTrack()`이 기록을 다시 재생해 계산하므로, 기록을 고치거나 지우면 자동으로 다시 계산된다. (예전 버전은 `tire_new` 저장 시 `tireStartKm`을 바꿨으므로 그런 데이터에는 0km짜리 기존 쌍이 생기는데, 화면에서는 숨긴다.)
 
 ### 코드 구조 (스크립트 순서)
 1. 상수: `BASE`, `DEF_SETTINGS`, `PLACES`, `ITEMS`(정비 항목·주기, `est`=주기 추정, `cool`=냉각수 특수 규칙), `EXTRA`, `TABS`
@@ -85,11 +85,14 @@
 - 주행거리 점: 구입일 시작 0km, 각 기록은 그날 끝(일 번호+1)의 계기판 값. 같은 날은 최댓값, 줄어드는 값은 앞 값 유지. 기간 주행 = `kmAt(끝) − kmAt(시작)`. 마지막 기록 이후는 늘지 않는다.
 - 기간 전비 = 주행 ÷ 충전량(1~15km/kWh 범위 밖이면 '-'). 충전 기록 전비 = 계기판 값 우선, 없으면 (이번 km − 직전 충전 km) ÷ 이번 kWh.
 - 정비 다음 예정: 최근 기록 + 주기(km/개월). 기록 없으면 현재 km·오늘 이후 첫 배수(추정 표시). 냉각수는 최초 20만km/10년, 이후 4만km/2년. 상태: 지남(≤0) / 임박(1,000km 또는 30일 이내) / 여유. 'km 또는 날짜 중 먼저'는 하루 평균 주행으로 km를 날짜로 환산해 비교.
-- 타이어 수명: 최근 트레드 측정으로 (8−mm)/주행 = 마모율, 3mm까지 수명. 측정 없으면 45,000km(추정).
+- 타이어(`tireTrack`): 앞 2개·뒤 2개를 한 '쌍'(#번호)으로 본다. 설정의 앞/뒤 장착 km에서 기존 쌍 2개로 시작해, 타이어 기록(`rot`, `tread`, `tire_front`, `tire_rear`, `tire_new`)을 날짜→km→입력 순으로 재생한다.
+  - `rot`: 앞·뒤 쌍을 맞바꾼다. `tire_front`/`tire_rear`: 그 위치의 쌍을 제거하고 새 쌍 장착. `tire_new`: 둘 다.
+  - 쌍마다 앞에서·뒤에서 달린 km를 따로 쌓고, 위치 이력(`hist`)과 전체 이력(`timeline`)을 만든다. 기록 이전 주행은 처음 위치에서 달린 것으로 본다.
+  - 수명: 그 쌍의 최근 트레드로 (8−mm) ÷ 그 쌍의 총 주행 = 마모율, 3mm까지. 측정 없으면 45,000km(추정).
+  - 다음 위치교환: 마지막 `rot` 또는 `tire_new` + 1만km. 목표까지 필요 개수: 앞·뒤 각각 (목표 − 현재 쌍이 끝나는 km) ÷ 평균 수명, 2개씩.
 
 ### 향후 과제
 - 기기 간 동기화(현재는 브라우저별 저장 + 수동 백업)
 - 정비 주기 '추정' 항목을 취급설명서 원문으로 재확인
 - 충전 기록 CSV 내보내기, 충전소별 단가 통계
-- 타이어 장착 km를 새 타이어 기록 수정·삭제 시 자동 재계산
 - 겨울/여름 전비 비교, SOH 추이 그래프

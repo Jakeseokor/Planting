@@ -85,17 +85,39 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await p.fill('#mf [name=memo]', '<b>굵게</b>');
   await p.click('#mf button[type=submit]');
   s = await st(p);
-  ok(s.settings.tireStartKm === 81900, '새 타이어 → 장착 km 갱신');
+  let tt = await p.evaluate(() => { derive(); const t = tireTrack(); return { f: t.front.installKm, r: t.rear.installKm, n: t.pairs.length }; });
+  ok(tt.f === 81900 && tt.r === 81900 && tt.n === 4 && s.settings.tireStartKm === 0, '4개 모두 교체 → 앞·뒤 새 쌍 #3·#4(출고 #1·#2는 교체됨, 설정은 그대로)');
   await tab(p, 'tire');
   ok(!(await p.evaluate(() => window.__xss)) && (await p.$$('#view img')).length === 0 && (await p.textContent('#view')).includes('<img'), '입력값 이스케이프');
   // 트레드 측정 → 예측
   await p.click('[data-act=preset][data-v=tread]');
   await p.fill('#mf [name=km]', '91900');
-  await p.fill('#mf [name=mm]', '7');
+  await p.fill('#mf [name=mmF]', '7');
+  await p.fill('#mf [name=mmR]', '7.5');
   await p.click('#mf button[type=submit]');
   await p.click('#mf button[type=submit]').catch(() => {});   // 2만km 경고 아님(1만) → 첫 클릭에 저장
-  const ti = await p.evaluate(() => { derive(); return tireInfo(); });
-  ok(Math.round(ti.life) === 50000 && !ti.est, `트레드 마모율 → 수명 ${Math.round(ti.life)}km`);
+  const ti = await p.evaluate(() => { derive(); const t = tireTrack(); return [t.front.life, t.rear.life, t.front.est]; });
+  ok(Math.round(ti[0]) === 50000 && Math.round(ti[1]) === 100000 && !ti[2], `앞·뒤 트레드 따로 → 수명 앞 ${Math.round(ti[0])} / 뒤 ${Math.round(ti[1])}km`);
+  // 위치교환 → 앞·뒤 바뀜, 앞 2개만 교체, 위치별 주행거리
+  await p.click('[data-act=preset][data-v=rot]');
+  await p.fill('#mf [name=km]', '92000');
+  await p.click('#mf button[type=submit]');
+  await p.click('[data-act=preset][data-v=tire_front]');
+  ok(await p.isVisible('#mf [name=brand]') && !(await p.isVisible('#mf [name=mmF]')), '앞 2개 교체: 브랜드 칸만 표시');
+  await p.fill('#mf [name=km]', '95000');
+  await p.fill('#mf [name=brand]', '미쉐린');
+  await p.click('#mf button[type=submit]');
+  tt = await p.evaluate(() => { derive(); const t = tireTrack(); const by = n => t.pairs.find(x => x.no === n); return { front: t.front.no, rear: t.rear.no, p3: by(3), p4: by(4), p5: by(5), tl: t.timeline.map(x => x.text) }; });
+  ok(tt.front === 5 && tt.rear === 3, '앞=#5(새 타이어), 뒤=#3(위치교환으로 뒤로)');
+  ok(tt.p3.km.front === 10100 && tt.p3.km.rear === 3000, `#3: 앞 ${tt.p3.km.front} / 뒤 ${tt.p3.km.rear}km`);
+  ok(tt.p4.km.rear === 10100 && tt.p4.km.front === 3000 && tt.p4.pos === 'removed' && tt.p4.removedKm === 95000, `#4: 뒤 ${tt.p4.km.rear} / 앞 ${tt.p4.km.front}km, 95,000km에 제거`);
+  ok(tt.p5.brand === '미쉐린' && tt.p5.total === 0, '#5 새로 장착');
+  ok(tt.tl.some(x => x.includes('#3') && x.includes('앞→뒤') && x.includes('#4') && x.includes('뒤→앞')), '위치교환 이력: 앞↔뒤 추적');
+  ok((await p.textContent('#view')).includes('타이어별 주행 기록'), '타이어 탭: 타이어별 표');
+  // 예전 형식 트레드(mm 하나)는 앞뒤 공통으로 처리
+  const legacy = await p.evaluate(() => { S.logs.push({ id: 'old-tread', kind: 'service', date: '2026-12-06', km: 95000, memo: '', item: 'tread', mm: 6, cost: null, shop: '', brand: '' }); derive(); const t = tireTrack(); S.logs.pop(); return [t.front.lastTread.mm, t.rear.lastTread.mm]; });
+  ok(legacy[0] === 6 && legacy[1] === 6, '예전 트레드 기록(mm) 호환');
+  await p.evaluate(() => { derive(); render(); });
 
   // 7) 2단계 삭제 + 되돌리기
   await tab(p, 'ledger');

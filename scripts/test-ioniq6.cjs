@@ -132,7 +132,16 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
 
   // 8) 정비 탭: 완료 기록 → 상태
   await tab(p, 'maint');
-  ok(await p.$$eval('#view .list .item', r => r.length) === 16, '정비 항목 16개');
+  ok(await p.$$eval('#view .list .item', r => r.length) === 19, '정비 항목 19개(일반 16 + 타이어 연결 3)');
+  const mt = await p.evaluate(() => { derive(); const t = tireTrack(); const m = maintAll(); const g = id => m.find(x => x.item.id === id);
+    return { rot: g('rot').dueKm === t.nextRot, f: g('tire_front').dueKm === Math.round(D.cur + t.front.remain), r: g('tire_rear').dueKm === Math.round(D.cur + t.rear.remain), rtxt: g('tire_rear').cycle, order: m.slice(0, 4).map(x => x.item.id).join() }; });
+  ok(mt.rot, '정비 위치교환 = 타이어 탭 다음 위치교환');
+  ok(mt.f && mt.r, '앞·뒤 타이어 교체 예정 = 각 쌍의 남은 수명');
+  ok(mt.rtxt.includes('#3') && mt.rtxt.includes('앞 10,100km'), '뒤 타이어 항목에 쌍 번호·앞/뒤 주행 표시');
+  ok(mt.order === 'rot,tread,tire_front,tire_rear', '타이어 항목은 위치교환 다음에 모아 표시');
+  await p.click('[data-act=done][data-v=tire_rear]');
+  ok(await p.$eval('#mf [name=item]', e => e.value) === 'tire_rear' && await p.isVisible('#mf [name=brand]'), "'완료 기록' → 뒤 타이어 교체 입력");
+  await p.click('[data-act=close]');
   ok((await p.textContent('#view')).includes('주기 추정'), '추정 태그');
   await p.click('[data-act=done][data-v=ev]');
   await p.click('#mf button[type=submit]');

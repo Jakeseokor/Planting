@@ -65,6 +65,9 @@
 - 보안: `<meta http-equiv="Content-Security-Policy">`로 외부 접속·외부 스크립트를 막는다(`default-src 'none'`, `connect-src 'self'`). 외부 주소를 쓰는 기능을 넣으면 CSP도 같이 고친다. 가져오기는 5MB(`MAX_IMPORT`)까지. CSV 내보내기는 `=,+,-,@`로 시작하는 글자 앞에 `'`를 붙여 수식 주입을 막는다.
 - 사용성: 탭 이름은 짧게(차계부·대시보드·충전·주행·타이어·정비·설정) 390px에서 7개가 한 줄에 다 보이게, 터치 영역 44px(`.btn` 40, `.btn.sm` 36). 차계부 탭에서는 `+ 기록`(FAB)을 숨기고 저장 아래 '정비·타이어·메모 기록 추가' 버튼을 둔다.
 - 빠른 입력 저장 후 토스트에 kWh·금액·장소를 보여 주고 6초 되돌리기. 계기판 km가 2만km 이상 크거나 그날까지의 기록보다 작으면 `kmCheck`가 경고하고 한 번 더 누르면 저장.
+- 디자인: 네이비 글래스 카드 + 시안 강조(다크 모드가 기준 시안). 색은 CSS 변수(`--surface` 카드 배경, `--glass-bd` 테두리, `--accent`/`--accent2` 그라데이션, `--glow`, `--c0~c5` 그래프 색)로만 바꾼다. 아이콘은 `ICONS`/`ico(이름)` 인라인 SVG(이모지 대신). 머리글은 현재/목표 km + 진행 막대(`#hbarI`) + 자동차 아이콘.
+- 빠른 입력: 행마다 아이콘, 충전량 칩 `+10/+20/+50`(`kadd`, 더하기), 장소 칩(장소 목록 앞 4개, `qplace`, 선택 목록과 서로 연동), 안내는 `ios-info` 상자. 화면 높이 720px 이하·600px 이하에서 단계적으로 줄여 저장 버튼이 첫 화면에 보이게 한다(600px 이하는 안내 상자 숨김).
+- 그래프 함수: `barChart`, `lineChart`(아래 영역 채움 `gArea`), `goalChart`, `ringChart`(진행률 링), `donutChart`(비율), `stackChart`(2계열 누적), `last12()`. 그라데이션 정의(`gBar`, `gArea`, `gRing`)는 body의 숨은 SVG `<defs>`에 한 번만 둔다.
 - 사용자 입력은 화면에 넣기 전에 반드시 `esc()`를 거친다(템플릿 문자열 안의 모든 문자열 값).
 - 날짜는 로컬 달력 날짜 → 정수 '일 번호'(`dn`, `parseD`, `fmtD`)로 다룬다. `toISOString` 금지.
 - `alert/confirm/prompt` 금지. 알림은 `toast()`, 삭제는 `arm()` 2단계 버튼 + 6초 되돌리기.
@@ -93,7 +96,7 @@
 2. 유틸·날짜 함수, `load/persist/normLog/normSettings`
 3. 계산: `derive()`(주행거리 점 목록 `D.pts`, 현재 km `D.cur`, 하루 평균 `D.kpd`), `kmAt(t)` 선형 보간, `agg(a,b)` 기간 합계, `charges()` 전비, `maint(item)`·`maintAll()` 다음 정비, `tireTrack()` 타이어
 4. 차트: `barChart`, `lineChart`, `goalChart`
-5. 탭 렌더: `renderLedger`(입력칸만, 제목 없음, 아이폰 설정 앱 스타일 `ios-*`, 장소는 선택 목록, 저장 버튼이 첫 화면에 보이게 — 설치 안내는 저장 버튼 아래) / `renderDash`(전체 현황 → 이번 달 요약 → 다가오는 정비(지났거나 1개월 안만) → 기간별 상세 `renderPeriod` → 관리 원칙) / `renderCharge/Odo/Tire/Maint/Set` → `render()`
+5. 탭 렌더: `renderLedger`(입력칸만, 제목 없음, 아이폰 설정 앱 스타일 `ios-*`, 장소는 선택 목록, 저장 버튼이 첫 화면에 보이게 — 설치 안내는 저장 버튼 아래) / `renderDash`(전체 현황(진행률 링 + 목표 그래프) → 이번 달 요약(지난달 대비) → 그래프로 보기(월별 주행·월별 비용 누적·충전 장소 비율 도넛·월별 전비) → 다가오는 정비(지났거나 1개월 안만) → 기간별 상세 `renderPeriod` → 관리 원칙) / `renderCharge/Odo/Tire/Maint/Set` → `render()`
 6. 입력: `openForm/saveForm`(+ 기록 창), `saveQuick`(빠른 입력), `saveSettings`, `placeRow/savePlaces`(충전 장소), 백업 `download/copyBackup/importText`
 7. 이벤트 위임: `data-act` 속성으로 클릭 처리
 

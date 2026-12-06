@@ -83,7 +83,7 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await p.fill('#qf [name=km]', '');
   await tab(p, 'dash');
   ok((await p.textContent('#view')).includes('17,000원'), '대시보드: 기간 카드에 충전비');
-  ok(await p.$$eval('#view h2', h => h.map(x => x.textContent.split(' ')[0]).join()) === '전체,이번,다가오는,기간별,최근,이,관리', '대시보드 순서: 전체 현황 → 이번 달 → 정비 → 기간별 상세');
+  ok(await p.$$eval('#view h2', h => h.map(x => x.textContent.split(' ')[0]).join()) === '전체,이번,그래프로,다가오는,기간별,최근,이,관리', '대시보드 순서: 전체 현황 → 이번 달 → 정비 → 기간별 상세');
 
   // 5) 기간 전환·이동·표
   for (const m of ['week', 'month', 'year', 'day']) { await p.click(`[data-act=mode][data-v=${m}]`); ok(await p.$$eval('#view tbody tr', r => r.length) > 0, `${m} 표`); }
@@ -330,6 +330,16 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await up.click('#qf .ios-sub');
   ok(await up.isVisible('#mf') && await up.$eval('#mf [name=item]', e => !!e), "차계부 탭 '정비·타이어 기록 추가' → 정비 기록 창");
   await up.click('[data-act=close]');
+  // 디자인: 아이콘 행·충전량 칩·장소 칩
+  ok((await up.$$('#qf .ios-row .ico')).length === 5, '입력 행마다 아이콘');
+  await up.click('[data-act=kadd][data-v="20"]'); await up.click('[data-act=kadd][data-v="10"]');
+  ok(await up.$eval('#qf [name=kwh]', e => e.value) === '30' && await up.$eval('#qf [name=cost]', e => e.placeholder) === '자동 10,200', '충전량 칩(+20 +10) → 30kWh, 충전비 미리보기');
+  await up.click('[data-act=qplace][data-v="집 완속"]');
+  ok(await up.$eval('#qf select[name=place]', e => e.value) === '집 완속' && await up.$eval('[data-act=qplace].on', e => e.dataset.v) === '집 완속', '장소 칩 → 선택 목록과 연동');
+  await up.selectOption('#qf select[name=place]', '회사 완속');
+  ok(await up.$eval('[data-act=qplace].on', e => e.dataset.v) === '회사 완속', '선택 목록 → 장소 칩 표시 연동');
+  await up.fill('#qf [name=kwh]', '');
+  ok((await up.textContent('#nowKm')).includes('목표 30만km') && await up.$eval('#hbarI', e => parseFloat(e.style.width) > 20), '머리글: 목표 진행 막대');
   // 저장 결과 안내 + 되돌리기
   await up.fill('#qf [name=km]', '81750'); await up.fill('#qf [name=kwh]', '20');
   await up.click('#qf .ios-btn');
@@ -342,6 +352,13 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   ok((await up.textContent('#qmsg')).includes('보다 적어요') && (await st(up)).logs.length === 1, 'km가 이전 기록보다 작으면 경고(저장 안 함)');
   await up.click('#qf .ios-btn');
   ok((await st(up)).logs.length === 2, '한 번 더 누르면 저장');
+  // 대시보드 그래프
+  await up.evaluate(() => { S.logs.push(normLog({ id: 'gc1', kind: 'charge', date: '2026-12-05', km: 81600, kwh: 30, cost: 10200, place: '회사 완속' })); persist(); });
+  await tab(up, 'dash');
+  ok((await up.$$('.dash-charts .card')).length === 4 && (await up.$$('.dash-charts svg')).length >= 3 && !!(await up.$('#view .hero svg.dn')), '대시보드 그래프: 진행률 링 + 월별 주행·비용·장소 비율·전비');
+  ok((await up.textContent('.dash-charts')).includes('회사 완속'), '충전 장소 비율에 장소 이름');
+  await up.evaluate(() => { S.logs = S.logs.filter(l => l.id !== 'gc1'); persist(); });
+  await tab(up, 'ledger');
   // 백업 알림
   await up.evaluate(() => { for (let i = 0; i < 4; i++) S.logs.push(normLog({ id: 'nag' + i, kind: 'odo', date: '2026-12-0' + (i + 1), km: 81000 + i })); persist(); });
   await tab(up, 'dash');

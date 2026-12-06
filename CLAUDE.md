@@ -54,20 +54,22 @@
 - 사용자 입력은 화면에 넣기 전에 반드시 `esc()`를 거친다(템플릿 문자열 안의 모든 문자열 값).
 - 날짜는 로컬 달력 날짜 → 정수 '일 번호'(`dn`, `parseD`, `fmtD`)로 다룬다. `toISOString` 금지.
 - `alert/confirm/prompt` 금지. 알림은 `toast()`, 삭제는 `arm()` 2단계 버튼 + 6초 되돌리기.
-- 수정 후 `node scripts/test-ioniq6.cjs` 실행(탭 7개, 390/1200px 가로 넘침, 다크 모드, 콘솔 오류, 입력·경고·삭제·되돌리기, 이스케이프, 보간, 타이어·정비 계산, 가져오기, 깨진 데이터, 아이콘, 아이폰 설치 안내, 오프라인).
+- 수정 후 `node scripts/test-ioniq6.cjs` 실행(탭 8개, 390/1200px 가로 넘침, 다크 모드, 콘솔 오류, 입력·경고·삭제·되돌리기, 이스케이프, 보간, 타이어·정비 계산, 가져오기, 깨진 데이터, 아이콘, 아이폰 설치 안내, 오프라인).
 
 ### 데이터 (localStorage `ioniq6-ledger`)
 ```js
 {
-  settings: { buyDate:'2023-04-01', goalKm:300000, unitPrice:340, tireStartKm:0 /*기존 앞 타이어 장착 km*/, tireRearStartKm:null /*기존 뒤, null=앞과 같음*/, theme:'auto'|'light'|'dark' },
+  settings: { buyDate:'2023-04-01', goalKm:300000, unitPrice:340, tireStartKm:0 /*기존 앞 타이어 장착 km*/, tireRearStartKm:null /*기존 뒤, null=앞과 같음*/, theme:'auto'|'light'|'dark',
+              places:[{name:'회사 완속', fast:false}, …] /*충전 장소 목록·순서, fast=급속 비율 포함*/, defaultPlace:'회사 완속' },
   logs: [
     // 공통: id, kind, date('YYYY-MM-DD'), km(계기판|null), memo
-    { kind:'charge', kwh, cost /*비우면 저장 시 kwh×unitPrice*/, place:'집 완속'|'공용 완속'|'급속'|'초급속', eff /*계기판 전비|null*/ },
+    { kind:'charge', kwh, cost /*비우면 저장 시 kwh×unitPrice*/, place /*장소 이름(문자열). 목록에서 지운 장소 이름도 그대로 둔다*/, eff /*계기판 전비|null*/ },
     { kind:'odo', soh /*%|null*/ },
     { kind:'service', item /*ITEMS id | tread | tire_front | tire_rear | tire_new | etc*/, cost, shop, mmF, mmR /*tread 앞·뒤 mm*/, mm /*예전 형식: 앞뒤 공통*/, brand /*tire_front·tire_rear·tire_new*/ },
   ]
 }
 ```
+- 충전 장소: 기본 목록은 `DEF_PLACES`(회사 완속·집 완속·공용 완속·급속·초급속, 기본값 회사 완속). 설정 탭 '충전 장소'에서 추가·이름 변경·순서·급속 여부·기본값을 바꾼다(`savePlaces`). 이름을 바꾸면 기존 충전 기록의 `place`도 바꾸고, 지운 장소의 기록은 그대로 둔다. 급속 판정은 `isFast(이름)`(목록에 없으면 이름에 '급속'이 있는지로 짐작). 설정 저장(`saveSettings`)은 장소 목록을 유지해야 한다.
 - 처음 실행 시 기준점 기록 `seed-base`(2026-12-06, 81,701km, odo)를 넣는다. 구입일 0km는 `settings.buyDate`에서 자동으로 쓴다.
 - 키 이름과 필드 이름은 바꾸지 않는다. 읽을 때 `normLog`/`normSettings`로 정리하고, JSON이 깨졌으면 `ioniq6-ledger.corrupt.<시각>`에 보관 후 새로 시작한다.
 - 타이어 기록은 설정을 바꾸지 않는다. `tireTrack()`이 기록을 다시 재생해 계산하므로, 기록을 고치거나 지우면 자동으로 다시 계산된다. (예전 버전은 `tire_new` 저장 시 `tireStartKm`을 바꿨으므로 그런 데이터에는 0km짜리 기존 쌍이 생기는데, 화면에서는 숨긴다.)
@@ -75,10 +77,10 @@
 ### 코드 구조 (스크립트 순서)
 1. 상수: `BASE`, `DEF_SETTINGS`, `PLACES`, `ITEMS`(정비 항목·주기, `est`=주기 추정, `cool`=냉각수 특수 규칙), `EXTRA`, `TABS`
 2. 유틸·날짜 함수, `load/persist/normLog/normSettings`
-3. 계산: `derive()`(주행거리 점 목록 `D.pts`, 현재 km `D.cur`, 하루 평균 `D.kpd`), `kmAt(t)` 선형 보간, `agg(a,b)` 기간 합계, `charges()` 전비, `maint(item)` 다음 정비, `tireInfo()`
+3. 계산: `derive()`(주행거리 점 목록 `D.pts`, 현재 km `D.cur`, 하루 평균 `D.kpd`), `kmAt(t)` 선형 보간, `agg(a,b)` 기간 합계, `charges()` 전비, `maint(item)`·`maintAll()` 다음 정비, `tireTrack()` 타이어
 4. 차트: `barChart`, `lineChart`, `goalChart`
-5. 탭 렌더: `renderLedger/Dash/Charge/Odo/Tire/Maint/Set` → `render()`
-6. 입력: `openForm/saveForm`(+ 기록 창), `saveQuick`(빠른 입력), `saveSettings`, 백업 `download/copyBackup/importText`
+5. 탭 렌더: `renderLedger`(빠른 입력만, 아이폰 설정 앱 스타일 `ios-*` 클래스) / `renderPeriod`(기간별: 일·주·월·년 카드·표·기록 목록) / `renderDash/Charge/Odo/Tire/Maint/Set` → `render()`
+6. 입력: `openForm/saveForm`(+ 기록 창), `saveQuick`(빠른 입력), `saveSettings`, `placeRow/savePlaces`(충전 장소), 백업 `download/copyBackup/importText`
 7. 이벤트 위임: `data-act` 속성으로 클릭 처리
 
 ### 계산 규칙

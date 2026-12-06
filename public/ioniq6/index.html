@@ -135,6 +135,35 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:40;display:flex;flex-direction:column;gap:6px;align-items:center;width:min(92vw,440px);pointer-events:none}
 .toast{background:#222b36;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:auto}
 .toast button{background:none;border:1px solid #fff6;color:#9cc2ff;font:inherit;font-weight:700;border-radius:7px;padding:3px 10px;cursor:pointer}
+.qwrap{max-width:560px;margin-left:auto;margin-right:auto}
+.ios-large{font-size:32px;font-weight:800;letter-spacing:-.6px;margin:4px 4px 2px}
+.ios-cap{color:var(--sub);font-size:15px;margin:0 4px 14px}
+.ios-head{color:var(--sub);font-size:14px;margin:22px 16px 7px}
+.ios-foot{color:var(--sub);font-size:13px;margin:7px 16px 0}
+.ios-group{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ios-row{display:flex;align-items:center;gap:10px;min-height:60px;padding:0 16px;font-size:19px;color:var(--text);position:relative;cursor:text}
+.ios-row+.ios-row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+.ios-row>span{flex:0 0 auto;width:72px;font-weight:600}
+.ios-row em{flex:0 0 auto;font-style:normal;color:var(--sub);font-size:17px;min-width:30px}
+.ios-row input{flex:1 1 auto;min-width:0;width:auto;border:0;border-radius:0;background:transparent;font-size:22px;font-weight:600;text-align:right;padding:14px 0;color:var(--text);-webkit-appearance:none;appearance:none}
+.ios-row input::placeholder{color:var(--sub);opacity:.55;font-weight:500}
+.ios-row input:focus{outline:none;border:0}
+.ios-row input[type=date]{display:flex;justify-content:flex-end;min-height:30px}
+.ios-row input[type=date]::-webkit-date-and-time-value{text-align:right}
+.ios-row:focus-within{background:var(--accent-soft)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.pill span{display:inline-block;padding:11px 16px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:17px;font-weight:600;cursor:pointer;user-select:none}
+.pill input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pill input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+#qmsg{margin-top:12px}
+.ios-btn{display:block;width:100%;margin-top:16px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:19px;font-weight:700;padding:16px;cursor:pointer}
+.ios-btn:active{opacity:.8}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.chk{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--sub);white-space:nowrap}
+.chk input{width:auto;margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -154,9 +183,9 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
    ========================================================= */
 const KEY = 'ioniq6-ledger';
 const BASE = { date: '2026-12-06', km: 81701 };        // 기준점(계기판). 구입일 0km와 함께 주행거리 기준
-const DEF_SETTINGS = { buyDate: '2023-04-01', goalKm: 300000, unitPrice: 340, tireStartKm: 0, tireRearStartKm: null, theme: 'auto' };
-const PLACES = ['집 완속', '공용 완속', '급속', '초급속'];
-const FAST = ['급속', '초급속'];
+// 충전 장소 기본 목록(설정에서 이름·순서·급속 여부·기본값을 바꿀 수 있다). fast: 급속충전 비율에 포함
+const DEF_PLACES = [{ name: '회사 완속', fast: false }, { name: '집 완속', fast: false }, { name: '공용 완속', fast: false }, { name: '급속', fast: true }, { name: '초급속', fast: true }];
+const DEF_SETTINGS = { buyDate: '2023-04-01', goalKm: 300000, unitPrice: 340, tireStartKm: 0, tireRearStartKm: null, theme: 'auto', places: DEF_PLACES, defaultPlace: '회사 완속' };
 const TREAD_NEW = 8, TREAD_MIN = 3, TIRE_LIFE_EST = 45000, ROT_KM = 10000;
 // 정비 항목 (현대 아이오닉6 취급설명서 기준, est: 주기 추정)
 const ITEMS = [
@@ -186,7 +215,7 @@ const TIRE_MAINT = [
   { id: 'tire_rear', name: '뒤 타이어 교체(2개)', tire: 'rear', soonKm: 3000 },
 ];
 const POS = { front: '앞', rear: '뒤', removed: '교체됨' };
-const TABS = [['ledger', '차계부'], ['dash', '대시보드'], ['charge', '충전·전비'], ['odo', '주행거리'], ['tire', '타이어'], ['maint', '정비'], ['set', '설정·백업']];
+const TABS = [['ledger', '차계부'], ['period', '기간별'], ['dash', '대시보드'], ['charge', '충전·전비'], ['odo', '주행거리'], ['tire', '타이어'], ['maint', '정비'], ['set', '설정·백업']];
 const UIKEY = KEY + '.ui';   // 기기별 화면 설정(안내 닫기 등). 백업에는 넣지 않는다
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const STANDALONE = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -221,6 +250,8 @@ function parseD(s) {
 function addM(n, k) { const p = parts(n), last = parts(dn(p.y, p.m + k + 1, 0)).d; return dn(p.y, p.m + k, Math.min(p.d, last)); }
 const ym = n => { const p = parts(n); return p.y + '년 ' + (p.m + 1) + '월'; };
 
+const placeNames = () => S.settings.places.map(p => p.name);
+const isFast = name => { const p = S.settings.places.find(x => x.name === name); return p ? p.fast : /급속/.test(name || ''); };   // 지운 장소는 이름으로 짐작
 /* ---------- 저장 ---------- */
 let S;
 function normLog(o) {
@@ -228,7 +259,7 @@ function normLog(o) {
   const n = v => { if (v === '' || v == null) return null; const x = Number(v); return isFinite(x) ? x : null; };
   const str = (v, max) => String(v ?? '').slice(0, max);
   const l = { id: str(o.id || newId(), 60), kind: o.kind, date: o.date, km: n(o.km), memo: str(o.memo, 500) };
-  if (o.kind === 'charge') { l.kwh = n(o.kwh); l.cost = n(o.cost); l.place = PLACES.includes(o.place) ? o.place : PLACES[0]; l.eff = n(o.eff); }
+  if (o.kind === 'charge') { l.kwh = n(o.kwh); l.cost = n(o.cost); l.place = str(o.place, 20).trim() || '미지정'; l.eff = n(o.eff); }
   if (o.kind === 'odo') l.soh = n(o.soh);
   if (o.kind === 'service') { l.item = str(o.item || 'etc', 40); l.cost = n(o.cost); l.shop = str(o.shop, 100); l.mm = n(o.mm); l.mmF = n(o.mmF); l.mmR = n(o.mmR); l.brand = str(o.brand, 100); }
   return l;
@@ -239,7 +270,12 @@ function normSettings(s) {
   for (const k of ['goalKm', 'unitPrice', 'tireStartKm']) { const v = Number(s[k]); s[k] = isFinite(v) && v >= 0 ? v : DEF_SETTINGS[k]; }
   { const v = s.tireRearStartKm, x = Number(v); s.tireRearStartKm = v === '' || v == null || !isFinite(x) || x < 0 ? null : x; }   // null = 앞과 같음
   if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
-  return { buyDate: s.buyDate, goalKm: s.goalKm, unitPrice: s.unitPrice, tireStartKm: s.tireStartKm, tireRearStartKm: s.tireRearStartKm, theme: s.theme };
+  const seen = new Set();
+  let pl = (Array.isArray(s.places) ? s.places : DEF_PLACES).map(p => ({ name: String(p && p.name || '').trim().slice(0, 20), fast: !!(p && p.fast) }))
+    .filter(p => p.name && !seen.has(p.name) && seen.add(p.name));
+  if (!pl.length) pl = DEF_PLACES.map(p => Object.assign({}, p));
+  const dp = pl.some(p => p.name === s.defaultPlace) ? s.defaultPlace : pl[0].name;
+  return { buyDate: s.buyDate, goalKm: s.goalKm, unitPrice: s.unitPrice, tireStartKm: s.tireStartKm, tireRearStartKm: s.tireRearStartKm, theme: s.theme, places: pl, defaultPlace: dp };
 }
 function load() {
   let raw = null;
@@ -541,22 +577,32 @@ function plabel(mode, a, b, short) {
   return p.y + (short ? '' : '년');
 }
 function quickForm() {
-  return `<form class="card" id="qf" autocomplete="off"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>빠른 입력</b><span class="muted small">충전량을 비우면 주행거리 기록으로 저장돼요</span></div>
-  <div class="fields">
-    <label class="f">날짜<input type="date" name="date" value="${fmtD(D.today)}" required></label>
-    <label class="f">계기판 km<input name="km" inputmode="numeric" placeholder="${esc(N(D.cur))}"></label>
-    <label class="f">충전량 kWh<input name="kwh" inputmode="decimal" placeholder="예: 45.2"></label>
-    <label class="f">충전비 원<input name="cost" inputmode="numeric" placeholder="비우면 kWh×${esc(N(S.settings.unitPrice))}원"></label>
-    <label class="f">장소<select name="place">${PLACES.map(p => `<option>${p}</option>`).join('')}</select></label>
+  const sp = S.settings;
+  const lastKm = D.cur ? `현재 계기판 ${kmS(D.cur)} · ` : '';
+  return `<form id="qf" class="qwrap" autocomplete="off">
+  <div class="ios-large">빠른 입력</div>
+  <div class="ios-cap">${lastKm}충전량을 비우면 주행거리만 저장돼요</div>
+  <div class="ios-group">
+    <label class="ios-row"><span>날짜</span><input type="date" name="date" value="${fmtD(D.today)}" required></label>
+    <label class="ios-row"><span>계기판</span><input name="km" inputmode="numeric" placeholder="${esc(N(D.cur))}" enterkeyhint="next"><em>km</em></label>
+    <label class="ios-row"><span>충전량</span><input name="kwh" inputmode="decimal" placeholder="0" enterkeyhint="next"><em>kWh</em></label>
+    <label class="ios-row"><span>충전비</span><input name="cost" inputmode="numeric" placeholder="자동 계산" enterkeyhint="done"><em>원</em></label>
   </div>
-  <div id="qmsg" style="margin-top:8px"></div>
-  <div class="row" style="margin-top:10px"><button class="btn pri" type="submit">저장</button></div></form>`;
+  <div class="ios-foot">충전비를 비우면 충전량 × ${esc(N(sp.unitPrice))}원으로 계산해요</div>
+  <div class="ios-head">충전 장소</div>
+  <div class="ios-group pills" role="radiogroup" aria-label="충전 장소">${sp.places.map(p => `<label class="pill"><input type="radio" name="place" value="${esc(p.name)}" ${p.name === sp.defaultPlace ? 'checked' : ''}><span>${esc(p.name)}</span></label>`).join('')}</div>
+  <div id="qmsg"></div>
+  <button class="ios-btn" type="submit">저장</button>
+  </form>`;
 }
 function renderLedger() {
+  const inst = (IS_IOS && !STANDALONE && !uiPref.hideInstall) ? `<div class="install qwrap"><div><b>아이폰 앱처럼 쓰기</b><div class="small">Safari 공유 버튼(□↑) → <b>홈 화면에 추가</b>. 홈 화면 아이콘으로 열면 인터넷 없이도 열려요.</div></div><button class="btn sm" data-act="hideInstall" aria-label="안내 닫기">닫기</button></div>` : '';
+  return inst + quickForm();
+}
+function renderPeriod() {
   const m = UI.mode, [a, b] = range(m, UI.anchor), r = agg(a, b);
-  let h = (IS_IOS && !STANDALONE && !uiPref.hideInstall) ? `<div class="install"><div><b>아이폰 앱처럼 쓰기</b><div class="small">Safari 공유 버튼(□↑) → <b>홈 화면에 추가</b>. 홈 화면 아이콘으로 열면 인터넷 없이도 열려요.</div></div><button class="btn sm" data-act="hideInstall" aria-label="안내 닫기">닫기</button></div>` : '';
-  h += quickForm();
-  h += `<div class="row" style="margin-top:16px;justify-content:space-between">
+  let h = '';
+  h += `<div class="row" style="margin-top:4px;justify-content:space-between">
     <div class="seg" role="group" aria-label="기간 단위">${[['day', '일'], ['week', '주'], ['month', '월'], ['year', '년']].map(([k, v]) => `<button class="btn ${m === k ? 'on' : ''}" data-act="mode" data-v="${k}">${v}</button>`).join('')}</div>
     <div class="row"><button class="btn" data-act="prev" aria-label="이전">‹ 이전</button><button class="btn" data-act="today">오늘</button><button class="btn" data-act="next" aria-label="다음">다음 ›</button></div></div>`;
   h += `<div class="plabel">${esc(plabel(m, a, b))}</div>`;
@@ -583,8 +629,8 @@ function renderLedger() {
   const logs = D.L.filter(l => l.t >= a && l.t < b).sort((x, y) => y.t - x.t || (y.km || 0) - (x.km || 0));
   h += `<h2>이 기간의 기록 (${logs.length})</h2>`;
   h += logs.length ? `<div class="list">${logs.map(logItem).join('')}</div>`
-    : empty(S.logs.length ? '이 기간에는 기록이 없어요. 위 빠른 입력에 <b>날짜·계기판 km</b>를 넣거나, 충전했다면 <b>충전량(kWh)</b>도 함께 넣어 저장하세요.'
-      : '아직 기록이 없어요. 위 빠른 입력에 오늘 <b>계기판 km</b>를 넣고 저장해 보세요. 충전했다면 <b>충전량(kWh)</b>과 충전비도 넣으면 돼요.');
+    : empty(S.logs.length ? '이 기간에는 기록이 없어요. <b>차계부</b> 탭의 빠른 입력에 <b>날짜·계기판 km</b>를 넣거나, 충전했다면 <b>충전량(kWh)</b>도 함께 넣어 저장하세요.'
+      : '아직 기록이 없어요. <b>차계부</b> 탭의 빠른 입력에 오늘 <b>계기판 km</b>를 넣고 저장해 보세요. 충전했다면 <b>충전량(kWh)</b>과 충전비도 넣으면 돼요.');
   return h;
 }
 
@@ -623,7 +669,7 @@ function renderCharge() {
   const C = charges();
   if (!C.length) return `<h2>충전·전비</h2>` + empty('아직 충전 기록이 없어요. 차계부 탭의 빠른 입력이나 오른쪽 아래 <b>+ 기록 → 충전</b>에서 <b>날짜·계기판 km·충전량(kWh)</b>을 넣으세요. 충전비를 비우면 kWh×기본 단가로 계산돼요.');
   const kwh = C.reduce((s, c) => s + (+c.kwh || 0), 0), cost = C.reduce((s, c) => s + (+c.cost || 0), 0);
-  const fast = C.filter(c => FAST.includes(c.place)).reduce((s, c) => s + (+c.kwh || 0), 0);
+  const fast = C.filter(c => isFast(c.place)).reduce((s, c) => s + (+c.kwh || 0), 0);
   const E = C.filter(c => c.effV != null && c.effV > 1 && c.effV < 15);
   const effAvg = E.length ? E.reduce((s, c) => s + c.effV * c.kwh, 0) / E.reduce((s, c) => s + (+c.kwh || 0), 0) : null;
   const fr = kwh > 0 ? fast / kwh * 100 : 0;
@@ -695,6 +741,26 @@ function renderMaint() {
 }
 
 /* ---------- 7. 설정·백업 ---------- */
+function placeRow(p) {
+  p = p || { name: '', fast: false };
+  const def = p.name && p.name === S.settings.defaultPlace;
+  return `<div class="prow" data-orig="${esc(p.name)}"><input name="pname" value="${esc(p.name)}" maxlength="20" placeholder="장소 이름" aria-label="장소 이름">
+  <label class="chk"><input type="checkbox" name="pfast" ${p.fast ? 'checked' : ''}>급속</label>
+  <label class="chk"><input type="radio" name="pdef" ${def ? 'checked' : ''}>기본</label>
+  <button type="button" class="btn sm" data-act="pup" aria-label="위로">↑</button><button type="button" class="btn sm danger" data-act="pdel">삭제</button></div>`;
+}
+function savePlaces() {
+  const box = $('#pmsg'), bad = m => { box.innerHTML = `<div class="errbox">${esc(m)}</div>`; };
+  const list = [...document.querySelectorAll('#plist .prow')].map(r => ({ orig: r.dataset.orig || '', name: r.querySelector('[name=pname]').value.trim(), fast: r.querySelector('[name=pfast]').checked, def: r.querySelector('[name=pdef]').checked }));
+  if (!list.length) return bad('장소를 하나 이상 남겨 주세요.');
+  if (list.some(p => !p.name)) return bad('비어 있는 장소 이름이 있어요.');
+  if (new Set(list.map(p => p.name)).size !== list.length) return bad('같은 이름의 장소가 있어요.');
+  const map = {}; list.forEach(p => { if (p.orig && p.orig !== p.name) map[p.orig] = p.name; });
+  let renamed = 0;
+  S.logs.forEach(l => { if (l.kind === 'charge' && Object.prototype.hasOwnProperty.call(map, l.place)) { l.place = map[l.place]; renamed++; } });
+  S.settings = normSettings(Object.assign({}, S.settings, { places: list.map(p => ({ name: p.name, fast: p.fast })), defaultPlace: (list.find(p => p.def) || list[0]).name }));
+  persist(); render(); toast('충전 장소를 저장했어요.' + (renamed ? ` 기존 충전 기록 ${renamed}건의 장소 이름도 바꿨어요.` : ''), { ms: 3500 });
+}
 function renderSet() {
   const s = S.settings;
   return `<h2>설정</h2><form class="card" id="sf" autocomplete="off"><div class="fields">
@@ -705,6 +771,11 @@ function renderSet() {
   <label class="f">기존 뒤 타이어 장착 km<input name="tireRearStartKm" inputmode="numeric" value="${esc(s.tireRearStartKm == null ? s.tireStartKm : s.tireRearStartKm)}"></label>
   <label class="f">화면 모드<select name="theme">${[['auto', '기기 설정 따름'], ['light', '라이트'], ['dark', '다크']].map(([k, v]) => `<option value="${k}" ${s.theme === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
   </div><div id="smsg" style="margin-top:8px"></div><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">설정 저장</button></div></form>
+  <h2>충전 장소</h2><form class="card" id="pf" autocomplete="off">
+  <p class="muted small" style="margin-top:0">빠른 입력에 이 순서대로 나와요. <b>기본</b>은 처음 선택돼 있는 장소, <b>급속</b>에 체크한 장소는 급속충전 비율에 들어가요. 이름을 바꾸면 기존 충전 기록의 장소 이름도 함께 바뀌고, 지운 장소의 기존 기록은 그대로 남아요.</p>
+  <div id="plist">${s.places.map(placeRow).join('')}</div>
+  <div id="pmsg" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="padd">+ 장소 추가</button><button class="btn pri" type="submit">장소 저장</button></div></form>
   <h2>아이폰 앱으로 쓰기</h2><div class="card">${STANDALONE ? '<b>지금 홈 화면 앱으로 실행 중이에요.</b> 기록은 이 앱 안에 저장돼요.' : `<ol class="steps">
   <li>아이폰 <b>Safari</b>로 이 페이지 주소를 엽니다.</li>
   <li>아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b> → <b>추가</b>.</li>
@@ -732,7 +803,7 @@ function openForm(kind, log, preset) {
   <label class="f">계기판 km${kind === 'odo' ? '' : ' (선택)'}<input name="km" inputmode="numeric" value="${v('km')}" placeholder="${esc(N(D.cur))}"></label>`;
   if (kind === 'charge') f += `<label class="f">충전량 kWh<input name="kwh" inputmode="decimal" value="${v('kwh')}" required></label>
     <label class="f">충전비 원<input name="cost" inputmode="numeric" value="${v('cost')}" placeholder="비우면 kWh×${esc(N(S.settings.unitPrice))}원"></label>
-    <label class="f">장소<select name="place">${PLACES.map(p => `<option ${l.place === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+    <label class="f">장소<select name="place">${(() => { const cur = l.place || S.settings.defaultPlace, names = placeNames(); return (names.includes(cur) ? names : names.concat(cur)).map(p => `<option value="${esc(p)}" ${cur === p ? 'selected' : ''}>${esc(p)}</option>`).join(''); })()}</select></label>
     <label class="f">계기판 전비 km/kWh (선택)<input name="eff" inputmode="decimal" value="${v('eff')}"></label>`;
   if (kind === 'odo') f += `<label class="f">배터리 SOH % (선택)<input name="soh" inputmode="decimal" value="${v('soh')}"></label>`;
   if (kind === 'service') {
@@ -783,7 +854,7 @@ function saveForm() {
     const kwh = numIn(g('kwh')), cost = numIn(g('cost')), eff = numIn(g('eff'));
     if (!kwh) return bad('충전량(kWh)을 넣어 주세요.');
     if (cost === false || eff === false) return bad('충전비·전비는 숫자로 넣어 주세요.');
-    Object.assign(l, { kwh, cost: cost == null ? Math.round(kwh * S.settings.unitPrice) : cost, place: PLACES.includes(g('place')) ? g('place') : PLACES[0], eff });
+    Object.assign(l, { kwh, cost: cost == null ? Math.round(kwh * S.settings.unitPrice) : cost, place: g('place') || S.settings.defaultPlace, eff });
   }
   if (kind === 'odo') { const soh = numIn(g('soh')); if (soh === false || soh > 100) return bad('SOH는 0~100 사이 숫자로 넣어 주세요.'); l.soh = soh; }
   if (kind === 'service') {
@@ -808,7 +879,7 @@ function saveQuick() {
   if (km === false || kwh === false || cost === false) return bad('숫자만 넣어 주세요.');
   if (!kwh && km == null) return bad('계기판 km 또는 충전량을 넣어 주세요.');
   if (!kmCheck(f, km, box)) return;
-  const l = kwh ? { id: newId(), kind: 'charge', date, km, memo: '', kwh, cost: cost == null ? Math.round(kwh * S.settings.unitPrice) : cost, place: g('place'), eff: null }
+  const l = kwh ? { id: newId(), kind: 'charge', date, km, memo: '', kwh, cost: cost == null ? Math.round(kwh * S.settings.unitPrice) : cost, place: g('place') || S.settings.defaultPlace, eff: null }
     : { id: newId(), kind: 'odo', date, km, memo: '', soh: null };
   S.logs.push(normLog(l));
   UI.anchor = parseD(date);
@@ -816,7 +887,7 @@ function saveQuick() {
 }
 function saveSettings() {
   const f = $('#sf'), g = n => f.elements[n].value.trim(), box = $('#smsg');
-  const o = { buyDate: g('buyDate'), goalKm: numIn(g('goalKm')), unitPrice: numIn(g('unitPrice')), tireStartKm: numIn(g('tireStartKm')), tireRearStartKm: numIn(g('tireRearStartKm')), theme: g('theme') };
+  const o = { buyDate: g('buyDate'), goalKm: numIn(g('goalKm')), unitPrice: numIn(g('unitPrice')), tireStartKm: numIn(g('tireStartKm')), tireRearStartKm: numIn(g('tireRearStartKm')), theme: g('theme'), places: S.settings.places, defaultPlace: S.settings.defaultPlace };
   if (isNaN(parseD(o.buyDate))) { box.innerHTML = '<div class="errbox">구입일을 확인해 주세요.</div>'; return; }
   if (!o.goalKm || o.unitPrice == null || o.unitPrice === false || o.tireStartKm == null || o.tireStartKm === false || o.tireRearStartKm == null || o.tireRearStartKm === false) { box.innerHTML = '<div class="errbox">숫자 칸을 확인해 주세요. (목표 km는 0보다 커야 해요)</div>'; return; }
   S.settings = normSettings(o); persist(); applyTheme(); render(); toast('설정을 저장했어요.');
@@ -869,7 +940,7 @@ function render() {
   derive();
   $('#tabs').innerHTML = TABS.map(([k, v]) => `<button class="${UI.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-current="${UI.tab === k ? 'page' : 'false'}">${v}</button>`).join('');
   $('#nowKm').textContent = '현재 ' + kmS(D.cur) + ' · 목표 ' + man(S.settings.goalKm) + 'km';
-  const fn = { ledger: renderLedger, dash: renderDash, charge: renderCharge, odo: renderOdo, tire: renderTire, maint: renderMaint, set: renderSet }[UI.tab];
+  const fn = { ledger: renderLedger, period: renderPeriod, dash: renderDash, charge: renderCharge, odo: renderOdo, tire: renderTire, maint: renderMaint, set: renderSet }[UI.tab];
   $('#view').innerHTML = fn();
 }
 
@@ -897,6 +968,9 @@ document.addEventListener('click', e => {
     case 'dl': download(); break;
     case 'copy': copyBackup(); break;
     case 'import': importText(); break;
+    case 'padd': { $('#plist').insertAdjacentHTML('beforeend', placeRow()); const ins = $('#plist').querySelectorAll('[name=pname]'); ins[ins.length - 1].focus(); break; }
+    case 'pdel': t.closest('.prow').remove(); break;
+    case 'pup': { const r = t.closest('.prow'); if (r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); break; }
     case 'hideInstall': uiPref.hideInstall = true; saveUiPref(); render(); break;
   }
 });
@@ -905,6 +979,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'mf') saveForm();
   else if (e.target.id === 'qf') saveQuick();
   else if (e.target.id === 'sf') saveSettings();
+  else if (e.target.id === 'pf') savePlaces();
 });
 document.addEventListener('change', e => {
   if (e.target.name === 'item') toggleSvc();
@@ -914,7 +989,8 @@ document.addEventListener('change', e => {
     r.readAsText(e.target.files[0]);
   }
 });
-document.addEventListener('input', e => { const f = e.target.form; if (f && e.target.name === 'km') { delete f.dataset.warned; const b = f.querySelector('#mmsg,#qmsg'); if (b) b.innerHTML = ''; } });
+document.addEventListener('input', e => { const f = e.target.form;
+  if (f && f.id === 'qf' && e.target.name === 'kwh') { const k = numIn(e.target.value); f.elements.cost.placeholder = k ? '자동 ' + N(Math.round(k * S.settings.unitPrice)) : '자동 계산'; } if (f && e.target.name === 'km') { delete f.dataset.warned; const b = f.querySelector('#mmsg,#qmsg'); if (b) b.innerHTML = ''; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeForm(); });
 
 S = load();

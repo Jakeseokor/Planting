@@ -10,7 +10,7 @@ const html = fs.readFileSync(FILE, 'utf8');
 const SHOT = process.env.SHOT_DIR || '/tmp';
 let failed = 0;
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) failed++; };
-const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
+const TABS = ['ledger', 'period', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
 
 (async () => {
   const code = html.replace(/\/\/.*$/gm, '');
@@ -49,7 +49,13 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   // 3) 빠른 입력: 충전 (충전비 자동 = kWh×340) / 주행거리
   await p.fill('#qf [name=km]', '81850');
   await p.fill('#qf [name=kwh]', '40');
-  await p.selectOption('#qf [name=place]', '급속');
+  ok(await p.$eval('#qf input[name=place]:checked', e => e.value) === '회사 완속', "빠른 입력 장소 기본값 '회사 완속'");
+  ok(await p.$$eval('#qf input[name=place]', r => r.map(e => e.value).join()) === '회사 완속,집 완속,공용 완속,급속,초급속', '장소 목록에 회사 완속 추가');
+  ok((await p.$$('#view table, #view .plabel, #view .list')).length === 0, '차계부 탭은 빠른 입력만 표시');
+  ok(await p.$eval('#qf [name=km]', e => parseFloat(getComputedStyle(e).fontSize)) >= 20, '입력 글씨 20px 이상');
+  await p.fill('#qf [name=kwh]', '40');
+  ok(await p.$eval('#qf [name=cost]', e => e.placeholder) === '자동 13,600', '충전비 자동 계산 미리보기');
+  await p.click('#qf label.pill:has(input[value="급속"])');
   await p.click('#qf button[type=submit]');
   s = await st(p);
   let c = s.logs.find(l => l.kind === 'charge');
@@ -58,14 +64,19 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await p.click('#qf button[type=submit]');
   s = await st(p);
   ok(s.logs.filter(l => l.kind === 'odo').length === 2, '충전량 비우면 주행거리 기록');
-  ok((await p.textContent('#view')).includes('13,600원'), '기간 카드에 충전비');
+  await p.fill('#qf [name=kwh]', '10');
+  await p.click('#qf button[type=submit]');
+  s = await st(p);
+  ok(s.logs.filter(l => l.kind === 'charge').pop().place === '회사 완속', '장소를 안 고르면 회사 완속으로 저장');
 
   // 4) 2만km 경고
   await p.fill('#qf [name=km]', '150000');
   await p.click('#qf button[type=submit]');
   ok(await p.isVisible('#qmsg .warnbox'), '2만km 이상 큰 값 경고');
-  ok((await st(p)).logs.length === 3, '경고 시 저장 안 됨');
+  ok((await st(p)).logs.length === 4, '경고 시 저장 안 됨');
   await p.fill('#qf [name=km]', '');
+  await tab(p, 'period');
+  ok((await p.textContent('#view')).includes('17,000원'), '기간별 탭: 기간 카드에 충전비');
 
   // 5) 기간 전환·이동·표
   for (const m of ['week', 'month', 'year', 'day']) { await p.click(`[data-act=mode][data-v=${m}]`); ok(await p.$$eval('#view tbody tr', r => r.length) > 0, `${m} 표`); }
@@ -120,7 +131,7 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await p.evaluate(() => { derive(); render(); });
 
   // 7) 2단계 삭제 + 되돌리기
-  await tab(p, 'ledger');
+  await tab(p, 'period');
   const n0 = (await st(p)).logs.length;
   const del = p.locator('[data-act=del]').first();
   await del.click();
@@ -158,6 +169,33 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await p.click('[data-act=import]');
   ok((await st(p)).logs.length === n0 + 2, '깨진 JSON은 무시');
 
+  // 9-1) 설정: 충전 장소 편집(추가·이름 변경·기본값·순서)
+  const prow = name => p.locator('#plist .prow', { has: p.locator(`input[name=pname][value="${name}"]`) });
+  await p.click('[data-act=padd]');
+  await p.locator('#plist [name=pname]').last().fill('마트 완속');
+  await prow('급속').locator('[name=pname]').fill('고속도로 급속');
+  await prow('집 완속').locator('[name=pdef]').check();
+  await prow('집 완속').locator('[data-act=pup]').click();
+  await p.click('#pf button[type=submit]');
+  s = await st(p);
+  ok(s.settings.places.map(x => x.name).join() === '집 완속,회사 완속,공용 완속,고속도로 급속,초급속,마트 완속', '장소 추가·이름 변경·순서 저장');
+  ok(s.settings.defaultPlace === '집 완속', '기본 장소 변경 저장');
+  ok(s.logs.some(l => l.place === '고속도로 급속') && !s.logs.some(l => l.place === '급속'), '이름 바꾸면 기존 충전 기록도 변경');
+  ok(s.settings.places.find(x => x.name === '고속도로 급속').fast === true, '급속 여부 유지');
+  await tab(p, 'charge');
+  ok(/급속 비율[\s\S]*?[1-9]/.test(await p.textContent('#view')), '바뀐 이름도 급속 비율에 포함');
+  await tab(p, 'ledger');
+  ok(await p.$eval('#qf input[name=place]:checked', e => e.value) === '집 완속' && (await p.textContent('#qf')).includes('마트 완속'), '빠른 입력에 바뀐 장소·기본값 반영');
+  await tab(p, 'set');
+  await p.locator('#plist [name=pname]').first().fill('');
+  await p.click('#pf button[type=submit]');
+  ok(await p.isVisible('#pmsg .errbox'), '빈 장소 이름은 저장 안 됨');
+  await tab(p, 'set');
+  await p.fill('#sf [name=unitPrice]', '350');
+  await p.click('#sf button[type=submit]');
+  s = await st(p);
+  ok(s.settings.unitPrice === 350 && s.settings.defaultPlace === '집 완속' && s.settings.places.length === 6, '설정 저장해도 장소 목록 유지');
+
   // 10) 모든 탭 · 가로 넘침 (390 / 1200) · 다크 모드
   for (const [w, scheme] of [[390, 'light'], [1200, 'light'], [390, 'dark']]) {
     const q = await newPage({ viewport: { width: w, height: 900 }, colorScheme: scheme });
@@ -178,7 +216,8 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   const e = await newPage({ viewport: { width: 390, height: 860 } });
   await e.evaluate(() => localStorage.setItem('ioniq6-ledger', JSON.stringify({ settings: {}, logs: [] })));
   await e.reload();
-  ok((await e.textContent('#view')).includes('아직 기록이 없어요'), '빈 상태 안내(차계부)');
+  await tab(e, 'period');
+  ok((await e.textContent('#view')).includes('아직 기록이 없어요'), '빈 상태 안내(기간별)');
   await tab(e, 'charge');
   ok((await e.textContent('#view')).includes('아직 충전 기록이 없어요'), '빈 상태 안내(충전)');
   // 깨진 저장 데이터

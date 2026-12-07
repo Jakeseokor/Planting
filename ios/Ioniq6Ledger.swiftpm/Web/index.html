@@ -214,7 +214,12 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
 @media (max-height:720px){.ios-row{min-height:44px;font-size:17px}.ios-row input,.ios-row select{font-size:19px;padding:8px 0}.ios-btn{padding:12px;margin-top:8px}.ios-info{margin-top:6px;padding:6px 10px;font-size:12.5px}.chips{padding-bottom:8px}.chip{min-height:32px;padding:3px 11px;font-size:14px}.hd h1{font-size:19px}}
 @media (max-height:600px){.ios-row{min-height:40px}.ios-row input,.ios-row select{font-size:18px;padding:6px 0}.chip{min-height:30px;padding:2px 10px;font-size:13px}.chips{padding-bottom:6px;margin-top:-2px}.ios-info{display:none}.hd{padding-top:8px}.hd h1{font-size:17px}}
 @media (max-width:370px){.hrows{grid-template-columns:auto minmax(40px,1fr)}.hd .now{font-size:12.5px}.ios-row>span{min-width:0}.ios-row em{font-size:15px}.chips{padding-left:16px}.hcar{display:none}}
-.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pprice{display:flex;align-items:center;gap:5px;min-width:0}
+.pprice input{text-align:right}
+.pprice span{color:var(--sub);font-size:12.5px;white-space:nowrap}
+.pctl{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+@media (min-width:720px){.prow{grid-template-columns:minmax(0,1fr) 170px auto}.pctl{grid-column:auto}}
 .prow:last-child{border-bottom:0}
 .chk{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--sub);white-space:nowrap}
 .chk input{width:auto;margin:0}
@@ -240,14 +245,14 @@ const KEY = 'ioniq6-ledger';
 const BASE = { date: '2026-12-06', km: 81701 };        // 기준점(계기판). 구입일 0km와 함께 주행거리 기준
 // 충전 장소 기본 목록(설정에서 이름·순서·급속 여부·기본값을 바꿀 수 있다). fast: 급속충전 비율에 포함
 const DEF_PLACES = [{ name: '회사 완속', fast: false }, { name: '집 완속', fast: false }, { name: '공용 완속', fast: false }, { name: '급속', fast: true }, { name: '초급속', fast: true }];
-const DEF_SETTINGS = { buyDate: '2023-04-01', goalKm: 300000, unitPrice: 340, tireStartKm: 0, tireRearStartKm: null, theme: 'auto', places: DEF_PLACES, defaultPlace: '회사 완속', tireLifeKm: 45000, batteryMonths: 48 };
+const DEF_SETTINGS = { buyDate: '2023-04-01', goalKm: 300000, unitPrice: 340, tireStartKm: 0, tireRearStartKm: null, theme: 'auto', places: DEF_PLACES, defaultPlace: '회사 완속', tireLifeKm: 45000 };
 const TREAD_NEW = 8, TREAD_MIN = 3, TIRE_LIFE_EST = 45000, ROT_KM = 10000;
 // 정비 항목 (현대 아이오닉6 취급설명서 기준, est: 주기 추정)
 const ITEMS = [
   { id: 'rot', name: '타이어 위치교환', km: 10000 },
   { id: 'pad', name: '브레이크 패드·디스크 점검', km: 10000 },
   { id: 'v12', name: '12V 배터리 점검', km: 10000, months: 12 },
-  { id: 'v12chg', name: '12V 배터리 교체', months: 48, cfg: 'batteryMonths' },   // 주기는 설정값
+  { id: 'v12chg', name: '12V 배터리 교체', months: 48, est: true },
   { id: 'susp', name: '현가·조향·볼조인트·휠너트 점검', km: 10000 },
   { id: 'cabin', name: '공조 에어필터 교체', months: 12 },
   { id: 'ac', name: '에어컨 냉매 점검', months: 12 },
@@ -322,6 +327,8 @@ function addM(n, k) { const p = parts(n), last = parts(dn(p.y, p.m + k + 1, 0)).
 const ym = n => { const p = parts(n); return p.y + '년 ' + (p.m + 1) + '월'; };
 
 const placeNames = () => S.settings.places.map(p => p.name);
+// 장소의 충전단가(원/kWh): 장소에 단가가 있으면 그 값(0 = 무료), 없으면 기본 단가
+const placeUnit = name => { const p = S.settings.places.find(x => x.name === name); return p && p.price != null ? p.price : S.settings.unitPrice; };
 const isFast = name => { const p = S.settings.places.find(x => x.name === name); return p ? p.fast : /급속/.test(name || ''); };   // 지운 장소는 이름으로 짐작
 // 작성 중인 입력(빠른 입력 q, 기록 창 m)은 기기에만 임시 저장해 새로고침·탭 이동에도 지워지지 않게 한다. 백업에는 넣지 않는다
 const DRAFTKEY = KEY + '.draft';
@@ -332,7 +339,7 @@ function captureDraft(form) {
   if (form.id === 'qf') {
     const g = n => form.elements[n].value;
     const q = { date: g('date'), km: g('km').trim(), kwh: g('kwh').trim(), cost: g('cost').trim(), unit: g('unit').trim(), place: g('place') };
-    draft.q = (q.km || q.kwh || q.cost || (q.unit && numIn(q.unit) !== S.settings.unitPrice)) ? q : undefined;
+    draft.q = (q.km || q.kwh || q.cost || (q.unit && numIn(q.unit) !== placeUnit(q.place))) ? q : undefined;
   } else if (form.id === 'mf' && UI.form) {
     const f = {};
     form.querySelectorAll('[name]').forEach(el => { f[el.name] = el.value; });
@@ -359,13 +366,13 @@ function normSettings(s) {
   { const v = s.tireRearStartKm, x = Number(v); s.tireRearStartKm = v === '' || v == null || !isFinite(x) || x < 0 ? null : x; }   // null = 앞과 같음
   if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
   { const v = Number(s.tireLifeKm); s.tireLifeKm = isFinite(v) && v >= 10000 && v <= 200000 ? Math.round(v) : DEF_SETTINGS.tireLifeKm; }
-  { const v = Number(s.batteryMonths); s.batteryMonths = isFinite(v) && v >= 6 && v <= 240 ? Math.round(v) : DEF_SETTINGS.batteryMonths; }
   const seen = new Set();
-  let pl = (Array.isArray(s.places) ? s.places : DEF_PLACES).map(p => ({ name: String(p && p.name || '').trim().slice(0, 20), fast: !!(p && p.fast) }))
+  const pr = v => { if (v === '' || v == null) return null; const x = Number(v); return isFinite(x) && x >= 0 && x <= 5000 ? x : null; };   // 장소 단가: null = 기본 단가
+  let pl = (Array.isArray(s.places) ? s.places : DEF_PLACES).map(p => ({ name: String(p && p.name || '').trim().slice(0, 20), fast: !!(p && p.fast), price: pr(p && p.price) }))
     .filter(p => p.name && !seen.has(p.name) && seen.add(p.name));
   if (!pl.length) pl = DEF_PLACES.map(p => Object.assign({}, p));
   const dp = pl.some(p => p.name === s.defaultPlace) ? s.defaultPlace : pl[0].name;
-  return { buyDate: s.buyDate, goalKm: s.goalKm, unitPrice: s.unitPrice, tireStartKm: s.tireStartKm, tireRearStartKm: s.tireRearStartKm, theme: s.theme, places: pl, defaultPlace: dp, tireLifeKm: s.tireLifeKm, batteryMonths: s.batteryMonths };
+  return { buyDate: s.buyDate, goalKm: s.goalKm, unitPrice: s.unitPrice, tireStartKm: s.tireStartKm, tireRearStartKm: s.tireRearStartKm, theme: s.theme, places: pl, defaultPlace: dp, tireLifeKm: s.tireLifeKm };
 }
 function load() {
   let raw = null;
@@ -431,8 +438,7 @@ function charges() {   // 전비: 계기판 값 우선, 없으면 (이번 km −
 }
 function maintAll() {     // 정비 탭·대시보드 공통 목록: 일반 항목 + 타이어 연결 항목
   const t = tireTrack();
-  const cfg = it => it.cfg ? Object.assign({}, it, { months: S.settings[it.cfg] }) : it;   // 설정에서 바꾸는 주기
-  return [ITEMS[0], ...TIRE_MAINT, ...ITEMS.slice(1)].map(it => maint(cfg(it), t));
+  return [ITEMS[0], ...TIRE_MAINT, ...ITEMS.slice(1)].map(it => maint(it, t));
 }
 function maint(item, tt) {
   const recs = D.L.filter(l => l.kind === 'service' && l.item === item.id).sort((a, b) => a.t - b.t || (a.km || 0) - (b.km || 0));
@@ -717,7 +723,11 @@ function plabel(mode, a, b, short) {
   return p.y + (short ? '' : '년');
 }
 // 빠른 입력의 충전단가: 비우거나 잘못 넣으면 설정 단가
-const qUnit = u => { const n = numIn(u); return n && n > 0 ? n : S.settings.unitPrice; };
+const qUnit = (u, place) => { const n = numIn(u); return n === null || n === false || n > 5000 ? placeUnit(place) : n; };
+function qCostHint(f) {   // 충전비 칸 미리보기
+  const k = numIn(f.elements.kwh.value), u = qUnit(f.elements.unit.value, f.elements.place.value);
+  f.elements.cost.placeholder = k ? (u === 0 ? '무료 0' : '자동 ' + N(Math.round(k * u))) : '자동 계산';
+}
 function quickForm() {
   const sp = S.settings, q = draft.q || {};
   const v = k => q[k] == null ? '' : esc(q[k]);
@@ -730,12 +740,12 @@ function quickForm() {
     <label class="ios-row">${ico('gauge')}<span>계기판</span><input name="km" inputmode="numeric" value="${v('km')}" placeholder="${esc(N(D.cur))}" enterkeyhint="next"><em>km</em></label>
     <label class="ios-row">${ico('batt')}<span>충전량</span><input name="kwh" inputmode="decimal" value="${v('kwh')}" placeholder="0" enterkeyhint="next"><em>kWh</em></label>
     <div class="chips" role="group" aria-label="충전량 더하기">${[10, 20, 50].map(n => `<button type="button" class="chip sq" data-act="kadd" data-v="${n}">+${n}</button>`).join('')}</div>
-    <label class="ios-row">${ico('tag')}<span>충전단가</span><input name="unit" inputmode="numeric" value="${q.unit != null && q.unit !== '' ? esc(q.unit) : esc(sp.unitPrice)}" placeholder="${esc(sp.unitPrice)}" enterkeyhint="next"><em>원/kWh</em></label>
-    <label class="ios-row">${ico('card')}<span>충전비</span><input name="cost" inputmode="numeric" value="${v('cost')}" placeholder="${k ? '자동 ' + esc(N(Math.round(k * qUnit(q.unit)))) : '자동 계산'}" enterkeyhint="done"><em>원</em></label>
+    <label class="ios-row">${ico('tag')}<span>충전단가</span><input name="unit" inputmode="numeric" value="${q.unit != null && q.unit !== '' ? esc(q.unit) : esc(placeUnit(curPlace))}" placeholder="${esc(placeUnit(curPlace))}" enterkeyhint="next"><em>원/kWh</em></label>
+    <label class="ios-row">${ico('card')}<span>충전비</span><input name="cost" inputmode="numeric" value="${v('cost')}" placeholder="${k ? (qUnit(q.unit, curPlace) === 0 ? '무료 0' : '자동 ' + esc(N(Math.round(k * qUnit(q.unit, curPlace))))) : '자동 계산'}" enterkeyhint="done"><em>원</em></label>
     <label class="ios-row">${ico('pin')}<span>장소</span><select name="place" aria-label="충전 장소">${opts}</select><em class="chev" aria-hidden="true">›</em></label>
     <div class="chips" role="group" aria-label="자주 쓰는 장소">${names.slice(0, 4).map(p => `<button type="button" class="chip${p === curPlace ? ' on' : ''}" data-act="qplace" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div>
   </div>
-  <div class="ios-info">${ico('info')}<span>충전량을 비우면 주행거리만 저장 · 충전비를 비우면 kWh × 충전단가(기본 ${esc(N(sp.unitPrice))}원)</span></div>
+  <div class="ios-info">${ico('info')}<span>충전량을 비우면 주행거리만 저장 · 단가는 장소별 자동, 0원 = 무료</span></div>
   <div id="qmsg"></div>
   <button class="ios-btn" type="submit">저장</button>
   <button class="ios-sub" type="button" data-act="add" data-v="service">+ 정비·타이어·메모 기록 추가</button>
@@ -917,23 +927,25 @@ function renderMaint() {
 
 /* ---------- 7. 설정·백업 ---------- */
 function placeRow(p) {
-  p = p || { name: '', fast: false };
+  p = p || { name: '', fast: false, price: null };
   const def = p.name && p.name === S.settings.defaultPlace;
   return `<div class="prow" data-orig="${esc(p.name)}"><input name="pname" value="${esc(p.name)}" maxlength="20" placeholder="장소 이름" aria-label="장소 이름">
-  <label class="chk"><input type="checkbox" name="pfast" ${p.fast ? 'checked' : ''}>급속</label>
+  <label class="pprice"><input name="pprice" inputmode="numeric" value="${p.price == null ? '' : esc(p.price)}" placeholder="${esc(N(S.settings.unitPrice))}" aria-label="충전단가(원/kWh)"><span>원/kWh</span></label>
+  <div class="pctl"><label class="chk"><input type="checkbox" name="pfast" ${p.fast ? 'checked' : ''}>급속</label>
   <label class="chk"><input type="radio" name="pdef" ${def ? 'checked' : ''}>기본</label>
-  <button type="button" class="btn sm" data-act="pup" aria-label="위로">↑</button><button type="button" class="btn sm danger" data-act="pdel">삭제</button></div>`;
+  <button type="button" class="btn sm" data-act="pup" aria-label="위로">↑</button><button type="button" class="btn sm danger" data-act="pdel">삭제</button></div></div>`;
 }
 function savePlaces() {
   const box = $('#pmsg'), bad = m => { box.innerHTML = `<div class="errbox">${esc(m)}</div>`; };
-  const list = [...document.querySelectorAll('#plist .prow')].map(r => ({ orig: r.dataset.orig || '', name: r.querySelector('[name=pname]').value.trim(), fast: r.querySelector('[name=pfast]').checked, def: r.querySelector('[name=pdef]').checked }));
+  const list = [...document.querySelectorAll('#plist .prow')].map(r => ({ orig: r.dataset.orig || '', name: r.querySelector('[name=pname]').value.trim(), price: numIn(r.querySelector('[name=pprice]').value), fast: r.querySelector('[name=pfast]').checked, def: r.querySelector('[name=pdef]').checked }));
   if (!list.length) return bad('장소를 하나 이상 남겨 주세요.');
   if (list.some(p => !p.name)) return bad('비어 있는 장소 이름이 있어요.');
   if (new Set(list.map(p => p.name)).size !== list.length) return bad('같은 이름의 장소가 있어요.');
+  if (list.some(p => p.price === false || p.price > 5000)) return bad('충전단가는 0~5,000원/kWh 숫자로 넣어 주세요. (비우면 기본 단가, 0 = 무료)');
   const map = {}; list.forEach(p => { if (p.orig && p.orig !== p.name) map[p.orig] = p.name; });
   let renamed = 0;
   S.logs.forEach(l => { if (l.kind === 'charge' && Object.prototype.hasOwnProperty.call(map, l.place)) { l.place = map[l.place]; renamed++; } });
-  S.settings = normSettings(Object.assign({}, S.settings, { places: list.map(p => ({ name: p.name, fast: p.fast })), defaultPlace: (list.find(p => p.def) || list[0]).name }));
+  S.settings = normSettings(Object.assign({}, S.settings, { places: list.map(p => ({ name: p.name, fast: p.fast, price: p.price })), defaultPlace: (list.find(p => p.def) || list[0]).name }));
   persist(); render(); toast('충전 장소를 저장했어요.' + (renamed ? ` 기존 충전 기록 ${renamed}건의 장소 이름도 바꿨어요.` : ''), { ms: 3500 });
 }
 function renderSet() {
@@ -945,12 +957,11 @@ function renderSet() {
   <label class="f">기존 앞 타이어 장착 km<input name="tireStartKm" inputmode="numeric" value="${esc(s.tireStartKm)}"></label>
   <label class="f">기존 뒤 타이어 장착 km<input name="tireRearStartKm" inputmode="numeric" value="${esc(s.tireRearStartKm == null ? s.tireStartKm : s.tireRearStartKm)}"></label>
   <label class="f">타이어 교체주기(km)<input name="tireLifeKm" inputmode="numeric" value="${esc(s.tireLifeKm)}"></label>
-  <label class="f">12V 배터리 교체주기(개월)<input name="batteryMonths" inputmode="numeric" value="${esc(s.batteryMonths)}"></label>
   <label class="f">화면 모드<select name="theme">${[['auto', '기기 설정 따름'], ['light', '라이트'], ['dark', '다크']].map(([k, v]) => `<option value="${k}" ${s.theme === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-  </div><p class="muted small" style="margin:8px 0 0">타이어 교체주기는 트레드 측정값이 없을 때 쓰는 수명이에요(측정하면 마모율로 계산). 12V 배터리 교체주기는 정비 탭 '12V 배터리 교체' 일정에 쓰여요. 기본값 4.5만km·48개월은 일반적인 기준(추정)이에요.</p>
+  </div><p class="muted small" style="margin:8px 0 0">타이어 교체주기는 트레드 측정값이 없을 때 쓰는 수명이에요(측정하면 마모율로 계산). 기본값 4.5만km는 일반적인 기준(추정)이에요.</p>
   <div id="smsg" style="margin-top:8px"></div><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">설정 저장</button></div></form>
   <h2>충전 장소</h2><form class="card" id="pf" autocomplete="off">
-  <p class="muted small" style="margin-top:0">빠른 입력에 이 순서대로 나와요. <b>기본</b>은 처음 선택돼 있는 장소, <b>급속</b>에 체크한 장소는 급속충전 비율에 들어가요. 이름을 바꾸면 기존 충전 기록의 장소 이름도 함께 바뀌고, 지운 장소의 기존 기록은 그대로 남아요.</p>
+  <p class="muted small" style="margin-top:0">빠른 입력에 이 순서대로 나와요. <b>충전단가</b>를 넣으면 차계부에서 그 장소를 고를 때 충전단가가 자동으로 들어가요(비우면 기본 단가, 0 = 무료). <b>기본</b>은 처음 선택돼 있는 장소, <b>급속</b>에 체크한 장소는 급속충전 비율에 들어가요. 이름을 바꾸면 기존 충전 기록의 장소 이름도 함께 바뀌고, 지운 장소의 기존 기록은 그대로 남아요.</p>
   <div id="plist">${s.places.map(placeRow).join('')}</div>
   <div id="pmsg" style="margin-top:8px"></div>
   <div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="padd">+ 장소 추가</button><button class="btn pri" type="submit">장소 저장</button></div></form>
@@ -1038,7 +1049,8 @@ function saveForm() {
     const kwh = numIn(g('kwh')), cost = numIn(g('cost')), eff = numIn(g('eff'));
     if (!kwh) return bad('충전량(kWh)을 넣어 주세요.');
     if (cost === false || eff === false) return bad('충전비·전비는 숫자로 넣어 주세요.');
-    Object.assign(l, { kwh, cost: cost == null ? Math.round(kwh * S.settings.unitPrice) : cost, place: g('place') || S.settings.defaultPlace, eff });
+    const pl = g('place') || S.settings.defaultPlace;
+    Object.assign(l, { kwh, cost: cost == null ? Math.round(kwh * placeUnit(pl)) : cost, place: pl, eff });
   }
   if (kind === 'odo') { const soh = numIn(g('soh')); if (soh === false || soh > 100) return bad('SOH는 0~100 사이 숫자로 넣어 주세요.'); l.soh = soh; }
   if (kind === 'service') {
@@ -1061,8 +1073,8 @@ function saveQuick() {
   const date = g('date'), km = numIn(g('km')), kwh = numIn(g('kwh')), cost = numIn(g('cost')), unitIn = numIn(g('unit'));
   if (isNaN(parseD(date))) return bad('날짜를 확인해 주세요.');
   if (km === false || kwh === false || cost === false || unitIn === false) return bad('숫자만 넣어 주세요.');
-  if (unitIn != null && (unitIn <= 0 || unitIn > 5000)) return bad('충전단가는 1~5,000원/kWh 사이로 넣어 주세요.');
-  const unit = unitIn || S.settings.unitPrice;
+  if (unitIn != null && unitIn > 5000) return bad('충전단가는 0~5,000원/kWh 사이로 넣어 주세요. (0원 = 무료)');
+  const unit = unitIn != null ? unitIn : placeUnit(g('place') || S.settings.defaultPlace);
   if (!kwh && km == null) return bad('계기판 km 또는 충전량을 넣어 주세요.');
   if (!kmCheck(f, km, box, date)) return;
   const l = kwh ? { id: newId(), kind: 'charge', date, km, memo: '', kwh, cost: cost == null ? Math.round(kwh * unit) : cost, place: g('place') || S.settings.defaultPlace, eff: null }
@@ -1072,17 +1084,16 @@ function saveQuick() {
   UI.anchor = parseD(date);
   draft.q = undefined; saveDraft();
   persist(); render();
-  const msg = kwh ? `충전 ${kwhS(nl.kwh)} · ${won(nl.cost)} (${nl.place}) 저장` : `주행거리 ${kmS(nl.km)} 저장`;
+  const msg = kwh ? `충전 ${kwhS(nl.kwh)} · ${nl.cost === 0 ? '무료' : won(nl.cost)} (${nl.place}) 저장` : `주행거리 ${kmS(nl.km)} 저장`;
   toast(msg, { action: '되돌리기', ms: 6000, onAction: () => {
     S.logs = S.logs.filter(x => x.id !== nl.id); persist(); render(); toast('저장을 취소했어요');
   } });
 }
 function saveSettings() {
   const f = $('#sf'), g = n => f.elements[n].value.trim(), box = $('#smsg');
-  const o = { buyDate: g('buyDate'), goalKm: numIn(g('goalKm')), unitPrice: numIn(g('unitPrice')), tireStartKm: numIn(g('tireStartKm')), tireRearStartKm: numIn(g('tireRearStartKm')), theme: g('theme'), places: S.settings.places, defaultPlace: S.settings.defaultPlace, tireLifeKm: numIn(g('tireLifeKm')), batteryMonths: numIn(g('batteryMonths')) };
+  const o = { buyDate: g('buyDate'), goalKm: numIn(g('goalKm')), unitPrice: numIn(g('unitPrice')), tireStartKm: numIn(g('tireStartKm')), tireRearStartKm: numIn(g('tireRearStartKm')), theme: g('theme'), places: S.settings.places, defaultPlace: S.settings.defaultPlace, tireLifeKm: numIn(g('tireLifeKm')) };
   if (isNaN(parseD(o.buyDate))) { box.innerHTML = '<div class="errbox">구입일을 확인해 주세요.</div>'; return; }
   if (!o.tireLifeKm || o.tireLifeKm < 10000 || o.tireLifeKm > 200000) { box.innerHTML = '<div class="errbox">타이어 교체주기는 10,000~200,000km 사이로 넣어 주세요.</div>'; return; }
-  if (!o.batteryMonths || o.batteryMonths < 6 || o.batteryMonths > 240) { box.innerHTML = '<div class="errbox">12V 배터리 교체주기는 6~240개월 사이로 넣어 주세요.</div>'; return; }
   if (!o.goalKm || o.unitPrice == null || o.unitPrice === false || o.tireStartKm == null || o.tireStartKm === false || o.tireRearStartKm == null || o.tireRearStartKm === false) { box.innerHTML = '<div class="errbox">숫자 칸을 확인해 주세요. (목표 km는 0보다 커야 해요)</div>'; return; }
   S.settings = normSettings(o); persist(); applyTheme(); render(); toast('설정을 저장했어요.');
 }
@@ -1206,7 +1217,12 @@ document.addEventListener('submit', e => {
 document.addEventListener('change', e => {
   if (e.target.form && (e.target.form.id === 'qf' || e.target.form.id === 'mf')) captureDraft(e.target.form);
   if (e.target.name === 'item') toggleSvc();
-  if (e.target.form && e.target.form.id === 'qf' && e.target.name === 'place') $$('#qf [data-act=qplace]').forEach(c => c.classList.toggle('on', c.dataset.v === e.target.value));
+  if (e.target.form && e.target.form.id === 'qf' && e.target.name === 'place') {   // 장소 바꾸면 그 장소의 충전단가를 불러온다(직접 고칠 수 있음)
+    const f = e.target.form, u = placeUnit(e.target.value);
+    $$('#qf [data-act=qplace]').forEach(c => c.classList.toggle('on', c.dataset.v === e.target.value));
+    f.elements.unit.value = String(u); f.elements.unit.placeholder = String(u);
+    qCostHint(f); captureDraft(f);
+  }
   if (e.target.id === 'impFile' && e.target.files[0]) {
     if (e.target.files[0].size > MAX_IMPORT) { e.target.value = ''; toast('파일이 너무 커요(5MB 초과). 차계부 백업 파일이 맞는지 확인하세요.'); return; }
     const r = new FileReader();
@@ -1216,7 +1232,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => { const f = e.target.form;
   if (f && (f.id === 'qf' || f.id === 'mf')) captureDraft(f);
-  if (f && f.id === 'qf' && (e.target.name === 'kwh' || e.target.name === 'unit')) { const k = numIn(f.elements.kwh.value); f.elements.cost.placeholder = k ? '자동 ' + N(Math.round(k * qUnit(f.elements.unit.value))) : '자동 계산'; } if (f && e.target.name === 'km') { delete f.dataset.warned; const b = f.querySelector('#mmsg,#qmsg'); if (b) b.innerHTML = ''; } });
+  if (f && f.id === 'qf' && (e.target.name === 'kwh' || e.target.name === 'unit')) qCostHint(f); if (f && e.target.name === 'km') { delete f.dataset.warned; const b = f.querySelector('#mmsg,#qmsg'); if (b) b.innerHTML = ''; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeForm(); });
 
 S = load();

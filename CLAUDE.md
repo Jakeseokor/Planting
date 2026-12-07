@@ -67,35 +67,36 @@
 - 빠른 입력 저장 후 토스트에 kWh·금액·장소를 보여 주고 6초 되돌리기. 계기판 km가 2만km 이상 크거나 그날까지의 기록보다 작으면 `kmCheck`가 경고하고 한 번 더 누르면 저장.
 - 디자인: 네이비 글래스 카드 + 시안 강조(다크 모드가 기준 시안). 색은 CSS 변수(`--surface` 카드 배경, `--glass-bd` 테두리, `--accent`/`--accent2` 그라데이션, `--glow`, `--c0~c5` 그래프 색)로만 바꾼다. 아이콘은 `ICONS`/`ico(이름)` 인라인 SVG(이모지 대신). 머리글은 현재/목표 km + 진행 막대(`#hbarI`) + 자동차 아이콘.
 - 머리글(`.hrows` 그리드, 두 줄): ① 현재/목표 km + 진행 막대(`#hbarI`) ② 이번 달 주행/월평균(`D.kpd×30.4375`) 막대(`#hbarM`, 100% 상한). 둘 다 빛나는 막대 + 자동차 아이콘(370px 이하에서는 아이콘 숨김).
-- 빠른 입력 충전단가(`unit`, 원/kWh): 기본값은 `settings.unitPrice`, 이 기록의 충전비 자동 계산(kWh×단가)에만 쓰고 설정은 바꾸지 않는다. 기록에는 `cost`만 저장(필드 추가 없음). 1~5,000원 범위, 비우면 설정 단가. 임시 저장(`draft.q.unit`) 대상.
+- 빠른 입력 충전단가(`unit`, 원/kWh): 기본값은 선택한 장소의 단가 `placeUnit(장소)`(장소에 `price`가 없으면 `settings.unitPrice`). 장소를 바꾸면(선택 목록·칩) 그 장소 단가를 다시 채우고, 사용자가 고칠 수 있다. 0원 = 무료(충전비 0), 0~5,000원 범위, 비우면 장소 단가. 이 기록의 충전비 자동 계산에만 쓰고 설정은 바꾸지 않는다. 기록에는 `cost`만 저장. 임시 저장(`draft.q.unit`) 대상. 기록 창(`saveForm`)도 충전비를 비우면 kWh × `placeUnit(장소)`.
 - 빠른 입력: 행마다 아이콘, 충전량 칩 `+10/+20/+50`(`kadd`, 더하기), 장소 칩(장소 목록 앞 4개, `qplace`, 선택 목록과 서로 연동), 안내는 `ios-info` 상자. 화면 높이 720px 이하·600px 이하에서 단계적으로 줄여 저장 버튼이 첫 화면에 보이게 한다(600px 이하는 안내 상자 숨김).
 - 그래프 함수: `barChart`, `lineChart`(아래 영역 채움 `gArea`), `goalChart`, `ringChart`(진행률 링), `donutChart`(비율), `stackChart`(2계열 누적), `last12()`. 그라데이션 정의(`gBar`, `gArea`, `gRing`)는 body의 숨은 SVG `<defs>`에 한 번만 둔다.
 - 사용자 입력은 화면에 넣기 전에 반드시 `esc()`를 거친다(템플릿 문자열 안의 모든 문자열 값).
 - 날짜는 로컬 달력 날짜 → 정수 '일 번호'(`dn`, `parseD`, `fmtD`)로 다룬다. `toISOString` 금지.
 - `alert/confirm/prompt` 금지. 알림은 `toast()`, 삭제는 `arm()` 2단계 버튼 + 6초 되돌리기.
+- 테스트는 오늘 날짜를 2026-12-06으로 고정한다(`clock.setFixedTime`). 날짜에 따라 결과가 바뀌는 검사를 넣을 때도 이 고정을 전제로 한다.
 - 수정 후 `node scripts/test-ioniq6.cjs` 실행(탭 7개, 390/1200px 가로 넘침, 다크 모드, 콘솔 오류, 입력·경고·삭제·되돌리기, 이스케이프, 보간, 타이어·정비 계산, 가져오기, 깨진 데이터, 아이콘, 아이폰 설치 안내, 오프라인).
 
 ### 데이터 (localStorage `ioniq6-ledger`)
 ```js
 {
   settings: { buyDate:'2023-04-01', goalKm:300000, unitPrice:340, tireStartKm:0 /*기존 앞 타이어 장착 km*/, tireRearStartKm:null /*기존 뒤, null=앞과 같음*/, theme:'auto'|'light'|'dark',
-              places:[{name:'회사 완속', fast:false}, …] /*충전 장소 목록·순서, fast=급속 비율 포함*/, defaultPlace:'회사 완속',
-              tireLifeKm:45000 /*타이어 교체주기: 트레드 측정값 없을 때 수명, 1만~20만*/, batteryMonths:48 /*12V 배터리 교체주기(개월), 6~240*/ },
+              places:[{name:'회사 완속', fast:false, price:null}, …] /*충전 장소 목록·순서, fast=급속 비율 포함, price=장소 충전단가 원/kWh(0=무료, null=기본 단가)*/, defaultPlace:'회사 완속',
+              tireLifeKm:45000 /*타이어 교체주기: 트레드 측정값 없을 때 수명, 1만~20만*/ },
   logs: [
     // 공통: id, kind, date('YYYY-MM-DD'), km(계기판|null), memo
-    { kind:'charge', kwh, cost /*비우면 저장 시 kwh×unitPrice*/, place /*장소 이름(문자열). 목록에서 지운 장소 이름도 그대로 둔다*/, eff /*계기판 전비|null*/ },
+    { kind:'charge', kwh, cost /*비우면 저장 시 kwh×충전단가(장소 단가 또는 unitPrice)*/, place /*장소 이름(문자열). 목록에서 지운 장소 이름도 그대로 둔다*/, eff /*계기판 전비|null*/ },
     { kind:'odo', soh /*%|null*/ },
     { kind:'service', item /*ITEMS id | tread | tire_front | tire_rear | tire_new | etc*/, cost, shop, mmF, mmR /*tread 앞·뒤 mm*/, mm /*예전 형식: 앞뒤 공통*/, brand /*tire_front·tire_rear·tire_new*/ },
   ]
 }
 ```
-- 충전 장소: 기본 목록은 `DEF_PLACES`(회사 완속·집 완속·공용 완속·급속·초급속, 기본값 회사 완속). 설정 탭 '충전 장소'에서 추가·이름 변경·순서·급속 여부·기본값을 바꾼다(`savePlaces`). 이름을 바꾸면 기존 충전 기록의 `place`도 바꾸고, 지운 장소의 기록은 그대로 둔다. 급속 판정은 `isFast(이름)`(목록에 없으면 이름에 '급속'이 있는지로 짐작). 설정 저장(`saveSettings`)은 장소 목록을 유지해야 한다.
+- 충전 장소: 기본 목록은 `DEF_PLACES`(회사 완속·집 완속·공용 완속·급속·초급속, 기본값 회사 완속). 설정 탭 '충전 장소'에서 추가·이름 변경·충전단가·순서·급속 여부·기본값을 바꾼다(`savePlaces`, 단가는 0~5,000 또는 비움). 이름을 바꾸면 기존 충전 기록의 `place`도 바꾸고, 지운 장소의 기록은 그대로 둔다. 급속 판정은 `isFast(이름)`(목록에 없으면 이름에 '급속'이 있는지로 짐작). 설정 저장(`saveSettings`)은 장소 목록을 유지해야 한다.
 - 처음 실행 시 기준점 기록 `seed-base`(2026-12-06, 81,701km, odo)를 넣는다. 구입일 0km는 `settings.buyDate`에서 자동으로 쓴다.
 - 키 이름과 필드 이름은 바꾸지 않는다. 읽을 때 `normLog`/`normSettings`로 정리하고, JSON이 깨졌으면 `ioniq6-ledger.corrupt.<시각>`에 보관 후 새로 시작한다.
 - 타이어 기록은 설정을 바꾸지 않는다. `tireTrack()`이 기록을 다시 재생해 계산하므로, 기록을 고치거나 지우면 자동으로 다시 계산된다. (예전 버전은 `tire_new` 저장 시 `tireStartKm`을 바꿨으므로 그런 데이터에는 0km짜리 기존 쌍이 생기는데, 화면에서는 숨긴다.)
 
 ### 코드 구조 (스크립트 순서)
-1. 상수: `BASE`, `DEF_SETTINGS`, `PLACES`, `ITEMS`(정비 항목·주기, `est`=주기 추정, `cool`=냉각수 특수 규칙, `cfg`=주기를 설정값에서 읽음 — `v12chg` 12V 배터리 교체는 `batteryMonths`), `EXTRA`, `TABS`
+1. 상수: `BASE`, `DEF_SETTINGS`, `PLACES`, `ITEMS`(정비 항목·주기, `est`=주기 추정, `cool`=냉각수 특수 규칙, `v12chg` 12V 배터리 교체는 48개월 추정 고정 — 설정 항목 없음), `EXTRA`, `TABS`
 2. 유틸·날짜 함수, `load/persist/normLog/normSettings`
 3. 계산: `derive()`(주행거리 점 목록 `D.pts`, 현재 km `D.cur`, 하루 평균 `D.kpd`), `kmAt(t)` 선형 보간, `agg(a,b)` 기간 합계, `charges()` 전비, `maint(item)`·`maintAll()` 다음 정비, `tireTrack()` 타이어
 4. 차트: `barChart`, `lineChart`, `goalChart`

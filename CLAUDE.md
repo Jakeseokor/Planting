@@ -60,9 +60,18 @@
 - 앱 아이콘: `Assets.xcassets/AppIcon.appiconset/AppIcon.png` 1024×1024, 투명 없음(RGB).
 - 이 저장소 환경에는 Swift가 없어 빌드 확인은 Mac/iPad에서 한다.
 
+### 기기 간 동기화 (내 GitHub 비공개 Gist, 아이폰 ↔ 아이패드)
+- 설정 탭 '기기 간 동기화'(`syncCard`): 첫 기기에서 토큰(classic, `gist` 권한) → '새 Gist 만들기', 다른 기기에서 같은 토큰 + Gist ID(주소 붙여넣기도 됨) → '기존 Gist에 연결'. Gist 파일 `ioniq6-ledger.json` = `{v:1, app, settings, settingsMt, logs, deleted}`.
+- 토큰·Gist id는 `ioniq6-ledger.sync`(`Sync.cfg`: token, gistId, last, err)에만 둔다. 상태·백업·Gist 내용에 토큰을 넣지 않는다. 토큰 입력칸은 password, 연결 후 다시 보여 주지 않는다.
+- 수정 시각은 `persist()`가 중앙에서 찍는다: 마지막 저장 스냅숏(`snap`)과 비교해 바뀐 기록 `_mt`, 지운 기록 `S.deleted[id]`, 바뀐 설정 `S.settingsMt`(`stampChanges`). 그래서 데이터를 바꾸는 코드는 `persist()`만 부르면 된다. 동기화로 받은 내용은 `persist(false)`(시각을 새로 찍지 않음). 시각을 찍으면 1.5초 뒤 자동 업로드(`Sync.later`).
+- 합치기(`mergeStates`): 기록은 id별로 `_mt`가 늦은 쪽, 지운 시각이 더 늦거나 같으면 삭제. 설정은 `settingsMt`가 늦은 쪽(같으면 이 기기). 삭제 표시는 1년(`DEL_KEEP`) 뒤 버린다.
+- 동기화 시점(`Sync.now`, 동시에 하나만, 도중 요청은 끝난 뒤 한 번 더): 열 때, `visibilitychange`(앱으로 돌아올 때), `online`, 보고 있을 때 1분마다, 저장 후 1.5초. 받은 내용 반영은 `safeRender()`(입력 중·기록 창이 열려 있으면 미뤘다가 입력이 끝나면 그림).
+- 동기화가 켜져 있고 오류가 없으면 대시보드 백업 알림을 띄우지 않는다.
+- 테스트는 `context.route`로 가짜 Gist 서버를 만들어 두 기기(390px·1024px)를 시뮬레이션하고, `clock.setFixedTime`으로 시각을 1분씩 넘기며 검사한다. 실제 토큰을 쓰지 않는다.
+
 ### 규칙
 - 외부 라이브러리·CDN·웹폰트 금지. 차트는 직접 그린 인라인 SVG.
-- 보안: `<meta http-equiv="Content-Security-Policy">`로 외부 접속·외부 스크립트를 막는다(`default-src 'none'`, `connect-src 'self'`). 외부 주소를 쓰는 기능을 넣으면 CSP도 같이 고친다. 가져오기는 5MB(`MAX_IMPORT`)까지. CSV 내보내기는 `=,+,-,@`로 시작하는 글자 앞에 `'`를 붙여 수식 주입을 막는다.
+- 보안: `<meta http-equiv="Content-Security-Policy">`로 외부 접속·외부 스크립트를 막는다(`default-src 'none'`, `connect-src 'self' https://api.github.com https://gist.githubusercontent.com` — 동기화용 GitHub만 허용). 외부 주소를 쓰는 기능을 넣으면 CSP도 같이 고친다. 가져오기는 5MB(`MAX_IMPORT`)까지. CSV 내보내기는 `=,+,-,@`로 시작하는 글자 앞에 `'`를 붙여 수식 주입을 막는다.
 - 사용성: 탭 이름은 짧게(차계부·대시보드·충전·주행·타이어·정비·설정) 390px에서 7개가 한 줄에 다 보이게, 터치 영역 44px(`.btn` 40, `.btn.sm` 36). 차계부 탭에서는 `+ 기록`(FAB)을 숨기고 저장 아래 '정비·타이어·메모 기록 추가' 버튼을 둔다.
 - 빠른 입력 저장 후 토스트에 kWh·금액·장소를 보여 주고 6초 되돌리기. 계기판 km가 2만km 이상 크거나 그날까지의 기록보다 작으면 `kmCheck`가 경고하고 한 번 더 누르면 저장.
 - 디자인: 네이비 글래스 카드 + 시안 강조(다크 모드가 기준 시안). 색은 CSS 변수(`--surface` 카드 배경, `--glass-bd` 테두리, `--accent`/`--accent2` 그라데이션, `--glow`, `--c0~c5` 그래프 색)로만 바꾼다. 아이콘은 `ICONS`/`ico(이름)` 인라인 SVG(이모지 대신). 머리글은 현재/목표 km + 진행 막대(`#hbarI`) + 자동차 아이콘.
@@ -84,11 +93,12 @@
               places:[{name:'회사 완속', fast:false, price:null}, …] /*충전 장소 목록·순서, fast=급속 비율 포함, price=장소 충전단가 원/kWh(0=무료, null=기본 단가)*/, defaultPlace:'회사 완속',
               tireLifeKm:45000 /*타이어 교체주기: 트레드 측정값 없을 때 수명, 1만~20만*/ },
   logs: [
-    // 공통: id, kind, date('YYYY-MM-DD'), km(계기판|null), memo
+    // 공통: id, kind, date('YYYY-MM-DD'), km(계기판|null), memo, _mt(수정 시각 ms, 동기화용|없음)
     { kind:'charge', kwh, cost /*비우면 저장 시 kwh×충전단가(장소 단가 또는 unitPrice)*/, place /*장소 이름(문자열). 목록에서 지운 장소 이름도 그대로 둔다*/, eff /*계기판 전비|null*/ },
     { kind:'odo', soh /*%|null*/ },
     { kind:'service', item /*ITEMS id | tread | tire_front | tire_rear | tire_new | etc*/, cost, shop, mmF, mmR /*tread 앞·뒤 mm*/, mm /*예전 형식: 앞뒤 공통*/, brand /*tire_front·tire_rear·tire_new*/ },
-  ]
+  ],
+  settingsMt: 0 /*설정 수정 시각 ms*/, deleted: { /*기록 id: 지운 시각 ms (동기화용, 1년 보관)*/ }
 }
 ```
 - 충전 장소: 기본 목록은 `DEF_PLACES`(회사 완속·집 완속·공용 완속·급속·초급속, 기본값 회사 완속). 설정 탭 '충전 장소'에서 추가·이름 변경·충전단가·순서·급속 여부·기본값을 바꾼다(`savePlaces`, 단가는 0~5,000 또는 비움). 이름을 바꾸면 기존 충전 기록의 `place`도 바꾸고, 지운 장소의 기록은 그대로 둔다. 급속 판정은 `isFast(이름)`(목록에 없으면 이름에 '급속'이 있는지로 짐작). 설정 저장(`saveSettings`)은 장소 목록을 유지해야 한다.
@@ -117,7 +127,6 @@
   - 다음 위치교환: 마지막 `rot` 또는 `tire_new` + 1만km. 목표까지 필요 개수: 앞·뒤 각각 (목표 − 현재 쌍이 끝나는 km) ÷ 평균 수명, 2개씩.
 
 ### 향후 과제
-- 기기 간 동기화(현재는 브라우저별 저장 + 수동 백업)
 - 정비 주기 '추정' 항목을 취급설명서 원문으로 재확인
 - 충전소별 단가 통계
 - 겨울/여름 전비 비교, SOH 추이 그래프

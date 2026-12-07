@@ -48,7 +48,7 @@ button,a,select,input{touch-action:manipulation}
 .steps li{margin:3px 0}
 header{background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--glass-bd);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
 .hd{max-width:1080px;margin:0 auto;padding:12px 16px 2px}
-.hd h1{font-size:23px;font-weight:800;margin:0;letter-spacing:-.3px}
+.hd h1{display:inline-block;font-size:25.3px;font-weight:800;margin:0;letter-spacing:-.3px;color:#04301c;background:linear-gradient(90deg,#4ade80,#a7f3d0);padding:3px 14px 4px;border-radius:12px;box-shadow:0 6px 18px -8px rgba(74,222,128,.75)}
 .hsub{display:flex;align-items:center;gap:10px;margin-top:4px;min-width:0}
 .hd .now{color:var(--sub);font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hd .now b{color:var(--text)}
@@ -183,8 +183,6 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
 .toast{background:rgba(16,28,46,.94);color:#fff;border:1px solid rgba(110,185,245,.3);border-radius:14px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:auto}
 .toast button{background:none;border:1px solid #fff6;color:#9cc2ff;font:inherit;font-weight:700;border-radius:7px;padding:3px 10px;cursor:pointer}
 .qwrap{max-width:560px;margin-left:auto;margin-right:auto}
-.ios-info{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--glass-bd);color:var(--sub);font-size:13.5px;line-height:1.45}
-.ios-info .ico{flex:0 0 auto;width:20px;height:20px;color:var(--accent);margin-top:0}
 .ios-group{background:var(--surface);border:1px solid var(--glass-bd);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px -18px var(--glow),inset 0 1px 0 rgba(255,255,255,.05)}
 .ios-row{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;font-size:19px;color:var(--text);position:relative;cursor:text}
 .ios-row+.ios-row::before,.chips+.ios-row::before{content:"";position:absolute;top:0;left:16px;right:16px;border-top:1px solid var(--line)}
@@ -205,14 +203,15 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
 .ios-row input{flex:1 1 auto;min-width:0;width:auto;border:0;border-radius:0;background:transparent;font-size:22px;font-weight:600;text-align:right;padding:12px 0;color:var(--text);-webkit-appearance:none;appearance:none}
 .ios-row input::placeholder{color:var(--sub);opacity:.55;font-weight:500}
 .ios-row input:focus{outline:none;border:0}
+.ios-row input.calc{color:var(--accent)}
 .ios-row input[type=date]{display:flex;justify-content:flex-end;min-height:30px}
 .ios-row input[type=date]::-webkit-date-and-time-value{text-align:right}
 .ios-row:focus-within{background:var(--accent-soft)}
 #qmsg{margin-top:12px}
 .ios-btn{display:block;width:100%;margin-top:14px;border:0;border-radius:18px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:var(--btn-ink);font:inherit;font-size:19px;font-weight:800;padding:16px;cursor:pointer;box-shadow:0 10px 28px -6px var(--glow),inset 0 1px 0 rgba(255,255,255,.35)}
 .ios-btn:active{opacity:.8}
-@media (max-height:720px){.ios-row{min-height:44px;font-size:17px}.ios-row input,.ios-row select{font-size:19px;padding:8px 0}.ios-btn{padding:12px;margin-top:8px}.ios-info{margin-top:6px;padding:6px 10px;font-size:12.5px}.chips{padding-bottom:8px}.chip{min-height:32px;padding:3px 11px;font-size:14px}.hd h1{font-size:19px}}
-@media (max-height:600px){.ios-row{min-height:40px}.ios-row input,.ios-row select{font-size:18px;padding:6px 0}.chip{min-height:30px;padding:2px 10px;font-size:13px}.chips{padding-bottom:6px;margin-top:-2px}.ios-info{display:none}.hd{padding-top:8px}.hd h1{font-size:17px}}
+@media (max-height:720px){.ios-row{min-height:44px;font-size:17px}.ios-row input,.ios-row select{font-size:19px;padding:8px 0}.ios-btn{padding:12px;margin-top:8px}.ios-info{margin-top:6px;padding:6px 10px;font-size:12.5px}.chips{padding-bottom:8px}.chip{min-height:32px;padding:3px 11px;font-size:14px}.hd h1{font-size:20.9px}}
+@media (max-height:600px){.ios-row{min-height:40px}.ios-row input,.ios-row select{font-size:18px;padding:6px 0}.chip{min-height:30px;padding:2px 10px;font-size:13px}.chips{padding-bottom:6px;margin-top:-2px}.ios-info{display:none}.hd{padding-top:8px}.hd h1{font-size:18.7px}}
 @media (max-width:370px){.hrows{grid-template-columns:auto minmax(40px,1fr)}.hd .now{font-size:12.5px}.ios-row>span{min-width:0}.ios-row em{font-size:15px}.chips{padding-left:16px}.hcar{display:none}}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .pprice{display:flex;align-items:center;gap:5px;min-width:0}
@@ -728,24 +727,32 @@ function qCostHint(f) {   // 충전비 칸 미리보기
   const k = numIn(f.elements.kwh.value), u = qUnit(f.elements.unit.value, f.elements.place.value);
   f.elements.cost.placeholder = k ? (u === 0 ? '무료 0' : '자동 ' + N(Math.round(k * u))) : '자동 계산';
 }
+// 충전단가: 장소의 기본 단가를 넣되, 충전량과 충전비가 모두 있으면 충전비 ÷ 충전량으로 계산해 보여준다(.calc)
+const unitOf = (kwh, cost) => Math.round(cost / kwh * 10) / 10;
+function qUnitSync(f) {
+  const k = numIn(f.elements.kwh.value), c = numIn(f.elements.cost.value), u = f.elements.unit;
+  if (k > 0 && c != null && c !== false) { u.value = String(unitOf(k, c)); u.classList.add('calc'); }
+  else if (u.classList.contains('calc')) { u.value = String(placeUnit(f.elements.place.value)); u.classList.remove('calc'); }
+  qCostHint(f);
+}
 function quickForm() {
   const sp = S.settings, q = draft.q || {};
   const v = k => q[k] == null ? '' : esc(q[k]);
   const curPlace = q.place || sp.defaultPlace, names = placeNames();
   const opts = (names.includes(curPlace) ? names : names.concat(curPlace)).map(p => `<option value="${esc(p)}" ${p === curPlace ? 'selected' : ''}>${esc(p)}</option>`).join('');
-  const k = numIn(q.kwh);
+  const k = numIn(q.kwh), c = numIn(q.cost), calc = k > 0 && c != null && c !== false;
+  const unitVal = calc ? unitOf(k, c) : (q.unit != null && q.unit !== '' ? q.unit : placeUnit(curPlace));
+  const uu = qUnit(q.unit, curPlace);
   return `<form id="qf" class="qwrap" autocomplete="off">
   <div class="ios-group">
     <label class="ios-row">${ico('cal')}<span>날짜</span><input type="date" name="date" value="${q.date ? esc(q.date) : fmtD(D.today)}" required></label>
-    <label class="ios-row">${ico('gauge')}<span>계기판</span><input name="km" inputmode="numeric" value="${v('km')}" placeholder="${esc(N(D.cur))}" enterkeyhint="next"><em>km</em></label>
-    <label class="ios-row">${ico('batt')}<span>충전량</span><input name="kwh" inputmode="decimal" value="${v('kwh')}" placeholder="0" enterkeyhint="next"><em>kWh</em></label>
-    <div class="chips" role="group" aria-label="충전량 더하기">${[10, 20, 50].map(n => `<button type="button" class="chip sq" data-act="kadd" data-v="${n}">+${n}</button>`).join('')}</div>
-    <label class="ios-row">${ico('tag')}<span>충전단가</span><input name="unit" inputmode="numeric" value="${q.unit != null && q.unit !== '' ? esc(q.unit) : esc(placeUnit(curPlace))}" placeholder="${esc(placeUnit(curPlace))}" enterkeyhint="next"><em>원/kWh</em></label>
-    <label class="ios-row">${ico('card')}<span>충전비</span><input name="cost" inputmode="numeric" value="${v('cost')}" placeholder="${k ? (qUnit(q.unit, curPlace) === 0 ? '무료 0' : '자동 ' + esc(N(Math.round(k * qUnit(q.unit, curPlace))))) : '자동 계산'}" enterkeyhint="done"><em>원</em></label>
     <label class="ios-row">${ico('pin')}<span>장소</span><select name="place" aria-label="충전 장소">${opts}</select><em class="chev" aria-hidden="true">›</em></label>
     <div class="chips" role="group" aria-label="자주 쓰는 장소">${names.slice(0, 4).map(p => `<button type="button" class="chip${p === curPlace ? ' on' : ''}" data-act="qplace" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+    <label class="ios-row">${ico('gauge')}<span>계기판</span><input name="km" inputmode="numeric" value="${v('km')}" placeholder="${esc(N(D.cur))}" enterkeyhint="next"><em>km</em></label>
+    <label class="ios-row">${ico('batt')}<span>충전량</span><input name="kwh" inputmode="decimal" value="${v('kwh')}" placeholder="0" enterkeyhint="next"><em>kWh</em></label>
+    <label class="ios-row">${ico('card')}<span>충전비</span><input name="cost" inputmode="numeric" value="${v('cost')}" placeholder="${k && !calc ? (uu === 0 ? '무료 0' : '자동 ' + esc(N(Math.round(k * uu)))) : '자동 계산'}" enterkeyhint="next"><em>원</em></label>
+    <label class="ios-row">${ico('tag')}<span>충전단가</span><input name="unit" class="${calc ? 'calc' : ''}" inputmode="decimal" value="${esc(unitVal)}" placeholder="${esc(placeUnit(curPlace))}" enterkeyhint="done"><em>원/kWh</em></label>
   </div>
-  <div class="ios-info">${ico('info')}<span>충전량을 비우면 주행거리만 저장 · 단가는 장소별 자동, 0원 = 무료</span></div>
   <div id="qmsg"></div>
   <button class="ios-btn" type="submit">저장</button>
   <button class="ios-sub" type="button" data-act="add" data-v="service">+ 정비·타이어·메모 기록 추가</button>
@@ -1073,7 +1080,7 @@ function saveQuick() {
   const date = g('date'), km = numIn(g('km')), kwh = numIn(g('kwh')), cost = numIn(g('cost')), unitIn = numIn(g('unit'));
   if (isNaN(parseD(date))) return bad('날짜를 확인해 주세요.');
   if (km === false || kwh === false || cost === false || unitIn === false) return bad('숫자만 넣어 주세요.');
-  if (unitIn != null && unitIn > 5000) return bad('충전단가는 0~5,000원/kWh 사이로 넣어 주세요. (0원 = 무료)');
+  if (cost == null && unitIn != null && unitIn > 5000) return bad('충전단가는 0~5,000원/kWh 사이로 넣어 주세요. (0원 = 무료)');
   const unit = unitIn != null ? unitIn : placeUnit(g('place') || S.settings.defaultPlace);
   if (!kwh && km == null) return bad('계기판 km 또는 충전량을 넣어 주세요.');
   if (!kmCheck(f, km, box, date)) return;
@@ -1198,7 +1205,6 @@ document.addEventListener('click', e => {
     case 'dl': download(); break;
     case 'copy': copyBackup(); break;
     case 'csv': downloadCsv(); break;
-    case 'kadd': { const el = $('#qf [name=kwh]'), cur = numIn(el.value) || 0; el.value = String(Math.round((cur + Number(v)) * 10) / 10); el.dispatchEvent(new Event('input', { bubbles: true })); break; }
     case 'qplace': { const sel = $('#qf select[name=place]'); sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); break; }
     case 'import': importText(); break;
     case 'padd': { $('#plist').insertAdjacentHTML('beforeend', placeRow()); const ins = $('#plist').querySelectorAll('[name=pname]'); ins[ins.length - 1].focus(); break; }
@@ -1220,8 +1226,8 @@ document.addEventListener('change', e => {
   if (e.target.form && e.target.form.id === 'qf' && e.target.name === 'place') {   // 장소 바꾸면 그 장소의 충전단가를 불러온다(직접 고칠 수 있음)
     const f = e.target.form, u = placeUnit(e.target.value);
     $$('#qf [data-act=qplace]').forEach(c => c.classList.toggle('on', c.dataset.v === e.target.value));
-    f.elements.unit.value = String(u); f.elements.unit.placeholder = String(u);
-    qCostHint(f); captureDraft(f);
+    f.elements.unit.value = String(u); f.elements.unit.placeholder = String(u); f.elements.unit.classList.remove('calc');
+    qUnitSync(f); captureDraft(f);
   }
   if (e.target.id === 'impFile' && e.target.files[0]) {
     if (e.target.files[0].size > MAX_IMPORT) { e.target.value = ''; toast('파일이 너무 커요(5MB 초과). 차계부 백업 파일이 맞는지 확인하세요.'); return; }
@@ -1232,7 +1238,8 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => { const f = e.target.form;
   if (f && (f.id === 'qf' || f.id === 'mf')) captureDraft(f);
-  if (f && f.id === 'qf' && (e.target.name === 'kwh' || e.target.name === 'unit')) qCostHint(f); if (f && e.target.name === 'km') { delete f.dataset.warned; const b = f.querySelector('#mmsg,#qmsg'); if (b) b.innerHTML = ''; } });
+  if (f && f.id === 'qf' && (e.target.name === 'kwh' || e.target.name === 'cost')) qUnitSync(f);
+  if (f && f.id === 'qf' && e.target.name === 'unit') { e.target.classList.remove('calc'); qCostHint(f); } if (f && e.target.name === 'km') { delete f.dataset.warned; const b = f.querySelector('#mmsg,#qmsg'); if (b) b.innerHTML = ''; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeForm(); });
 
 S = load();

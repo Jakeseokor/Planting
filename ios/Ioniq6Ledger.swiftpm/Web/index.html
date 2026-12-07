@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>아이오닉6 차계부</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -355,6 +355,7 @@ function normLog(o) {
   const l = { id: str(o.id || newId(), 60), kind: o.kind, date: o.date, km: n(o.km), memo: str(o.memo, 500) };
   if (o.kind === 'charge') { l.kwh = n(o.kwh); l.cost = n(o.cost); l.place = str(o.place, 20).trim() || '미지정'; l.eff = n(o.eff); }
   if (o.kind === 'odo') l.soh = n(o.soh);
+  if (typeof o._mt === 'number' && isFinite(o._mt) && o._mt > 0) l._mt = o._mt;   // 동기화용 수정 시각(ms)
   if (o.kind === 'service') { l.item = str(o.item || 'etc', 40); l.cost = n(o.cost); l.shop = str(o.shop, 100); l.mm = n(o.mm); l.mmF = n(o.mmF); l.mmR = n(o.mmR); l.brand = str(o.brand, 100); }
   return l;
 }
@@ -373,22 +374,139 @@ function normSettings(s) {
   const dp = pl.some(p => p.name === s.defaultPlace) ? s.defaultPlace : pl[0].name;
   return { buyDate: s.buyDate, goalKm: s.goalKm, unitPrice: s.unitPrice, tireStartKm: s.tireStartKm, tireRearStartKm: s.tireRearStartKm, theme: s.theme, places: pl, defaultPlace: dp, tireLifeKm: s.tireLifeKm };
 }
+// 동기화 메타: settingsMt(설정 수정 시각), deleted({기록 id: 지운 시각}). 1년 지난 삭제 표시는 버린다
+const DEL_KEEP = 365 * 864e5;
+function normDel(d) {
+  const o = {}, lim = Date.now() - DEL_KEEP;
+  if (d && typeof d === 'object') Object.entries(d).forEach(([k, v]) => { if (typeof v === 'number' && isFinite(v) && v > lim) o[String(k).slice(0, 60)] = v; });
+  return o;
+}
+const fresh = () => ({ settings: normSettings(), settingsMt: 0, deleted: {}, logs: [{ id: 'seed-base', kind: 'odo', date: BASE.date, km: BASE.km, memo: '기준점(계기판)', soh: null }] });
 function load() {
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch (e) { /* 저장소 사용 불가 */ }
-  if (raw == null) return { settings: normSettings(), logs: [{ id: 'seed-base', kind: 'odo', date: BASE.date, km: BASE.km, memo: '기준점(계기판)', soh: null }] };
+  if (raw == null) return fresh();
   try {
     const o = JSON.parse(raw);
-    return { settings: normSettings(o.settings), logs: (Array.isArray(o.logs) ? o.logs : []).map(normLog).filter(Boolean) };
+    return { settings: normSettings(o.settings), settingsMt: Number(o.settingsMt) || 0, deleted: normDel(o.deleted), logs: (Array.isArray(o.logs) ? o.logs : []).map(normLog).filter(Boolean) };
   } catch (e) {
     try { localStorage.setItem(KEY + '.corrupt.' + Date.now(), raw); } catch (_) { }
     setTimeout(() => toast('저장된 데이터가 손상되어 새로 시작했어요. 원본은 따로 보관했어요.'), 300);
-    return { settings: normSettings(), logs: [] };
+    return Object.assign(fresh(), { logs: [] });
   }
 }
-function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('저장하지 못했어요. 백업 파일을 저장해 두세요.'); }
+// 마지막 저장 상태와 비교해 바뀐 기록에 _mt, 지운 기록에 deleted, 바뀐 설정에 settingsMt를 찍는다
+let saved = null;
+const logSig = l => { const { _mt, ...r } = l; return JSON.stringify(r); };
+const snap = () => { saved = { s: JSON.stringify(S.settings), l: new Map(S.logs.map(l => [l.id, logSig(l)])) }; };
+function stampChanges() {
+  if (!saved) return false;
+  const now = Date.now(), ids = new Set(); let ch = false;
+  S.logs.forEach(l => { ids.add(l.id); if (saved.l.get(l.id) !== logSig(l)) { l._mt = now; delete S.deleted[l.id]; ch = true; } });
+  saved.l.forEach((_, id) => { if (!ids.has(id)) { S.deleted[id] = now; ch = true; } });
+  if (JSON.stringify(S.settings) !== saved.s) { S.settingsMt = now; ch = true; }
+  return ch;
 }
+function persist(stamp = true) {   // stamp=false: 동기화로 받은 내용 저장(시각을 새로 찍지 않음)
+  const ch = stamp && stampChanges();
+  snap();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('저장하지 못했어요. 백업 파일을 저장해 두세요.'); }
+  if (ch) Sync.later();
+}
+
+/* ---------- 기기 간 동기화 (내 GitHub 비공개 Gist) ----------
+   토큰·Gist id는 SYNCKEY(이 기기)에만 둔다. 상태·백업·Gist 내용에 토큰을 넣지 않는다. */
+// 합치기: 기록은 id별로 수정 시각이 늦은 쪽(지운 시각이 더 늦으면 삭제), 설정은 settingsMt가 늦은 쪽
+function mergeStates(a, b) {
+  const del = Object.assign({}, a.deleted);
+  Object.entries(b.deleted || {}).forEach(([id, t]) => { if (!(del[id] >= t)) del[id] = t; });
+  const m = new Map();
+  [a.logs, b.logs].forEach(arr => arr.forEach(l => { const p = m.get(l.id); if (!p || (l._mt || 0) > (p._mt || 0)) m.set(l.id, l); }));
+  const logs = [];
+  m.forEach((l, id) => { if (del[id] != null && del[id] >= (l._mt || 0)) return; delete del[id]; logs.push(l); });
+  const bs = (b.settingsMt || 0) > (a.settingsMt || 0);
+  return { settings: bs ? b.settings : a.settings, settingsMt: Math.max(a.settingsMt || 0, b.settingsMt || 0), deleted: normDel(del), logs };
+}
+const stateSig = x => JSON.stringify([x.settings, x.settingsMt || 0, x.logs.slice().sort((p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0), Object.keys(x.deleted || {}).sort().map(k => [k, x.deleted[k]])]);
+const SYNCKEY = KEY + '.sync', GFILE = 'ioniq6-ledger.json', GAPI = 'https://api.github.com';
+const Sync = {
+  cfg: (() => { try { return JSON.parse(localStorage.getItem(SYNCKEY)) || {}; } catch (e) { return {}; } })(),
+  busy: false, again: false, timer: 0,
+  on() { return !!(this.cfg.token && this.cfg.gistId); },
+  save() { try { localStorage.setItem(SYNCKEY, JSON.stringify(this.cfg)); } catch (e) { } },
+  body() { return JSON.stringify({ v: 1, app: 'ioniq6-ledger', settings: S.settings, settingsMt: S.settingsMt, logs: S.logs, deleted: S.deleted }); },
+  async gh(path, method, body) {
+    let r;
+    try {
+      r = await fetch(GAPI + path, { method: method || 'GET', cache: 'no-store', headers: Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + this.cfg.token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    } catch (e) { throw new Error('인터넷에 연결되지 않았어요. 연결되면 자동으로 다시 맞춰요.'); }
+    if (r.status === 401) throw new Error('토큰이 맞지 않거나 만료됐어요. 새 토큰으로 다시 연결하세요.');
+    if (r.status === 403) throw new Error('토큰에 gist 권한이 없거나 요청이 너무 많아요.');
+    if (r.status === 404) throw new Error('Gist를 찾지 못했어요. Gist ID와 토큰(gist 권한)을 확인하세요.');
+    if (!r.ok) throw new Error('GitHub 응답 오류(' + r.status + ')');
+    return r.json();
+  },
+  async read() {   // Gist의 차계부 파일 → 정리된 상태. 파일이 없으면 null
+    const g = await this.gh('/gists/' + encodeURIComponent(this.cfg.gistId));
+    const f = g && g.files && g.files[GFILE];
+    if (!f) return null;
+    let txt = f.content;
+    if (f.truncated && f.raw_url) { const r = await fetch(f.raw_url, { cache: 'no-store' }); if (!r.ok) throw new Error('Gist 내용을 받지 못했어요.'); txt = await r.text(); }
+    if (String(txt).length > MAX_IMPORT) throw new Error('Gist 내용이 너무 커요(5MB 초과).');
+    let o; try { o = JSON.parse(txt); } catch (e) { throw new Error('Gist 내용이 차계부 형식이 아니에요.'); }
+    return { settings: normSettings(o.settings), settingsMt: Number(o.settingsMt) || 0, deleted: normDel(o.deleted), logs: (Array.isArray(o.logs) ? o.logs : []).map(normLog).filter(Boolean) };
+  },
+  later() { if (!this.on()) return; clearTimeout(this.timer); this.timer = setTimeout(() => { this.timer = 0; this.now(); }, 1500); },
+  async now(manual) {
+    if (!this.on()) return;
+    if (this.busy) { this.again = true; return; }
+    this.busy = true; clearTimeout(this.timer); this.timer = 0;
+    try {
+      const remote = await this.read(), before = stateSig(S);
+      if (remote) Object.assign(S, mergeStates(S, remote));
+      const got = stateSig(S) !== before;
+      if (!remote || stateSig(remote) !== stateSig(S)) await this.gh('/gists/' + encodeURIComponent(this.cfg.gistId), 'PATCH', { files: { [GFILE]: { content: this.body() } } });
+      if (got) { persist(false); applyTheme(); safeRender(); toast('다른 기기의 기록을 받았어요.'); }
+      this.cfg.last = Date.now(); this.cfg.err = ''; this.save();
+      if (manual) toast('동기화했어요.');
+    } catch (e) {
+      this.cfg.err = e.message || '동기화하지 못했어요.'; this.save();
+      if (manual) toast(this.cfg.err, { ms: 4000 });
+    } finally {
+      this.busy = false; this.info();
+      if (this.again) { this.again = false; this.now(); }
+    }
+  },
+  info() { const b = $('#syInfo'); if (b) b.innerHTML = syncInfo(); },
+};
+const fmtT = ms => { const d = new Date(ms); return fmtD(dn(d.getFullYear(), d.getMonth(), d.getDate())) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+function syncInfo() {
+  const c = Sync.cfg;
+  return (c.last ? '마지막 동기화: ' + esc(fmtT(c.last)) : '아직 동기화하지 않았어요.') + (c.err ? `<div class="warnbox" style="margin-top:6px">${esc(c.err)}</div>` : '');
+}
+async function syncSetup(create) {   // create: 새 Gist 만들기 / 아니면 기존 Gist에 연결
+  const box = $('#symsg'), bad = m => { box.innerHTML = `<div class="warnbox">${esc(m)}</div>`; };
+  const token = $('#syTok').value.trim();
+  let gid = $('#syGist').value.trim().replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
+  if (!/^[A-Za-z0-9_]{20,255}$/.test(token)) return bad('토큰을 붙여넣어 주세요. (ghp_ 또는 github_pat_로 시작)');
+  if (!create && !/^[A-Za-z0-9]{6,64}$/.test(gid)) return bad('다른 기기에서 만든 Gist ID를 붙여넣어 주세요.');
+  box.innerHTML = '<span class="muted small">연결하는 중…</span>';
+  Sync.cfg = { token, gistId: create ? '' : gid };
+  try {
+    if (create) {
+      const g = await Sync.gh('/gists', 'POST', { description: '아이오닉6 차계부 동기화', public: false, files: { [GFILE]: { content: Sync.body() } } });
+      if (!g || !g.id) throw new Error('Gist를 만들지 못했어요.');
+      Sync.cfg.gistId = String(g.id); Sync.cfg.last = Date.now();
+    } else await Sync.read();
+  } catch (e) { Sync.cfg = {}; return bad(e.message); }
+  Sync.save(); render();
+  toast(create ? '새 Gist를 만들었어요. 다른 기기에 같은 토큰과 Gist ID를 넣으세요.' : '연결했어요. 기록을 맞추는 중이에요.', { ms: 4000 });
+  if (!create) Sync.now(true);
+}
+// 입력 중에는 다시 그리지 않고 미뤘다가 입력이 끝나면 그린다
+let renderPending = false;
+const editing = () => { const a = document.activeElement; return !$('#modal').hidden || !!(a && a.closest && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.closest('#qf,#sf,#pf,#syf,#impText')); };
+function safeRender() { if (editing()) { renderPending = true; return; } renderPending = false; render(); }
 
 /* ---------- 파생 데이터 ---------- */
 let D;
@@ -804,7 +922,7 @@ function renderDash() {
   const eta = D.kpd > 0 && D.cur < goal ? D.lastT + (goal - D.cur) / D.kpd : null;
   // 0. 백업 알림
   const lastB = uiPref.lastBackup ? parseD(uiPref.lastBackup) : null;
-  let h = (S.logs.length >= 5 && (lastB == null || isNaN(lastB) || D.today - lastB > 30))
+  let h = (S.logs.length >= 5 && !(Sync.on() && !Sync.cfg.err) && (lastB == null || isNaN(lastB) || D.today - lastB > 30))
     ? `<div class="warnbox backup-nag" style="margin-top:12px">기록이 이 기기에만 있어요. ${lastB == null || isNaN(lastB) ? '아직 백업한 적이 없어요.' : '마지막 백업 ' + esc(fmtD(lastB)) + '.'} <button class="btn sm" data-act="dl">지금 백업</button></div>` : '';
   // 1. 전체 현황: 진행률 링 + 핵심 숫자 + 목표 그래프
   h += `<h2>전체 현황 <span class="muted small">목표 ${esc(man(goal))}km</span></h2><div class="card"><div class="hero">${ringChart(pct, N(pct, 1) + '%', kmS(D.cur), '목표 달성률 ' + N(pct, 1) + '%')}
@@ -955,6 +1073,27 @@ function savePlaces() {
   S.settings = normSettings(Object.assign({}, S.settings, { places: list.map(p => ({ name: p.name, fast: p.fast, price: p.price })), defaultPlace: (list.find(p => p.def) || list[0]).name }));
   persist(); render(); toast('충전 장소를 저장했어요.' + (renamed ? ` 기존 충전 기록 ${renamed}건의 장소 이름도 바꿨어요.` : ''), { ms: 3500 });
 }
+function syncCard() {
+  if (Sync.on()) return `<p style="margin-top:0"><b>동기화 켜짐</b> · 기록을 저장하면 내 비공개 Gist에 올리고, 앱을 열거나 돌아올 때 다른 기기의 기록을 받아 합쳐요.</p>
+  <label class="f wide">Gist ID <span class="muted small">(다른 기기에 이 값과 같은 토큰을 넣으세요)</span><input id="syId" readonly value="${esc(Sync.cfg.gistId)}"></label>
+  <div id="syInfo" class="muted small" style="margin-top:8px">${syncInfo()}</div>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn pri" data-act="synow">지금 동기화</button><button type="button" class="btn" data-act="syid">Gist ID 복사</button><button type="button" class="btn" data-act="syoff">연결 해제</button></div>`;
+  return `<p class="muted small" style="margin-top:0">아이폰과 아이패드(또는 PC)에서 같은 기록을 쓰려면 내 GitHub 계정의 <b>비공개 Gist</b>에 기록을 맡겨 두고 서로 맞춰요. 같은 기록을 양쪽에서 고치면 나중에 고친 쪽이 남아요.</p>
+  <ol class="steps small">
+  <li>github.com 로그인 → Settings → Developer settings → Personal access tokens → <b>Tokens (classic)</b> → Generate new token → 권한은 <b>gist</b>만 체크 → 토큰 복사</li>
+  <li>첫 기기(예: 아이폰): 토큰을 붙여넣고 <b>새 Gist 만들기</b> → 나온 <b>Gist ID</b> 복사</li>
+  <li>다른 기기(예: 아이패드): 같은 토큰과 Gist ID를 넣고 <b>기존 Gist에 연결</b></li></ol>
+  <div class="fields">
+  <label class="f wide">GitHub 토큰<input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_… 또는 github_pat_…"></label>
+  <label class="f wide">Gist ID <span class="muted small">(다른 기기에서 만든 것, 새로 만들 땐 비워 두기)</span><input id="syGist" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 3f2a…(32자리)"></label></div>
+  <div id="symsg" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn pri" data-act="symake">새 Gist 만들기</button><button type="button" class="btn" data-act="sylink">기존 Gist에 연결</button></div>
+  <p class="muted small" style="margin-bottom:0">토큰은 이 기기에만 저장되고 백업·Gist에는 들어가지 않아요. 비공개 Gist는 주소를 아는 사람만 볼 수 있으니 Gist ID를 남에게 알려 주지 마세요.</p>`;
+}
+function copyText(txt, msg) {
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } ta.remove(); toast(ok ? msg : '복사하지 못했어요. 길게 눌러 직접 복사하세요.'); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => toast(msg), fallback); else fallback();
+}
 function renderSet() {
   const s = S.settings;
   return `<h2>설정</h2><form class="card" id="sf" autocomplete="off"><div class="fields">
@@ -972,14 +1111,15 @@ function renderSet() {
   <div id="plist">${s.places.map(placeRow).join('')}</div>
   <div id="pmsg" style="margin-top:8px"></div>
   <div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="padd">+ 장소 추가</button><button class="btn pri" type="submit">장소 저장</button></div></form>
-  <h2>아이폰 앱으로 쓰기</h2><div class="card">${STANDALONE ? '<b>지금 ' + (NATIVE ? '아이폰 앱' : '홈 화면 앱') + '으로 실행 중이에요.</b> 기록은 이 앱 안에 저장돼요. 다른 곳(웹·홈 화면 앱)의 기록은 그쪽에서 <b>백업 내용 복사</b> → 여기 <b>가져오기</b>로 옮기세요.' : `<ol class="steps">
+  <h2>기기 간 동기화 <span class="muted small">아이폰 ↔ 아이패드</span></h2><div class="card" id="syf">${syncCard()}</div>
+  <h2>아이폰 앱으로 쓰기</h2><div class="card">${STANDALONE ? '<b>지금 ' + (NATIVE ? '아이폰 앱' : '홈 화면 앱') + '으로 실행 중이에요.</b> 기록은 이 앱 안에 저장돼요. 다른 곳(웹·홈 화면 앱)의 기록은 위 <b>기기 간 동기화</b>로 맞추거나, 그쪽에서 <b>백업 내용 복사</b> → 여기 <b>가져오기</b>로 옮기세요.' : `<ol class="steps">
   <li>아이폰 <b>Safari</b>로 이 페이지 주소를 엽니다.</li>
   <li>아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b> → <b>추가</b>.</li>
   <li>홈 화면의 <b>차계부</b> 아이콘으로 엽니다. 한 번 열어 두면 인터넷 없이도 열려요.</li></ol>
   <p class="muted small" style="margin-bottom:0">Safari 탭과 홈 화면 앱은 기록을 따로 저장해요. 이미 Safari에 기록했다면 <b>백업 내용 복사</b> → 홈 화면 앱의 <b>가져오기</b>에 붙여넣으세요.</p>`}</div>
   <h2>백업</h2><div class="card"><p class="muted small" style="margin-top:0">기록은 이 브라우저 안에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장하세요. (기록 ${S.logs.length}건)</p>
   <div class="row"><button class="btn pri" data-act="dl">백업 파일 저장</button><button class="btn" data-act="copy">백업 내용 복사</button><button class="btn" data-act="csv">CSV(엑셀) 저장</button></div>
-  <p class="muted small" style="margin-bottom:0">마지막 백업: ${uiPref.lastBackup ? esc(uiPref.lastBackup) : '없음'} · 백업 파일에는 차량 기록만 들어 있고 이 기기 밖으로 자동 전송되는 정보는 없어요. CSV는 보기용이라 가져오기에는 JSON 백업을 쓰세요.</p></div>
+  <p class="muted small" style="margin-bottom:0">마지막 백업: ${uiPref.lastBackup ? esc(uiPref.lastBackup) : '없음'} · 백업 파일에는 차량 기록만 들어 있어요(동기화 토큰은 넣지 않아요). ${Sync.on() ? '동기화가 켜져 있어 기록이 내 비공개 Gist로 전송돼요.' : '동기화를 켜지 않으면 이 기기 밖으로 자동 전송되는 정보는 없어요.'} CSV는 보기용이라 가져오기에는 JSON 백업을 쓰세요.</p></div>
   <h2>가져오기 <span class="muted small">기존 기록과 합치기</span></h2><div class="card">
   <p class="muted small" style="margin-top:0">백업 JSON을 붙여넣거나 파일을 고르세요. 같은 id의 기록은 가져온 내용으로 바뀌고, 새 기록은 추가돼요. 지금 기록은 지워지지 않아요.</p>
   <label class="f wide">백업 파일<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
@@ -1030,7 +1170,7 @@ function toggleSvc() {
   const it = f.querySelector('[name=item]').value;
   f.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(it); });
 }
-function closeForm() { $('#modal').hidden = true; $('#modal').innerHTML = ''; UI.form = null; if (draft.m) { draft.m = undefined; saveDraft(); } }
+function closeForm() { $('#modal').hidden = true; $('#modal').innerHTML = ''; UI.form = null; if (draft.m) { draft.m = undefined; saveDraft(); } if (renderPending) safeRender(); }
 function kmCheck(form, km, box, date, exceptId) {   // 이상한 km는 경고 → 한 번 더 저장하면 진행
   if (km == null || form.dataset.warned === String(km)) return true;
   const t = parseD(date);
@@ -1211,6 +1351,14 @@ document.addEventListener('click', e => {
     case 'pdel': t.closest('.prow').remove(); break;
     case 'pup': { const r = t.closest('.prow'); if (r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); break; }
     case 'hideInstall': uiPref.hideInstall = true; saveUiPref(); render(); break;
+    case 'symake': syncSetup(true); break;
+    case 'sylink': syncSetup(false); break;
+    case 'synow': Sync.now(true); break;
+    case 'syid': copyText(Sync.cfg.gistId, 'Gist ID를 복사했어요.'); break;
+    case 'syoff':
+      if (t.dataset.armed) { clearTimeout(Sync.timer); Sync.cfg = {}; Sync.save(); render(); toast('동기화 연결을 해제했어요. 이 기기의 기록은 그대로 있어요.'); }
+      else { arm(t); t.textContent = '한 번 더 눌러 해제'; }
+      break;
   }
 });
 document.addEventListener('submit', e => {
@@ -1243,7 +1391,14 @@ document.addEventListener('input', e => { const f = e.target.form;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeForm(); });
 
 S = load();
+snap();
 persist();
+// 동기화: 열 때·앱으로 돌아올 때·인터넷이 다시 연결될 때·1분마다(보고 있을 때)
+document.addEventListener('focusout', () => setTimeout(() => { if (renderPending) safeRender(); }, 0));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) Sync.now(); });
+window.addEventListener('online', () => Sync.now());
+setInterval(() => { if (!document.hidden) Sync.now(); }, 60000);
+setTimeout(() => Sync.now(), 0);
 applyTheme();
 render();
 // 작성 중이던 기록 창 되살리기

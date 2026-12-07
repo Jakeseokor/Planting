@@ -414,7 +414,7 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await tab(up, 'dash'); await tab(up, 'ledger');
   ok(await up.$eval('#qf [name=unit]', e => e.value) === '375', '탭을 옮겨도 계산된 단가 유지');
   await up.fill('#qf [name=cost]', ''); await up.fill('#qf [name=kwh]', '');
-  ok((await up.$eval('header h1', e => parseFloat(getComputedStyle(e).fontSize))) >= 25 && /74, 222, 128|rgb\(74/.test(await up.$eval('header h1', e => getComputedStyle(e).backgroundImage)), '제목: 10% 크게 + 밝은 초록 바탕');
+  ok((await up.$eval('header h1', e => parseFloat(getComputedStyle(e).fontSize))) === 23 && /74, 222, 128|rgb\(74/.test(await up.$eval('header h1', e => getComputedStyle(e).backgroundImage)), '제목: 원래 크기(23px) + 밝은 초록 바탕');
   await up.click('[data-act=qplace][data-v="집 완속"]');
   ok(await up.$eval('#qf select[name=place]', e => e.value) === '집 완속' && await up.$eval('[data-act=qplace].on', e => e.dataset.v) === '집 완속', '장소 칩 → 선택 목록과 연동');
   await up.selectOption('#qf select[name=place]', '회사 완속');

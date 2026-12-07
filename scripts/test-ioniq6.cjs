@@ -19,6 +19,9 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   ok(!/<script[^>]+src=|<link[^>]+href=["']https?:/.test(html), '외부 라이브러리 없음');
 
   const browser = await chromium.launch();
+  // 오늘 날짜를 2026-12-06(기준점 기록일)로 고정: 실행하는 날과 상관없이 같은 결과
+  const newCtx = browser.newContext.bind(browser);
+  browser.newContext = async (o) => { const c = await newCtx(o); await c.clock.setFixedTime(new Date(2026, 11, 6, 12, 0, 0)); return c; };
   const errors = [];
   const newPage = async (opt) => {
     const ctx = await browser.newContext(opt);
@@ -211,21 +214,45 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await p.click('#sf button[type=submit]');
   s = await st(p);
   ok(s.settings.unitPrice === 350 && s.settings.defaultPlace === '집 완속' && s.settings.places.length === 6, '설정 저장해도 장소 목록 유지');
-  // 타이어·배터리 교체주기
-  ok(s.settings.tireLifeKm === 45000 && s.settings.batteryMonths === 48, '교체주기 기본값: 타이어 4.5만km · 12V 배터리 48개월');
+  // 타이어 교체주기 (12V 배터리 교체주기 설정은 없음)
+  ok(s.settings.tireLifeKm === 45000 && !('batteryMonths' in s.settings) && !(await p.$('#sf [name=batteryMonths]')), '교체주기: 타이어 4.5만km만 설정(12V 배터리 주기 설정 없음)');
   await p.fill('#sf [name=tireLifeKm]', '60000');
-  await p.fill('#sf [name=batteryMonths]', '36');
   await p.click('#sf button[type=submit]');
   s = await st(p);
-  ok(s.settings.tireLifeKm === 60000 && s.settings.batteryMonths === 36, '교체주기 설정 저장');
-  const cyc = await p.evaluate(() => { derive(); const m = maintAll(); const b = m.find(x => x.item.id === 'v12chg'); const tf = m.find(x => x.item.id === 'tire_front'); return { bm: b.item.months, tf: tf.cycle || '', life: tireTrack().pairs.map(q => q.life) }; });
-  ok(cyc.bm === 36, '12V 배터리 교체 일정에 설정 주기(36개월) 적용');
-  ok(cyc.tf.includes('설정 교체주기') || cyc.life.includes(60000), `측정값 없는 타이어 수명에 설정 주기 적용 (${cyc.tf.slice(0, 40)})`);
-  await p.fill('#sf [name=batteryMonths]', '0');
+  ok(s.settings.tireLifeKm === 60000, '타이어 교체주기 설정 저장');
+  const cyc = await p.evaluate(() => { derive(); const m = maintAll(); const b = m.find(x => x.item.id === 'v12chg'); const tf = m.find(x => x.item.id === 'tire_front'); return { bm: b.item.months, tf: tf.cycle || '' }; });
+  ok(cyc.bm === 48, '12V 배터리 교체 정비 항목은 48개월(추정) 유지');
+  ok(cyc.tf.includes('60,000km(설정 교체주기)'), `측정값 없는 타이어 수명에 설정 주기 적용 (${cyc.tf.slice(0, 40)})`);
+  await p.fill('#sf [name=tireLifeKm]', '45000');
   await p.click('#sf button[type=submit]');
-  ok((await p.textContent('#smsg')).includes('12V 배터리 교체주기'), '잘못된 배터리 주기 거부');
-  await p.fill('#sf [name=batteryMonths]', '48'); await p.fill('#sf [name=tireLifeKm]', '45000');
-  await p.click('#sf button[type=submit]');
+  // 장소별 충전단가
+  ok((await p.$$('#plist [name=pprice]')).length === 6, '충전 장소마다 충전단가 칸');
+  await prow('고속도로 급속').locator('[name=pprice]').fill('390');
+  await prow('집 완속').locator('[name=pprice]').fill('0');
+  await p.click('#pf button[type=submit]');
+  s = await st(p);
+  ok(s.settings.places.find(x => x.name === '고속도로 급속').price === 390 && s.settings.places.find(x => x.name === '집 완속').price === 0 && s.settings.places.find(x => x.name === '마트 완속').price === null, '장소별 충전단가 저장(비우면 기본 단가, 0 = 무료)');
+  await prow('마트 완속').locator('[name=pprice]').fill('-5');
+  await p.click('#pf button[type=submit]');
+  ok((await p.textContent('#pmsg')).includes('충전단가는'), '잘못된 장소 단가 거부');
+  await prow('마트 완속').locator('[name=pprice]').fill('');
+  await tab(p, 'ledger');
+  ok(await p.$eval('#qf [name=unit]', e => e.value) === '0', '기본 장소(집 완속, 무료) 단가 자동 입력');
+  await p.selectOption('#qf select[name=place]', '고속도로 급속');
+  ok(await p.$eval('#qf [name=unit]', e => e.value) === '390', '장소 선택하면 그 장소 충전단가 자동 입력');
+  await p.selectOption('#qf select[name=place]', '마트 완속');
+  ok(await p.$eval('#qf [name=unit]', e => e.value) === '350', '단가 없는 장소는 기본 단가');
+  await p.selectOption('#qf select[name=place]', '고속도로 급속');
+  await p.fill('#qf [name=kwh]', '20');
+  ok(await p.$eval('#qf [name=cost]', e => e.placeholder) === '자동 7,800', '장소 단가로 충전비 미리보기(20 × 390)');
+  await p.fill('#qf [name=unit]', '400');
+  await p.click('#qf .ios-btn');
+  s = await st(p);
+  ok(s.logs.some(l => l.kind === 'charge' && l.kwh === 20 && l.cost === 8000 && l.place === '고속도로 급속'), '자동 입력된 단가를 고쳐서 저장(20 × 400 = 8,000원)');
+  await p.evaluate(() => { S.logs = S.logs.filter(l => !(l.kind === 'charge' && l.kwh === 20 && l.cost === 8000)); persist(); render(); $('#toast').innerHTML = ''; });
+  await tab(p, 'set');
+  await p.locator('#plist [name=pprice]').first().fill('');
+  await p.click('#pf button[type=submit]');
 
   // 10) 모든 탭 · 가로 넘침 (390 / 1200) · 다크 모드
   for (const [w, scheme] of [[390, 'light'], [1200, 'light'], [390, 'dark']]) {
@@ -360,8 +387,12 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   ok((await st(up)).logs.some(l => l.kind === 'charge' && l.kwh === 10 && l.cost === 3900), '충전단가 390 × 10kWh = 3,900원 저장');
   ok(await up.$eval('#qf [name=unit]', e => e.value) === '340', '저장 후 충전단가는 설정값으로 돌아감');
   await up.fill('#qf [name=kwh]', '5'); await up.fill('#qf [name=unit]', '0');
+  ok(await up.$eval('#qf [name=cost]', e => e.placeholder) === '무료 0', '충전단가 0원 → 무료 미리보기');
   await up.click('#qf .ios-btn');
-  ok((await up.textContent('#qmsg')).includes('충전단가는'), '충전단가 0원은 거부');
+  ok((await st(up)).logs.some(l => l.kind === 'charge' && l.kwh === 5 && l.cost === 0) && (await up.textContent('#toast')).includes('무료'), '충전단가 0원(무료) 저장');
+  await up.fill('#qf [name=kwh]', '5'); await up.fill('#qf [name=unit]', '6000');
+  await up.click('#qf .ios-btn');
+  ok((await up.textContent('#qmsg')).includes('충전단가는'), '충전단가 5,000원 초과 거부');
   await up.evaluate(() => { S.logs = S.logs.filter(l => l.kind !== 'charge'); persist(); draft = {}; saveDraft(); render(); $('#toast').innerHTML = ''; });
   // 머리글 둘째 줄: 이번 달 주행 / 월평균
   const mon = await up.evaluate(() => { const [a, b] = range('month', D.today); return { mon: kmS(agg(a, b).dist), avg: kmS(D.kpd * 30.4375), w: parseFloat($('#hbarM').style.width) }; });

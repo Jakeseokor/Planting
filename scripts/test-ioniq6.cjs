@@ -467,6 +467,37 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   ok((await up.textContent('#toast')).includes('5MB 초과'), '가져오기 5MB 초과 거부');
   await up.context().close();
 
+  // 12-3) 저장 버튼마다 자동 백업: 아이폰은 백업 파일 저장(공유 창/다운로드) + 기기 안 최근 5개 + 되돌리기, 제목 아래 간격
+  {
+    const ac = await browser.newContext({ ...devices['iPhone 13'] }); const ap = await ac.newPage();
+    ap.on('pageerror', e => errors.push(String(e))); ap.on('dialog', d => { errors.push('dialog'); d.dismiss(); });
+    await ap.goto(URL);
+    ok(await ap.evaluate(() => { const h = document.querySelector('.hd h1').getBoundingClientRect(), r = document.querySelector('.hrows').getBoundingClientRect(); return r.top - h.bottom >= 7.5; }), '제목과 아래 줄 간격 넓힘(8px)');
+    let dl = ap.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+    await ap.fill('#qf [name=km]', '81800'); await ap.fill('#qf [name=kwh]', '20'); await ap.click('#qf .ios-btn');
+    dl = await dl;
+    ok(dl && /^ioniq6-ledger-2026-12-06\.json$/.test(dl.suggestedFilename()), '아이폰: 빠른 입력 저장 → 백업 파일 자동 저장');
+    ok(await ap.evaluate(() => abList().length === 1 && JSON.parse(abList()[0].text).logs.some(l => l.kwh === 20) && JSON.parse(localStorage.getItem('ioniq6-ledger.ui')).lastBackup === '2026-12-06'), '기기 안 자동 백업 1개 + 마지막 백업 날짜 갱신');
+    await ap.click('nav.tabs button[data-v="set"]');
+    dl = ap.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+    await ap.fill('#sf [name=goalKm]', '320000'); await ap.click('#sf [type=submit]');
+    ok(!!(await dl), '설정 저장 → 백업 파일 자동 저장');
+    dl = ap.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+    await ap.click('#pf [type=submit]');
+    ok(!!(await dl), '충전 장소 저장 → 백업 파일 자동 저장');
+    ok(await ap.$eval('#autoFile', e => e.checked) && (await ap.$$('.ablist [data-act=abrest]')).length === 2, '설정 탭: 자동 저장 켜짐 + 자동 백업 목록(같은 내용은 1개로)');
+    await ap.uncheck('#autoFile');
+    await ap.click('nav.tabs button[data-v="ledger"]');
+    dl = ap.waitForEvent('download', { timeout: 1500 }).catch(() => null);
+    await ap.fill('#qf [name=kwh]', '30'); await ap.click('#qf .ios-btn');
+    ok(!(await dl) && await ap.evaluate(() => abList().length === 3), '자동 파일 저장 끄면 파일은 안 받고 기기 안 자동 백업만');
+    await ap.click('nav.tabs button[data-v="set"]');
+    const rb = ap.locator('.ablist [data-act=abrest]').nth(2); await rb.click(); await rb.click();
+    const st2 = await st(ap);
+    ok(st2.settings.goalKm === 300000 && !st2.logs.some(l => l.kwh === 30) && st2.logs.some(l => l.kwh === 20), '자동 백업 되돌리기(2단계) → 그때 상태로');
+    await ac.close();
+  }
+
   // 12-2) 기기 간 동기화: GitHub Gist API를 가짜 서버로 대체해 아이폰(390px)·아이패드(1024px) 두 기기 시뮬레이션
   {
     const TOKEN = 'ghp_TESTTOKEN0123456789abcdef', gists = {}; let gidN = 0;
@@ -503,7 +534,8 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
     // 아이폰에서 충전 기록 → 1.5초 뒤 자동 업로드
     await tick(); await tab(A, 'ledger');
     await A.fill('#qf [name=km]', '81900'); await A.fill('#qf [name=kwh]', '33.3'); await A.click('#qf .ios-btn');
-    await A.waitForFunction(() => !!Sync.timer); await idle(A);
+    ok(await A.evaluate(() => Sync.busy && !Sync.timer), '저장 버튼 → 기다리지 않고 바로 동기화 시작');
+    await idle(A);
     ok(JSON.parse(gist()).logs.some(l => l.kwh === 33.3 && l._mt > 0), '아이폰 저장 → 자동으로 Gist에 올림(수정 시각 포함)');
     // 아이패드: 같은 토큰 + Gist ID로 연결 → 아이폰 기록 받음
     await tab(B, 'set'); await B.fill('#syTok', TOKEN); await B.fill('#syGist', 'https://gist.github.com/someone/' + gid);

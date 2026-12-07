@@ -398,8 +398,23 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   const mon = await up.evaluate(() => { const [a, b] = range('month', D.today); return { mon: kmS(agg(a, b).dist), avg: kmS(D.kpd * 30.4375), w: parseFloat($('#hbarM').style.width) }; });
   ok((await up.textContent('#monKm')) === `이번 달 ${mon.mon} / 월평균 ${mon.avg}` && mon.w >= 0 && mon.w <= 100, `머리글: 이번 달 ${mon.mon} / 월평균 ${mon.avg} 막대(${mon.w}%)`);
   ok((await up.$$('header .hbar')).length === 2 && (await up.$$('header .hcar')).length === 2, '머리글 두 줄 모두 빛나는 막대 + 자동차 아이콘');
-  await up.click('[data-act=kadd][data-v="20"]'); await up.click('[data-act=kadd][data-v="10"]');
-  ok(await up.$eval('#qf [name=kwh]', e => e.value) === '30' && await up.$eval('#qf [name=cost]', e => e.placeholder) === '자동 10,200', '충전량 칩(+20 +10) → 30kWh, 충전비 미리보기');
+  // 차계부 배치: 날짜·장소·계기판·충전량·충전비·충전단가, +10/+20/+50·안내 상자 없음
+  ok(await up.$$eval('#qf .ios-row > span', r => r.map(e => e.textContent).join()) === '날짜,장소,계기판,충전량,충전비,충전단가', '입력 순서: 날짜·장소·계기판·충전량·충전비·충전단가');
+  ok(!(await up.$('[data-act=kadd]')) && !(await up.$('.ios-info')) && !(await up.textContent('#qf')).includes('비우면'), '+10/+20/+50·하단 안내 삭제');
+  // 충전량·충전비가 있으면 충전단가 = 충전비 ÷ 충전량
+  await up.fill('#qf [name=kwh]', '30');
+  ok(await up.$eval('#qf [name=cost]', e => e.placeholder) === '자동 10,200' && await up.$eval('#qf [name=unit]', e => e.value) === '340', '충전비 비면: 장소 기본 단가로 충전비 미리보기');
+  await up.fill('#qf [name=cost]', '12000');
+  ok(await up.$eval('#qf [name=unit]', e => e.value + '|' + e.classList.contains('calc')) === '400|true', '충전량 30 + 충전비 12,000 → 충전단가 400(계산값)');
+  await up.fill('#qf [name=kwh]', '32');
+  ok(await up.$eval('#qf [name=unit]', e => e.value) === '375', '충전량 바꾸면 단가 다시 계산(12,000÷32=375)');
+  await up.fill('#qf [name=cost]', '');
+  ok(await up.$eval('#qf [name=unit]', e => e.value + '|' + e.classList.contains('calc')) === '340|false', '충전비 지우면 장소 기본 단가로 돌아감');
+  await up.fill('#qf [name=cost]', '12000');
+  await tab(up, 'dash'); await tab(up, 'ledger');
+  ok(await up.$eval('#qf [name=unit]', e => e.value) === '375', '탭을 옮겨도 계산된 단가 유지');
+  await up.fill('#qf [name=cost]', ''); await up.fill('#qf [name=kwh]', '');
+  ok((await up.$eval('header h1', e => parseFloat(getComputedStyle(e).fontSize))) >= 25 && /74, 222, 128|rgb\(74/.test(await up.$eval('header h1', e => getComputedStyle(e).backgroundImage)), '제목: 10% 크게 + 밝은 초록 바탕');
   await up.click('[data-act=qplace][data-v="집 완속"]');
   ok(await up.$eval('#qf select[name=place]', e => e.value) === '집 완속' && await up.$eval('[data-act=qplace].on', e => e.dataset.v) === '집 완속', '장소 칩 → 선택 목록과 연동');
   await up.selectOption('#qf select[name=place]', '회사 완속');

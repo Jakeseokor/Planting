@@ -52,7 +52,7 @@ header{background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:
 .hsub{display:flex;align-items:center;gap:10px;margin-top:4px;min-width:0}
 .hd .now{color:var(--sub);font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hd .now b{color:var(--text)}
-.hrows{display:grid;grid-template-columns:auto minmax(40px,170px) auto;column-gap:10px;row-gap:3px;align-items:center;justify-content:start;margin-top:4px}
+.hrows{display:grid;grid-template-columns:auto minmax(40px,170px) auto;column-gap:10px;row-gap:3px;align-items:center;justify-content:start;margin-top:8px}
 .hrows .hsub{display:contents}
 .hbar{flex:1 1 auto;max-width:170px;min-width:40px;height:6px;border-radius:99px;background:var(--grid);position:relative}
 .hbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 10px var(--glow)}
@@ -241,7 +241,7 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
    아이오닉6 차계부 — 단일 파일 앱. 데이터: localStorage 'ioniq6-ledger' = {settings, logs}
    ========================================================= */
 const KEY = 'ioniq6-ledger';
-const APP_VER = '2026.12.07';   // 화면 맨 아래(설정 탭)에 보이는 버전. 배포할 때 날짜로 바꾼다
+const APP_VER = '2026.12.07.2';   // 화면 맨 아래(설정 탭)에 보이는 버전. 배포할 때 날짜로 바꾼다
 const BASE = { date: '2026-12-06', km: 81701 };        // 기준점(계기판). 구입일 0km와 함께 주행거리 기준
 // 충전 장소 기본 목록(설정에서 이름·순서·급속 여부·기본값을 바꿀 수 있다). fast: 급속충전 비율에 포함
 const DEF_PLACES = [{ name: '회사 완속', fast: false }, { name: '집 완속', fast: false }, { name: '공용 완속', fast: false }, { name: '급속', fast: true }, { name: '초급속', fast: true }];
@@ -1072,7 +1072,7 @@ function savePlaces() {
   let renamed = 0;
   S.logs.forEach(l => { if (l.kind === 'charge' && Object.prototype.hasOwnProperty.call(map, l.place)) { l.place = map[l.place]; renamed++; } });
   S.settings = normSettings(Object.assign({}, S.settings, { places: list.map(p => ({ name: p.name, fast: p.fast, price: p.price })), defaultPlace: (list.find(p => p.def) || list[0]).name }));
-  persist(); render(); toast('충전 장소를 저장했어요.' + (renamed ? ` 기존 충전 기록 ${renamed}건의 장소 이름도 바꿨어요.` : ''), { ms: 3500 });
+  persist(); render(); toast('충전 장소를 저장했어요.' + (renamed ? ` 기존 충전 기록 ${renamed}건의 장소 이름도 바꿨어요.` : ''), { ms: 3500 }); afterSave();
 }
 function syncCard() {
   if (Sync.on()) return `<p style="margin-top:0"><b>동기화 켜짐</b> · 기록을 저장하면 내 비공개 Gist에 올리고, 앱을 열거나 돌아올 때 다른 기기의 기록을 받아 합쳐요.</p>
@@ -1120,6 +1120,9 @@ function renderSet() {
   <p class="muted small" style="margin-bottom:0">Safari 탭과 홈 화면 앱은 기록을 따로 저장해요. 이미 Safari에 기록했다면 <b>백업 내용 복사</b> → 홈 화면 앱의 <b>가져오기</b>에 붙여넣으세요.</p>`}</div>
   <h2>백업</h2><div class="card"><p class="muted small" style="margin-top:0">기록은 이 브라우저 안에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장하세요. (기록 ${S.logs.length}건)</p>
   <div class="row"><button class="btn pri" data-act="dl">백업 파일 저장</button><button class="btn" data-act="copy">백업 내용 복사</button><button class="btn" data-act="csv">CSV(엑셀) 저장</button></div>
+  <label class="row small" style="margin-top:10px"><input type="checkbox" id="autoFile" style="width:auto" ${autoFileOn() ? 'checked' : ''}> <b>저장 버튼을 누를 때마다 백업 파일도 저장</b> (이 기기)</label>
+  <p class="muted small" style="margin:4px 0 0">아이폰·아이패드는 저장할 때 공유 창이 떠요 → <b>파일에 저장</b>을 고르면 보관돼요(같은 이름이면 덮어쓰기). 공유 창 없이도 이 기기 안에 최근 ${AB_MAX}개를 자동으로 남기고, 동기화가 켜져 있으면 바로 Gist에 올려 다른 기기에도 반영돼요.</p>
+  ${(() => { const a = abList(); return a.length ? `<div class="ablist" style="margin-top:10px">${a.map((b, i) => `<div class="row small" style="justify-content:space-between;gap:6px;padding:4px 0;border-top:1px solid var(--glass-bd)"><span>${esc(fmtT(b.t))} · 기록 ${esc(b.n)}건</span><span class="row" style="gap:6px"><button type="button" class="btn sm" data-act="abfile" data-v="${i}">파일</button><button type="button" class="btn sm" data-act="abrest" data-v="${i}">되돌리기</button></span></div>`).join('')}</div>` : ''; })()}
   <p class="muted small" style="margin-bottom:0">마지막 백업: ${uiPref.lastBackup ? esc(uiPref.lastBackup) : '없음'} · 백업 파일에는 차량 기록만 들어 있어요(동기화 토큰은 넣지 않아요). ${Sync.on() ? '동기화가 켜져 있어 기록이 내 비공개 Gist로 전송돼요.' : '동기화를 켜지 않으면 이 기기 밖으로 자동 전송되는 정보는 없어요.'} CSV는 보기용이라 가져오기에는 JSON 백업을 쓰세요.</p></div>
   <h2>가져오기 <span class="muted small">기존 기록과 합치기</span></h2><div class="card">
   <p class="muted small" style="margin-top:0">백업 JSON을 붙여넣거나 파일을 고르세요. 같은 id의 기록은 가져온 내용으로 바뀌고, 새 기록은 추가돼요. 지금 기록은 지워지지 않아요.</p>
@@ -1127,7 +1130,7 @@ function renderSet() {
   <label class="f wide" style="margin-top:8px">JSON 붙여넣기<textarea id="impText" placeholder='{"settings":{...},"logs":[...]}'></textarea></label>
   <label class="row small" style="margin-top:8px"><input type="checkbox" id="impSet" style="width:auto"> 설정도 가져온 값으로 바꾸기</label>
   <div class="row" style="margin-top:10px"><button class="btn pri" data-act="import">합치기</button></div></div>
-  <p class="muted small" id="ver" style="text-align:center;margin:18px 0 4px">버전 ${APP_VER} · 기기 간 동기화 지원</p>`;
+  <p class="muted small" id="ver" style="text-align:center;margin:18px 0 4px">버전 ${APP_VER} · 자동 백업·기기 간 동기화</p>`;
 }
 
 /* ---------- 입력 창 ---------- */
@@ -1214,7 +1217,7 @@ function saveForm() {
   const norm = normLog(l);
   const i = S.logs.findIndex(x => x.id === norm.id);
   if (i >= 0) S.logs[i] = norm; else S.logs.push(norm);
-  persist(); closeForm(); render(); toast(i >= 0 ? '수정했어요.' : '저장했어요.');
+  persist(); closeForm(); render(); toast(i >= 0 ? '수정했어요.' : '저장했어요.'); afterSave();
 }
 function saveQuick() {
   const f = $('#qf'), g = n => f.elements[n].value.trim(), box = $('#qmsg');
@@ -1232,7 +1235,7 @@ function saveQuick() {
   S.logs.push(nl);
   UI.anchor = parseD(date);
   draft.q = undefined; saveDraft();
-  persist(); render();
+  persist(); render(); afterSave();
   const msg = kwh ? `충전 ${kwhS(nl.kwh)} · ${nl.cost === 0 ? '무료' : won(nl.cost)} (${nl.place}) 저장` : `주행거리 ${kmS(nl.km)} 저장`;
   toast(msg, { action: '되돌리기', ms: 6000, onAction: () => {
     S.logs = S.logs.filter(x => x.id !== nl.id); persist(); render(); toast('저장을 취소했어요');
@@ -1244,22 +1247,44 @@ function saveSettings() {
   if (isNaN(parseD(o.buyDate))) { box.innerHTML = '<div class="errbox">구입일을 확인해 주세요.</div>'; return; }
   if (!o.tireLifeKm || o.tireLifeKm < 10000 || o.tireLifeKm > 200000) { box.innerHTML = '<div class="errbox">타이어 교체주기는 10,000~200,000km 사이로 넣어 주세요.</div>'; return; }
   if (!o.goalKm || o.unitPrice == null || o.unitPrice === false || o.tireStartKm == null || o.tireStartKm === false || o.tireRearStartKm == null || o.tireRearStartKm === false) { box.innerHTML = '<div class="errbox">숫자 칸을 확인해 주세요. (목표 km는 0보다 커야 해요)</div>'; return; }
-  S.settings = normSettings(o); persist(); applyTheme(); render(); toast('설정을 저장했어요.');
+  S.settings = normSettings(o); persist(); applyTheme(); render(); toast('설정을 저장했어요.'); afterSave();
 }
 
 /* ---------- 백업 ---------- */
 const backupText = () => JSON.stringify({ settings: S.settings, logs: S.logs }, null, 2);
 const markBackup = () => { uiPref.lastBackup = fmtD(D.today); saveUiPref(); };
-async function saveFile(name, text, mime, done) {   // 앱: 공유 창 / 아이폰 Safari: 공유 시트 / 그 외: 다운로드
+// 자동 백업: 저장 버튼을 누를 때마다 이 기기 안(ABKEY)에 최근 5개 보관 + 동기화 즉시 업로드 + (켜져 있으면) 백업 파일 저장
+const ABKEY = KEY + '.autobak', AB_MAX = 5;
+const autoFileOn = () => uiPref.autoFile != null ? !!uiPref.autoFile : IS_IOS;   // 기본: 아이폰·아이패드 켜짐
+function abList() { try { const a = JSON.parse(localStorage.getItem(ABKEY)); return Array.isArray(a) ? a.filter(x => x && typeof x.text === 'string') : []; } catch (e) { return []; } }
+function autoSnap() {
+  const text = backupText(); let a = abList();
+  if (a[0] && a[0].text === text) return;
+  a.unshift({ t: Date.now(), n: S.logs.length, text });
+  for (a = a.slice(0, AB_MAX); a.length; a.pop()) { try { localStorage.setItem(ABKEY, JSON.stringify(a)); return; } catch (e) { /* 공간 부족: 오래된 것부터 버림 */ } }
+}
+function afterSave() {
+  autoSnap();
+  if (Sync.on()) { clearTimeout(Sync.timer); Sync.timer = 0; Sync.now(); }
+  if (autoFileOn()) saveFile('ioniq6-ledger-' + fmtD(D.today) + '.json', backupText(), 'application/json', markBackup, true);
+}
+function abRestore(i) {
+  const b = abList()[i]; if (!b) return;
+  let o; try { o = JSON.parse(b.text); } catch (e) { return toast('이 자동 백업을 읽지 못했어요.'); }
+  autoSnap();   // 되돌리기 전 상태도 남겨 둔다
+  S.settings = normSettings(o.settings); S.logs = (o.logs || []).map(normLog).filter(Boolean);
+  persist(); applyTheme(); render(); toast(fmtT(b.t) + ' 자동 백업으로 되돌렸어요.', { ms: 3500 });
+}
+async function saveFile(name, text, mime, done, quiet) {   // 앱: 공유 창 / 아이폰 Safari: 공유 시트 / 그 외: 다운로드
   if (NATIVE) {
     window.webkit.messageHandlers.ioniq6Backup.postMessage({ name, text });
-    toast('공유 창에서 "파일에 저장"을 고르면 보관돼요.'); done(); return;
+    if (!quiet) toast('공유 창에서 "파일에 저장"을 고르면 보관돼요.'); done(); return;
   }
   if (IS_IOS && navigator.canShare && window.File) {
     const file = new File([text], name, { type: mime });
     if (navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); toast('공유 창에서 "파일에 저장"을 고르면 보관돼요.'); done(); }
-      catch (e) { if (e.name !== 'AbortError') toast('공유하지 못했어요. 백업 내용 복사를 이용하세요.'); }
+      try { await navigator.share({ files: [file] }); if (!quiet) toast('공유 창에서 "파일에 저장"을 고르면 보관돼요.'); done(); }
+      catch (e) { if (e.name !== 'AbortError' && !quiet) toast('공유하지 못했어요. 백업 내용 복사를 이용하세요.'); }
       return;
     }
   }
@@ -1267,7 +1292,7 @@ async function saveFile(name, text, mime, done) {   // 앱: 공유 창 / 아이�
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast('파일을 저장했어요.'); done();
+  if (!quiet) toast('파일을 저장했어요.'); done();
 }
 function download() { saveFile('ioniq6-ledger-' + fmtD(D.today) + '.json', backupText(), 'application/json', () => { markBackup(); render(); }); }
 // CSV(엑셀용): BOM + 따옴표 처리 + 수식 주입 방지(=,+,-,@로 시작하는 글자는 앞에 ' 붙임)
@@ -1353,6 +1378,11 @@ document.addEventListener('click', e => {
     case 'pdel': t.closest('.prow').remove(); break;
     case 'pup': { const r = t.closest('.prow'); if (r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); break; }
     case 'hideInstall': uiPref.hideInstall = true; saveUiPref(); render(); break;
+    case 'abfile': { const b = abList()[Number(v)]; if (b) saveFile('ioniq6-ledger-' + fmtD(D.today) + '.json', b.text, 'application/json', () => { markBackup(); render(); }); break; }
+    case 'abrest':
+      if (t.dataset.armed) abRestore(Number(v));
+      else { arm(t); t.textContent = '한 번 더 눌러 되돌리기'; }
+      break;
     case 'symake': syncSetup(true); break;
     case 'sylink': syncSetup(false); break;
     case 'synow': Sync.now(true); break;
@@ -1379,6 +1409,7 @@ document.addEventListener('change', e => {
     f.elements.unit.value = String(u); f.elements.unit.placeholder = String(u); f.elements.unit.classList.remove('calc');
     qUnitSync(f); captureDraft(f);
   }
+  if (e.target.id === 'autoFile') { uiPref.autoFile = e.target.checked; saveUiPref(); toast(e.target.checked ? '저장할 때마다 백업 파일도 저장해요.' : '자동 백업 파일 저장을 껐어요. (기기 안 자동 백업·동기화는 계속돼요)'); }
   if (e.target.id === 'impFile' && e.target.files[0]) {
     if (e.target.files[0].size > MAX_IMPORT) { e.target.value = ''; toast('파일이 너무 커요(5MB 초과). 차계부 백업 파일이 맞는지 확인하세요.'); return; }
     const r = new FileReader();

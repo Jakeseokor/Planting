@@ -306,14 +306,14 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   ok(!(await sap.isVisible('.install')), '홈 화면 앱 실행 시 안내 숨김');
   await sa.close();
   // 오프라인: http로 서빙 → 서비스 워커 등록 → 오프라인에서 다시 열기
-  const http = require('http');
+  const http = require('http'); let NEWVER = false;
   const DIR = path.dirname(FILE);
   const server = http.createServer((q, r) => {
     const f = q.url.split('?')[0].endsWith('/') ? 'index.html' : path.basename(q.url.split('?')[0]);
     const fp = path.join(DIR, f);
     if (!fs.existsSync(fp)) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8' });
-    r.end(fs.readFileSync(fp));
+    r.end(NEWVER && f === 'index.html' ? fs.readFileSync(fp, 'utf8').replace('<title>', '<title>NEWVER ') : fs.readFileSync(fp));
   });
   await new Promise(r => server.listen(0, r));
   const off = await browser.newContext({ viewport: { width: 390, height: 860 } });
@@ -328,6 +328,13 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
   await off.setOffline(true);
   await op.reload();
   ok((await op.textContent('#nowKm')).includes('82,000km'), '오프라인에서도 열리고 기록 유지');
+  // 온라인으로 돌아오면 저장본이 아니라 서버의 새 버전을 바로 보여 줌(한 번 열면 반영)
+  await off.setOffline(false); NEWVER = true;
+  await op.reload();
+  ok(await op.evaluate(() => document.title.includes('NEWVER')), '온라인이면 새 버전을 바로 보여 줌(오래된 저장본 아님)');
+  NEWVER = false;
+  await op.click('nav.tabs button[data-v="set"]');
+  ok(/버전 \d{4}\.\d{2}\.\d{2}/.test(await op.textContent('#ver')), '설정 탭 맨 아래 버전 표시');
 
   // 12-1) 새로고침해도 작성 중인 입력 유지 + 새로고침 경고
   const dc = await browser.newContext({ viewport: { width: 390, height: 860 } });

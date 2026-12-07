@@ -241,6 +241,7 @@ svg.chart text.vl{fill:var(--text);font-weight:700}
    아이오닉6 차계부 — 단일 파일 앱. 데이터: localStorage 'ioniq6-ledger' = {settings, logs}
    ========================================================= */
 const KEY = 'ioniq6-ledger';
+const APP_VER = '2026.12.07';   // 화면 맨 아래(설정 탭)에 보이는 버전. 배포할 때 날짜로 바꾼다
 const BASE = { date: '2026-12-06', km: 81701 };        // 기준점(계기판). 구입일 0km와 함께 주행거리 기준
 // 충전 장소 기본 목록(설정에서 이름·순서·급속 여부·기본값을 바꿀 수 있다). fast: 급속충전 비율에 포함
 const DEF_PLACES = [{ name: '회사 완속', fast: false }, { name: '집 완속', fast: false }, { name: '공용 완속', fast: false }, { name: '급속', fast: true }, { name: '초급속', fast: true }];
@@ -1125,7 +1126,8 @@ function renderSet() {
   <label class="f wide">백업 파일<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
   <label class="f wide" style="margin-top:8px">JSON 붙여넣기<textarea id="impText" placeholder='{"settings":{...},"logs":[...]}'></textarea></label>
   <label class="row small" style="margin-top:8px"><input type="checkbox" id="impSet" style="width:auto"> 설정도 가져온 값으로 바꾸기</label>
-  <div class="row" style="margin-top:10px"><button class="btn pri" data-act="import">합치기</button></div></div>`;
+  <div class="row" style="margin-top:10px"><button class="btn pri" data-act="import">합치기</button></div></div>
+  <p class="muted small" id="ver" style="text-align:center;margin:18px 0 4px">버전 ${APP_VER} · 기기 간 동기화 지원</p>`;
 }
 
 /* ---------- 입력 창 ---------- */
@@ -1415,7 +1417,12 @@ if (hasDraft()) toast('저장하지 않은 입력을 되살렸어요. 저장을 
 // 새로고침·닫기 전 경고(PC 브라우저). 아이폰 Safari는 경고 창을 띄우지 않으므로 위 임시 저장으로 내용을 지킨다
 window.addEventListener('beforeunload', e => { if (hasDraft()) { e.preventDefault(); e.returnValue = ''; } });
 // 홈 화면 앱: 웹 주소(http/https)로 열렸을 때만 오프라인 캐시(sw.js)를 등록한다. 파일 더블클릭(file://)은 그대로 동작
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // 새 버전의 오프라인 캐시가 이 화면을 넘겨받으면(예전 버전이 떠 있던 경우) 다시 열기를 권한다
+  const hadSw = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSw) toast('새 버전을 받았어요.', { action: '다시 열기', ms: 15000, onAction: () => location.reload() }); });
+  navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => { });
+}
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
 </script>
 </body>

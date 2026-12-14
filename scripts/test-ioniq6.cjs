@@ -500,29 +500,31 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
 
   // 12-2) 기기 간 동기화: GitHub Gist API를 가짜 서버로 대체해 아이폰(390px)·아이패드(1024px) 두 기기 시뮬레이션
   {
-    const TOKEN = 'ghp_TESTTOKEN0123456789abcdef', gists = {}; let gidN = 0;
+    const TOKEN = 'ghp_TESTTOKEN0123456789abcdef', gists = {}; let gidN = 0, lastFile = '', noT = 0, hold = {};
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PATCH,OPTIONS', 'content-type': 'application/json' };
-    const mock = cx => cx.route('https://api.github.com/**', async route => {
+    const mock = (cx, who) => cx.route('https://api.github.com/**', async route => {
       const req = route.request(), u = new globalThis.URL(req.url()), m = req.method();
       const send = (status, body) => route.fulfill({ status, headers: cors, body: JSON.stringify(body) });
       if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors, body: '' });
       if (req.headers()['authorization'] !== 'Bearer ' + TOKEN) return send(401, { message: 'Bad credentials' });
       const view = id => ({ id, files: Object.fromEntries(Object.entries(gists[id].files).map(([k, v]) => [k, { filename: k, content: v, truncated: false }])) });
-      if (u.pathname === '/gists' && m === 'POST') { const b = JSON.parse(req.postData()); const id = 'a1b2c3d4e5f6' + (++gidN); gists[id] = { public: b.public, files: Object.fromEntries(Object.entries(b.files).map(([k, v]) => [k, v.content])) }; return send(201, view(id)); }
+      if (u.pathname === '/gists' && m === 'POST') { const b = JSON.parse(req.postData()); const id = 'a1b2c3d4e5f6' + (++gidN); gists[id] = { public: b.public, files: Object.fromEntries(Object.entries(b.files).map(([k, v]) => [k, v.content])) }; lastFile = Object.values(b.files)[0].content; return send(201, view(id)); }
       const mm = /^\/gists\/(\w+)$/.exec(u.pathname);
-      if (mm && gists[mm[1]] && m === 'GET') return send(200, view(mm[1]));
-      if (mm && gists[mm[1]] && m === 'PATCH') { const b = JSON.parse(req.postData()); Object.entries(b.files).forEach(([k, v]) => { gists[mm[1]].files[k] = v.content; }); return send(200, view(mm[1])); }
+      if (mm && gists[mm[1]] && m === 'GET') { if (!u.searchParams.get('t')) noT++; const v = view(mm[1]); if (hold[who]) await hold[who]; return send(200, v); }   // hold: 예전 내용을 늦게 돌려줌(경쟁 재현)
+      if (mm && gists[mm[1]] && m === 'PATCH') { const b = JSON.parse(req.postData()); Object.entries(b.files).forEach(([k, v]) => { if (v === null) delete gists[mm[1]].files[k]; else { gists[mm[1]].files[k] = v.content; lastFile = v.content; } }); return send(200, view(mm[1])); }
       return send(404, { message: 'Not Found' });
     });
-    const mk = async vp => { const cx = await browser.newContext({ viewport: vp }); await mock(cx); const pg = await cx.newPage();
+    const mk = async (vp, who) => { const cx = await browser.newContext({ viewport: vp }); await mock(cx, who); const pg = await cx.newPage();
       pg.on('console', m => { if (m.type() === 'error' && !/401|404/.test(m.text())) errors.push(m.text()); }); pg.on('pageerror', e => errors.push(String(e))); pg.on('dialog', d => { errors.push('dialog'); d.dismiss(); });
       await pg.goto(URL); return [cx, pg]; };
-    const [ca, A] = await mk({ width: 390, height: 844 }), [cb, B] = await mk({ width: 1024, height: 768 });
+    const [ca, A] = await mk({ width: 390, height: 844 }, 'A'), [cb, B] = await mk({ width: 1024, height: 768 }, 'B');
     let clk = new Date(2026, 11, 6, 12, 0, 0).getTime();
     const tick = async () => { clk += 60000; await ca.clock.setFixedTime(clk); await cb.clock.setFixedTime(clk); };
     const idle = X => X.waitForFunction(() => !Sync.busy && !Sync.timer, null, { timeout: 8000 });
     const sync = async X => { await X.evaluate(() => Sync.now()); await idle(X); };
-    const gist = () => { const id = Object.keys(gists)[0]; return id ? gists[id].files['ioniq6-ledger.json'] : ''; };
+    const gist = () => lastFile;   // 마지막으로 올린 기기 파일
+    const gistAll = () => Object.values(gists).map(g => Object.values(g.files).join('\n')).join('\n');
+    const devFile = async X => gists[Object.keys(gists)[0]].files['ioniq6-ledger.' + await X.evaluate(() => Sync.cfg.dev) + '.json'];
     ok(/connect-src 'self' https:\/\/api\.github\.com https:\/\/gist\.githubusercontent\.com;/.test(html), 'CSP: GitHub Gist API만 추가 허용');
     // 아이폰: 새 Gist 만들기
     await tab(A, 'set');
@@ -559,6 +561,19 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
     await sync(A);
     ok((await st(A)).settings.goalKm === 400000 && (await st(B)).settings.goalKm === 400000, '같은 설정을 양쪽에서 고치면 나중에 고친 값(40만km)');
     ok((await A.textContent('#nowKm')).includes('40만'), '받은 설정이 화면(머리글)에 반영');
+    // 경쟁: 아이패드가 예전 내용을 읽는 사이 아이폰이 저장해도, 아이패드 저장이 아이폰 기록을 지우지 않음(기기마다 자기 파일)
+    await tick(); await B.evaluate(() => { S.logs.push(normLog({ id: 'rb', kind: 'odo', date: '2026-12-06', km: 81962 })); persist(); clearTimeout(Sync.timer); Sync.timer = 0; });
+    let release; hold.B = new Promise(r => { release = r; });
+    const bRun = B.evaluate(() => Sync.now());
+    await new Promise(r => setTimeout(r, 300));
+    await tick(); await A.evaluate(() => { S.logs.push(normLog({ id: 'ra', kind: 'odo', date: '2026-12-06', km: 81961 })); persist(); }); await idle(A);
+    release(); hold.B = null; await bRun; await idle(B);
+    ok(JSON.parse(await devFile(A)).logs.some(l => l.id === 'ra') && JSON.parse(await devFile(B)).logs.some(l => l.id === 'rb'), '경쟁: 예전 내용을 읽은 아이패드가 저장해도 아이폰 기록이 Gist에 남음');
+    await sync(B); await sync(A);
+    ok((await st(B)).logs.some(l => l.id === 'ra') && (await st(A)).logs.some(l => l.id === 'rb'), '경쟁 뒤 다음 동기화에서 양쪽 모두 반영');
+    ok(Object.keys(gists[gid].files).filter(n => /^ioniq6-ledger\.[0-9a-f]+\.json$/.test(n)).length === 2 && !gists[gid].files['ioniq6-ledger.json'], 'Gist: 기기마다 파일 1개(ioniq6-ledger.<기기>.json)');
+    ok(noT === 0, 'Gist 읽기에 ?t= 붙여 중간 캐시 피함');
+    ok(await A.$eval('#syncChip', e => !e.hidden && /^동기화 \d\d:\d\d$/.test(e.textContent)), '머리글에 동기화 상태(마지막 시각) 표시');
     // 입력 중에는 화면을 다시 그리지 않음
     await tick(); await B.evaluate(() => { S.logs.push(normLog({ id: 'pc', kind: 'odo', date: '2026-12-06', km: 81970 })); persist(); }); await idle(B);
     await tab(A, 'ledger'); await A.click('#qf [name=memo], #qf [name=kwh]'); await A.keyboard.type('12');
@@ -567,7 +582,7 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
     await A.fill('#qf [name=kwh]', '');
     // 토큰은 상태·백업·Gist에 없음
     const tokenLeak = await A.evaluate(tk => localStorage.getItem('ioniq6-ledger').includes(tk) || backupText().includes(tk), TOKEN);
-    ok(!tokenLeak && !gist().includes(TOKEN), '토큰은 기록·백업·Gist에 들어가지 않음(이 기기 동기화 설정에만)');
+    ok(!tokenLeak && !gistAll().includes(TOKEN), '토큰은 기록·백업·Gist에 들어가지 않음(이 기기 동기화 설정에만)');
     // 마지막 동기화 표시·연결 해제(2단계)
     await tab(B, 'set');
     ok((await B.textContent('#syInfo')).includes('마지막 동기화: 2026-12-06'), '마지막 동기화 시각 표시');
@@ -579,6 +594,15 @@ const TABS = ['ledger', 'dash', 'charge', 'odo', 'tire', 'maint', 'set'];
     await B.fill('#syTok', 'ghp_WRONGTOKEN0123456789abcdef'); await B.fill('#syGist', gid); await B.click('[data-act=sylink]');
     await B.waitForSelector('#symsg .warnbox');
     ok((await B.textContent('#symsg')).includes('토큰이 맞지 않') && !(await B.evaluate(() => Sync.on())), '잘못된 토큰 → "토큰이 맞지 않거나 만료" 안내, 연결 안 됨');
+    ok(await B.$eval('#syncChip', e => e.hidden), '동기화 꺼지면 머리글 표시 숨김');
+    // 예전 버전(단일 파일 ioniq6-ledger.json) Gist에 연결 → 내용을 받고 기기 파일로 옮김
+    gists.legacy0000000 = { public: false, files: { 'ioniq6-ledger.json': JSON.stringify({ v: 1, settings: {}, settingsMt: 0, deleted: {}, logs: [{ id: 'old1', kind: 'odo', date: '2026-12-01', km: 81000, _mt: 5 }] }) } };
+    await B.fill('#syTok', TOKEN); await B.fill('#syGist', 'legacy0000000'); await B.click('[data-act=sylink]'); await B.waitForSelector('#syId'); await idle(B);
+    const lg = gists.legacy0000000.files;
+    ok((await st(B)).logs.some(l => l.id === 'old1') && !lg['ioniq6-ledger.json'] && Object.keys(lg).length === 1 && JSON.parse(Object.values(lg)[0]).logs.some(l => l.id === 'old1'), '예전 단일 파일 Gist → 내용 받고 기기 파일로 옮김');
+    // 연결 오류면 머리글에 '동기화 안 됨'
+    await B.evaluate(() => { Sync.cfg.token = 'ghp_EXPIREDTOKEN0123456789abc'; }); await sync(B);
+    ok(await B.$eval('#syncChip', e => !e.hidden && e.textContent === '동기화 안 됨' && e.classList.contains('err')), '동기화 오류 → 머리글 "동기화 안 됨"(빨강)');
     for (const [X, w] of [[A, 390], [B, 1024]]) { await tab(X, 'set'); ok(await X.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `동기화 카드 ${w}px 가로 넘침 없음`); }
     await ca.close(); await cb.close();
   }

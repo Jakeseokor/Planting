@@ -63,11 +63,12 @@
 - 이 저장소 환경에는 Swift가 없어 빌드 확인은 Mac/iPad에서 한다.
 
 ### 기기 간 동기화 (내 GitHub 비공개 Gist, 아이폰 ↔ 아이패드)
-- 설정 탭 '기기 간 동기화'(`syncCard`): 첫 기기에서 토큰(classic, `gist` 권한) → '새 Gist 만들기', 다른 기기에서 같은 토큰 + Gist ID(주소 붙여넣기도 됨) → '기존 Gist에 연결'. Gist 파일 `ioniq6-ledger.json` = `{v:1, app, settings, settingsMt, logs, deleted}`.
-- 토큰·Gist id는 `ioniq6-ledger.sync`(`Sync.cfg`: token, gistId, last, err)에만 둔다. 상태·백업·Gist 내용에 토큰을 넣지 않는다. 토큰 입력칸은 password, 연결 후 다시 보여 주지 않는다.
+- 설정 탭 '기기 간 동기화'(`syncCard`): 첫 기기에서 토큰(classic, `gist` 권한) → '새 Gist 만들기', 다른 기기에서 같은 토큰 + Gist ID(주소 붙여넣기도 됨) → '기존 Gist에 연결'. Gist에는 **기기마다 파일 하나** `ioniq6-ledger.<기기id>.json` = `{v:2, app, dev, at, settings, settingsMt, logs, deleted}`(기기 id는 `Sync.cfg.dev`, 연결할 때 새로 만듦). 각 기기는 자기 파일만 PATCH하고 읽을 때는 모든 기기 파일을 `mergeStates`로 합친다 — 한 파일을 같이 덮어쓰면 예전 내용을 읽은 기기가 다른 기기의 새 기록을 지우는 경쟁이 생기므로 하나로 되돌리지 않는다. 예전 단일 파일 `ioniq6-ledger.json`과 반년(`STALE_DEV`) 넘게 안 쓴 다른 기기 파일은 합친 뒤 지운다(PATCH에서 `null`). 읽기 주소에 `?t=시각`을 붙여 중간 캐시를 피한다.
+- 토큰·Gist id는 `ioniq6-ledger.sync`(`Sync.cfg`: token, gistId, dev, last, err)에만 둔다. 상태·백업·Gist 내용에 토큰을 넣지 않는다. 토큰 입력칸은 password, 연결 후 다시 보여 주지 않는다.
 - 수정 시각은 `persist()`가 중앙에서 찍는다: 마지막 저장 스냅숏(`snap`)과 비교해 바뀐 기록 `_mt`, 지운 기록 `S.deleted[id]`, 바뀐 설정 `S.settingsMt`(`stampChanges`). 그래서 데이터를 바꾸는 코드는 `persist()`만 부르면 된다. 동기화로 받은 내용은 `persist(false)`(시각을 새로 찍지 않음). 시각을 찍으면 1.5초 뒤 자동 업로드(`Sync.later`).
 - 합치기(`mergeStates`): 기록은 id별로 `_mt`가 늦은 쪽, 지운 시각이 더 늦거나 같으면 삭제. 설정은 `settingsMt`가 늦은 쪽(같으면 이 기기). 삭제 표시는 1년(`DEL_KEEP`) 뒤 버린다.
-- 동기화 시점(`Sync.now`, 동시에 하나만, 도중 요청은 끝난 뒤 한 번 더): 열 때, `visibilitychange`(앱으로 돌아올 때), `online`, 보고 있을 때 1분마다, 저장 후 1.5초. 받은 내용 반영은 `safeRender()`(입력 중·기록 창이 열려 있으면 미뤘다가 입력이 끝나면 그림).
+- 동기화 시점(`Sync.now`, 동시에 하나만, 도중 요청은 끝난 뒤 한 번 더): 열 때, `visibilitychange`(앱으로 돌아올 때 / 떠날 때 보낼 것이 있으면)·`pagehide`, `online`, 보고 있을 때 20초마다, 저장 후 1.5초(저장 버튼은 즉시).
+- 머리글 `#syncChip`(`syncChip()`): 동기화가 켜져 있을 때만 '동기화 HH:MM' / '동기화 중…' / 오류면 '동기화 안 됨'(빨강). 누르면 설정 탭. 받은 내용 반영은 `safeRender()`(입력 중·기록 창이 열려 있으면 미뤘다가 입력이 끝나면 그림).
 - 동기화가 켜져 있고 오류가 없으면 대시보드 백업 알림을 띄우지 않는다.
 - 테스트는 `context.route`로 가짜 Gist 서버를 만들어 두 기기(390px·1024px)를 시뮬레이션하고, `clock.setFixedTime`으로 시각을 1분씩 넘기며 검사한다. 실제 토큰을 쓰지 않는다.
 

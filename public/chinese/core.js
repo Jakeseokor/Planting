@@ -9,12 +9,13 @@
   // 마지막 글자를 경성으로 읽는 낱말
   const LIGHT = ('早上 晚上 时候 朋友 地方 便宜 漂亮 舒服 客气 关系 意思 东西 名字 衣服 生意 商量 麻烦 明白 认识 喜欢 休息 消息 眼睛 ' +
     '星星 先生 打算 头发 学生 清楚 厉害 告诉 事情 多少 豆腐 窗户 丈夫 暖和 热闹 聪明 大夫 师傅 力气 脾气 福气 运气 耳朵 嘴巴 西瓜 ' +
-    '家里 车里 心里 手里 桌上 身上 手上 路上 台上 子上 车上 床上').split(' ');
+    '饺子 橘子 家里 车里 心里 手里 桌上 身上 手上 路上 台上 子上 车上 床上').split(' ');
   const DOUBLE = '看走尝试聊等想说听坐问谢爸妈哥姐弟妹爷奶星太叔舅';
   // [문장 속 낱말, 고칠 글자 위치, 병음]: 라이브러리가 자주 틀리는 다음자
   const FIX = [
     ['对不起', 1, 'bu'], ['差不多', 1, 'bu'], ['看不清', 1, 'bu'], ['听不清', 1, 'bu'], ['听不懂', 1, 'bu'], ['看不懂', 1, 'bu'], ['用不着', 1, 'bu'],
     ['自己种', 2, 'zhòng'], ['倒酒', 0, 'dào'], ['倒茶', 0, 'dào'], ['倒水', 0, 'dào'], ['一言为定', 2, 'wéi'], ['星期一次', 2, 'yí'],
+    ['睡不着', 1, 'bu'], ['睡不着', 2, 'zháo'], ['想种', 1, 'zhòng'], ['单一点', 1, 'yì'],
   ];
 
   function rawPinyin(text) {
@@ -43,7 +44,7 @@
       if (o.c === '了' && o.p === 'liǎo' && !/[解不得]/.test(b) && !/[不得]/.test(a)) o.p = 'le';
       if (o.c === '谁') o.p = 'shéi';
       if (o.c === '呢') o.p = 'ne';
-      if (o.c === '个' && /[一二两三四五六七八九十百千半几这那哪每多上下整]/.test(a)) o.p = 'ge';
+      if (o.c === '个' && /[一二两三四五六七八九十百千半几这那哪每多上下整洗]/.test(a)) o.p = 'ge';
       if (o.c === a && DOUBLE.includes(o.c)) light(i);
       if (o.c === '儿' && isHan(a) && !/[女婴幼少孤男胎]/.test(a) && !/[子童歌女科]/.test(b)) { o.p = 'r'; o.t = 'r'; }
     }
@@ -135,23 +136,32 @@
   }
   // AI 표현 판단: 合适/不合适, 추천 중국어, 뜻, 이유
   function parseVerdict(text) {
-    const L = String(text || '').split('\n').map(s => s.replace(/^\s*(第?[一二三四1234][行.):：]|[-*])\s*[:：]?\s*/, '').trim()).filter(Boolean);
+    const L = String(text || '').split('\n').map(s => s.replace(/^\s*(第?[一二三四五六七八九1-9][行.):：]|[-*])\s*[:：]?\s*/, '').trim()).filter(Boolean);
     const zh = L.slice(1).find(s => /[\u3400-\u9fff]/.test(s) && !/[가-힣]/.test(s)), ko = L.filter(s => /[가-힣]/.test(s));
     if (!L.length || !/合适/.test(L[0]) || !zh) return null;
-    return { good: !/不合适/.test(L[0]), zh, ko: ko[0] || '', why: ko[1] || '' };
+    const next = talk(L.slice(L.indexOf(zh) + 1)); // 추천 뒤에 이어지는 상대의 다음 말
+    return { good: !/不合适/.test(L[0]), zh, ko: ko[0] || '', why: ko[1] || '', next };
   }
+  // '중국어 줄 + 한국어 줄' 짝: 첫 짝은 상대의 다음 말, 나머지는 내가 할 수 있는 대답. 대답이 없으면 null
+  function talk(L) {
+    const p = [];
+    L.forEach((s, i) => { if (/[\u3400-\u9fff]/.test(s) && !/[가-힣]/.test(s) && /[가-힣]/.test(L[i + 1] || '')) p.push({ zh: s, ko: L[i + 1] }); });
+    return p.length > 1 ? { zh: p[0].zh, ko: p[0].ko, opts: p.slice(1, 3) } : null;
+  }
+  const parseNext = text => talk(String(text || '').split('\n').map(s => s.replace(/^\s*(第?[一二三四五六1-6][行.):：]|[-*])\s*[:：]?\s*/, '').trim()).filter(Boolean));
 
   function parseLessons(text) {
     const L = [];
-    let cur = null;
+    let cur = null, sec = null;
     for (const line of text.split('\n')) {
       const s = line.trim();
       if (!s) continue;
       const f = s.slice(2).split('|').map(x => x.trim());
-      if (s[0] === '@') L.push(cur = { id: f[0], cat: f[1], title: f[2], scene: f[3], who: f[4], pat: f[5], patDesc: f[6], words: [], turns: [] });
+      if (s[0] === '@') { L.push(cur = { id: f[0], cat: f[1], title: f[2], scene: f[3], who: f[4], pat: f[5], patDesc: f[6], words: [], turns: [], a: [], b: [], end: [] }); sec = cur.turns; }
+      else if (s[0] === '*') sec = cur[s.slice(1).trim()];
       else if (s[0] === '+') cur.words = s.slice(2).split(', ').map(w => w.split('='));
-      else if (s[0] === 'A') cur.turns.push({ zh: f[0], ko: f[1], opts: [] });
-      else if (s[0] === 'B') cur.turns[cur.turns.length - 1].opts.push({ zh: f[0], ko: f[1], rzh: f[2] || '', rko: f[3] || '' });
+      else if (s[0] === 'A') sec.push({ zh: f[0], ko: f[1], opts: [] });
+      else if (s[0] === 'B') sec[sec.length - 1].opts.push({ zh: f[0], ko: f[1], rzh: f[2] || '', rko: f[3] || '' });
     }
     return L;
   }
@@ -193,7 +203,7 @@
   const GAP = [0, 1, 3, 7, 14, 30]; // 복습 간격(일)
   const nextBox = (box, ok) => (ok ? Math.min(box + 1, GAP.length - 1) : 0);
 
-  const Core = { py, toneLine, compare, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, perfect, weak, GAP, nextBox, isHan };
+  const Core = { py, toneLine, compare, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, parseNext, perfect, weak, GAP, nextBox, isHan };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

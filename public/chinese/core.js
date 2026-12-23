@@ -121,6 +121,26 @@
     return r;
   }
 
+  // 완벽: 모든 글자가 맞고 군더더기가 거의 없다
+  const perfect = r => r.score >= 95 && Object.values(r.marks).every(m => m === 'ok');
+  // 틀린 글자들이 든 짧은 토막(앞뒤 한 글자 포함). 문장 대부분이 틀렸으면 문장 전체, 틀린 글자가 없으면 ''
+  function weak(target, marks) {
+    const c = py(target), bad = Object.keys(marks).filter(i => marks[i] !== 'ok').map(Number);
+    if (!bad.length) return '';
+    let a = Math.min(...bad), b = Math.max(...bad);
+    if (b - a > 5) return target;
+    if (c[a - 1] && c[a - 1].p) a--;
+    if (c[b + 1] && c[b + 1].p) b++;
+    return c.slice(a, b + 1).map(o => o.c).join('');
+  }
+  // AI 표현 판단: 合适/不合适, 추천 중국어, 뜻, 이유
+  function parseVerdict(text) {
+    const L = String(text || '').split('\n').map(s => s.replace(/^\s*(第?[一二三四1234][行.):：]|[-*])\s*[:：]?\s*/, '').trim()).filter(Boolean);
+    const zh = L.slice(1).find(s => /[\u3400-\u9fff]/.test(s) && !/[가-힣]/.test(s)), ko = L.filter(s => /[가-힣]/.test(s));
+    if (!L.length || !/合适/.test(L[0]) || !zh) return null;
+    return { good: !/不合适/.test(L[0]), zh, ko: ko[0] || '', why: ko[1] || '' };
+  }
+
   function parseLessons(text) {
     const L = [];
     let cur = null;
@@ -160,7 +180,7 @@
 
   // AI 답: 1줄 중국어 / 2줄 한국어 / (있으면) 3줄 고친 문장. 형식이 조금 어긋나도 읽는다.
   function parseReply(text) {
-    const L = String(text || '').split('\n').map(s => s.replace(/^\s*(第?[123][行.):：]|[-*])\s*[:：]?\s*/, '').trim()).filter(Boolean);
+    const L = String(text || '').split('\n').map(s => s.replace(/^\s*(第?[一二三123][行.):：]|[-*])\s*[:：]?\s*/, '').trim()).filter(Boolean);
     const zh = [], ko = [];
     for (const s of L) (/[가-힣]/.test(s) ? ko : /[\u3400-\u9fff]/.test(s) ? zh : []).push(s);
     const first = L.findIndex(s => zh.includes(s)), koAt = L.findIndex(s => ko.includes(s));
@@ -173,7 +193,7 @@
   const GAP = [0, 1, 3, 7, 14, 30]; // 복습 간격(일)
   const nextBox = (box, ok) => (ok ? Math.min(box + 1, GAP.length - 1) : 0);
 
-  const Core = { py, toneLine, compare, best, normNum, num2zh, parseLessons, parsePaste, parseReply, GAP, nextBox, isHan };
+  const Core = { py, toneLine, compare, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, perfect, weak, GAP, nextBox, isHan };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

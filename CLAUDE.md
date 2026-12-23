@@ -7,7 +7,7 @@
 - 2027 전국일주 여행계획표: `public/trip/index.html` 단일 파일 (빌드 후 `/trip/`)
 - 사주 명식: `public/saju/` (index.html + `saju-core.js` 계산 + `saju-reading.js` 풀이 + `saju-shorts.js` 쇼츠 영상, 빌드 후 `/saju/`). 쇼츠 CLI는 `scripts/saju-shorts/make.mjs`
 - 아이오닉6 차계부: `public/ioniq6/index.html` 단일 파일 (빌드 후 `/ioniq6/`), 아이폰 네이티브 앱 `ios/Ioniq6Ledger.swiftpm`. 규칙·데이터 형식은 아래 '아이오닉6 차계부 규칙', 테스트는 `node scripts/test-ioniq6.cjs`
-- 중국어 말동무(회화 연습): `public/chinese/` (index.html 화면 + `core.js` 계산 + `lessons.js` 대화, 빌드 후 `/chinese/`). 규칙은 아래 '중국어 말동무 규칙', 테스트는 `node scripts/test-chinese.cjs`
+- 중국어 말동무(회화 연습): `public/chinese/` (index.html 화면 + `core.js` 계산 + `lessons.js` 대화, 빌드 후 `/chinese/`). 규칙은 아래 '중국어 말동무 규칙', 테스트는 `node scripts/test-chinese.cjs`(세 묶음 동시 실행)
 
 ## 전국일주 여행계획표 규칙 (`public/trip/index.html`)
 
@@ -43,10 +43,15 @@
 
 ## 중국어 말동무 규칙 (`public/chinese/`)
 
-- 흐름(장면): 상대 말 → 내 문장 모범 발음(`NATIVE`, 기기에서 가장 자연스러운 음성) → 따라 말하기 → 틀린 부분만 천천히(`Core.weak`) + 전체 다시 듣기 → 완벽(`Core.perfect`: 모든 글자 일치, 95% 이상)할 때까지 반복 → 다음. 엔진(`setGoal/heard/perfect/correct/suggest/skip`)은 장면·복습·자유 대화가 같이 쓴다. 인식 오류로 갇히지 않게 '넘어가기'는 항상 둔다.
+- 시작 화면(`#splash`): 만리장성·홍등은 인라인 SVG, 사진은 `me.jpg`(사용자가 준 영상의 한 장면). 저장소와 주소가 공개이므로 얼굴이 보이는 사진으로 바꾸려면 먼저 사용자에게 확인한다.
+- 디자인: 노란 바탕 + 별(`body`,`.talk` 배경), 글은 흰 말풍선(`.bub`)·카드 위. 사용자가 고른 배경이라 다크 모드에서도 같은 색을 쓴다. 다른 앱의 로고·캐릭터·이미지는 넣지 않는다.
+- 주제 화면: 분야 말풍선(`CATS`) → 그 분야의 대화 말풍선.
+- 대화 전개: 주고받기 10번 = 앞부분 5번(`turns`) → 5번째 대답에 따라 `a`/`b` 3번 → 마무리(`end`) 2번. 보기에 없는 말을 했고 AI가 알맞다고 하면 `T.live`가 켜져, 그 뒤로는 `followAI()`가 내 대답을 보고 다음 말과 보기 2개를 만든다(말마다 1번). 연결이 안 되거나 한도를 넘으면 준비된 대화로 돌아온다.
+- 음성 선택: `set.vmap` = `{me: 모범 발음, all: 상대 전체, <상대 id>}`, 값은 `URI\t이름`. 고르면 바로 들려준다. 설정을 바꿔 다시 그려도 펼친 `<details>`는 유지한다.
+- 흐름(한 문장): 상대 말 → 내 문장 모범 발음(`NATIVE`, 기기에서 가장 자연스러운 음성) → 따라 말하기 → 틀린 부분만 천천히(`Core.weak`) + 전체 다시 듣기 → 완벽(`Core.perfect`: 모든 글자 일치, 95% 이상)할 때까지 반복 → 다음. 엔진(`setGoal/heard/perfect/correct/suggest/skip`)은 장면·복습·자유 대화가 같이 쓴다. 인식 오류로 갇히지 않게 '넘어가기'는 항상 둔다.
 - 화면은 한 번에 한 문장(`T.goal`)만 보여 준다. 대화 목록·점수·설명을 늘리지 않는다. 자주 안 쓰는 설정은 `<details>`로 접는다.
 - 음성이 끝난 뒤 할 일은 `then()`으로 예약한다(`T.next`). 소리 이벤트가 안 와도 마이크 버튼으로 이어 갈 수 있어야 한다.
-- 토큰: 장면 대화·복습·병음·성조·채점·음성은 모두 기기 안에서 처리한다. AI는 '자유 대화'와, 키가 있을 때 장면에서 보기와 전혀 다른 말(60% 미만)을 한 경우의 표현 판단(`suggest`, 문장당 1번)에만 쓴다. 교정 반복에는 쓰지 않는다. 병음을 AI에게 시키지 않는다. 최근 대화 `HISTORY`개만 보내고, 하루 한도(`set.cap`)에서 멈춘다. 지시문(`sysPrompt`)은 짧게 유지한다.
+- 토큰: 장면 대화·복습·병음·성조·채점·음성은 모두 기기 안에서 처리한다. AI는 '자유 대화'와, 키가 있을 때 장면에서 보기와 전혀 다른 말을 한 경우의 표현 판단(`suggest`, 문장당 1번)과 그 뒤 대화 잇기(`followAI`)에만 쓴다. 교정 반복에는 쓰지 않는다. 병음을 AI에게 시키지 않는다. 최근 대화 `HISTORY`개만 보내고, 하루 한도(`set.cap`)에서 멈춘다. 지시문(`sysPrompt`)은 짧게 유지한다.
 - API 키는 localStorage `zh-talk.key`에만 둔다. 상태(`zh-talk`)·백업·화면·오류 문구에 넣지 않는다. CSP `connect-src`는 `api.anthropic.com`만 허용한다.
 - 대화 추가는 `lessons.js`(형식은 파일 맨 위). 장면 id는 바꾸거나 재사용하지 않는다. 교재 문장을 그대로 옮기지 않는다. 추가한 뒤 병음을 눈으로 확인하고, 틀리면 `core.js`의 `LIGHT`(경성)·`FIX`(다음자)에 넣는다.
 - 병음은 `vendor/pinyin-pro.js`(MIT, 3.29.5) + `Core.py()` 보정. `pinyinPro`를 직접 부르지 않는다.

@@ -8,20 +8,18 @@
 <!-- 'apple-mobile-web-app-capable' 을 일부러 넣지 않는다: 전체 화면 웹 앱에서는 아이폰 음성인식이 막힐 수 있어 Safari 로 열리게 한다. -->
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<meta name="theme-color" content="#0b5f4f">
+<meta name="theme-color" content="#ffb400">
 <style>
-:root{color-scheme:light dark;--bg:#edf2f0;--card:#fff;--ink:#12211d;--sub:#50625c;--line:#d3deda;--pri:#0b5f4f;--pri-ink:#fff;--soft:#dcebe6;--warn:#a33a12;--warn-bg:#fdeee6;
+:root{color-scheme:light;--bg:#ffb400;--card:#fff;--ink:#1f1503;--sub:#5f5138;--line:#ecdcb8;--pri:#b63a08;--pri-ink:#fff;--soft:#fff0cf;--acc:#ff9500;--warn:#a5270f;--warn-bg:#fdeadf;
 --t1:#c2272d;--t2:#9a5700;--t3:#1c7438;--t4:#1f5cb8;--t0:#66736e;--fs:1}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1614;--card:#182421;--ink:#e8f0ed;--sub:#a3b5af;--line:#2c3d38;--pri:#5fd0b3;--pri-ink:#06231c;--soft:#1f3730;--warn:#ffb08f;--warn-bg:#3a2118;
---t1:#ff8d8d;--t2:#f3b45b;--t3:#7bd694;--t4:#8dbcff;--t0:#9fb0aa}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-wrap:anywhere;word-break:keep-all}
+body{margin:0;color:var(--ink);font:17px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-wrap:anywhere;word-break:keep-all}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--t4);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header{background:var(--pri);color:var(--pri-ink);padding:calc(env(safe-area-inset-top) + 12px) 0 12px}
+header{padding:calc(env(safe-area-inset-top) + 12px) 0 12px}
 header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
 h1{font-size:21px;margin:0;line-height:1.3}
 h2{font-size:18px;margin:24px 0 8px}
@@ -39,14 +37,9 @@ nav button.on{border-top-color:var(--pri);color:var(--pri);font-weight:700}
 .btn:disabled{opacity:.5}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 12px;margin:0 -16px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:22px;min-height:44px;padding:8px 16px}
 .chip.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);font-weight:700}
 .wrapchips{display:flex;flex-wrap:wrap;gap:8px}
-.list{padding:0;overflow:hidden}
-.les{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:54px;padding:8px 16px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);font-size:18px}
-.les:last-child{border-bottom:0}
 .done{color:var(--t3);font-size:15px;white-space:nowrap}
 /* 글자 한 칸: 성조 곡선 / 병음 / 한자 */
 .zh{display:flex;flex-wrap:wrap;gap:4px 1px;align-items:flex-end;margin:0}
@@ -64,23 +57,23 @@ nav button.on{border-top-color:var(--pri);color:var(--pri);font-weight:700}
 .tl{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums;margin:2px 0 0}
 .ko{margin:4px 0 0;font-size:16px}
 /* 대화 화면 */
-.talk{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:10}
-.talk .top{background:var(--pri);color:var(--pri-ink);padding:calc(env(safe-area-inset-top) + 6px) 0 6px}
-.talk .top .wrap{display:flex;gap:8px;align-items:center}
+.talk{position:fixed;inset:0;display:flex;flex-direction:column;z-index:10}
+.talk .top{background:var(--card);padding:calc(env(safe-area-inset-top) + 2px) 0 8px}
+.talk .top .wrap:first-child{display:flex;gap:8px;align-items:center}
 .talk .top button{background:none;border:0;color:inherit;min-height:44px;min-width:44px;padding:0 6px;font-size:16px}
 .talk .top b{flex:1;text-align:center;font-size:18px}
 .talk .top span{min-width:44px;text-align:center}
 .lnk{background:none;border:0;padding:0;min-height:44px;color:var(--pri);font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:16px}
-.stage{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 0}
-.pt-line{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;margin-bottom:18px}
-.pt-line .ch b{font-size:calc(21px*var(--fs))}.pt-line .ch i{font-size:calc(13px*var(--fs))}.pt-line .ch{min-width:calc(23px*var(--fs))}.pt-line .ch.pt{min-width:0}
+.stage{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px 0}
+.pt-line{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;margin-bottom:18px}.pt-line .ic{width:40px;height:44px;padding:10px 8px}
+.pt-line .ch b{font-size:calc(21px*var(--fs))}.pt-line .ch i{font-size:calc(13px*var(--fs))}.pt-line .ch{min-width:calc(22px*var(--fs));padding:1px 1px}.pt-line .ch.pt{min-width:0}
 .ic{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--pri);padding:10px}
 .ic svg{width:24px;height:24px;display:block}
-.goal{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.goal{background:var(--card);border:2px solid var(--pri);border-radius:18px;padding:12px 16px}
 .goal.good{border-color:var(--t3)}
 .goal .ch b{font-size:calc(30px*var(--fs))}.goal .ch i{font-size:calc(15px*var(--fs))}.goal .ch{min-width:calc(33px*var(--fs))}.goal .ch.pt{min-width:0}
-.fb{margin-top:14px;color:var(--warn)}.fb span{color:var(--sub);font-size:15px}
+.fb{margin-top:10px;color:var(--warn);background:var(--card);border-radius:14px;padding:10px 16px}.fb span{color:var(--sub);font-size:15px}
 .fb.good{color:var(--t3);font-size:20px}
 .dock{background:var(--card);border-top:1px solid var(--line);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
 .hear{text-align:center;min-height:26px}
@@ -89,10 +82,9 @@ nav button.on{border-top-color:var(--pri);color:var(--pri);font-weight:700}
 .mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:29px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;font-size:19px}
 .mic svg{width:24px;height:24px}
 .mic.on{background:var(--t1)}
-@media (prefers-color-scheme:dark){.mic.on{color:#2a0606}}
-.fin{text-align:center;padding-top:24px}.big{display:block;width:100%;min-height:54px;margin-top:12px}
+.fin{text-align:center;padding:20px;background:var(--card);border-radius:26px}.big{display:block;width:100%;min-height:54px;margin-top:12px}
 summary{min-height:28px;cursor:pointer}details[open]>summary{margin-bottom:10px}
-input[type=text],input[type=password],select,textarea{width:100%;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:17px}
+input[type=text],input[type=password],select,textarea{width:100%;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fffaf0;padding:8px 12px;font-size:17px}
 textarea{min-height:130px}
 .typ{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
 label.f{display:block;margin:0 0 14px}
@@ -103,12 +95,71 @@ label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 .lg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;gap:4px}
 .lg div{display:flex;flex-direction:column;align-items:center;font-size:15px}
 .lg svg{width:34px;height:17px}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;max-width:calc(100% - 32px);width:max-content;z-index:30;font-size:16px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;max-width:calc(100% - 32px);width:max-content;z-index:30;font-size:16px}
 #toast[hidden]{display:none}
+/* 배경: 노란 바탕 + 별. 글은 흰 말풍선 위에 둔다 */
+body,.talk{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='420' fill='%23ffd766'%3E%3Cpath d='M60 40l7 17 18 3-14 12 3 18-15-9-16 8 4-18-13-13 18-2zM318 120l9 22 24 4-18 16 4 24-21-12-21 11 5-23-17-17 24-3zM150 250l5 12 13 2-10 9 2 13-11-7-11 6 2-13-9-9 13-1zM40 330l4 9 10 2-8 6 2 10-9-5-8 4 2-9-7-7 10-1zM352 340l5 12 13 2-10 9 2 13-11-7-11 6 2-13-9-9 13-1z'/%3E%3C/svg%3E") top center/390px 420px}
+.bub{position:relative;background:var(--card);border:0;border-radius:26px;text-align:left;box-shadow:0 2px 0 #d98f00}
+.bub::after{content:"";position:absolute;bottom:-9px;left:26px;width:22px;height:20px;background:var(--card);clip-path:polygon(0 0,100% 0,0 100%)}
+.bub.me::after{left:auto;right:26px;transform:scaleX(-1)}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin-top:6px}
+.cat{min-height:118px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.cat i{font:700 28px/1.2 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:var(--pri)}
+.cat b{font-size:19px}.cat span{color:var(--sub);font-size:15px}
+.talks{display:flex;flex-direction:column;gap:18px;padding-bottom:12px}
+.les{min-height:60px;width:86%;padding:10px 18px;font-size:18px}
+.les.me{align-self:flex-end}
+.les small{display:block;font-size:15px;color:var(--sub)}
+.hd2{display:flex;align-items:center;gap:8px;margin:14px 0 12px}.hd2 h2{margin:0}
+.pt-line .bub{padding:8px 10px 8px 12px;border-radius:20px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.alt{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 16px;border:1px dashed var(--pri);border-radius:14px;background:var(--card);text-align:left;font-size:16px}
+.alt b{color:var(--pri)}
+/* 시작 화면 */
+#splash{position:fixed;inset:0;z-index:20;overflow:hidden;background:#ffb400;transition:opacity .35s}
+#splash.off{opacity:0;pointer-events:none}
+.sky{position:absolute;inset:0;width:100%;height:100%}
+.lan{position:absolute;top:0;width:clamp(52px,16vw,84px)}.lan.l{left:3%}.lan.r{right:3%}
+@media (min-width:600px){.sky{width:min(100%,60vh);left:50%;transform:translateX(-50%)}.sp{max-width:60vh;margin:0 auto}.lan.l{left:calc(50% - 29vh)}.lan.r{right:calc(50% - 29vh)}}
+.sp{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(env(safe-area-inset-top) + 3vh) 20px calc(env(safe-area-inset-bottom) + 3vh)}
+.sp p{margin:0}.sp-zh{font:700 clamp(24px,5vh,40px)/1.1 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:#a51d12}
+.sp h1{font-size:clamp(26px,4.6vh,38px)}
+.me-box{display:flex;flex-direction:column;align-items:center}
+.gate{height:42vh;aspect-ratio:50/62;border-radius:50% 50% 22px 22px/40% 40% 22px 22px;border:7px solid #c4261a;outline:4px solid #f6c343;overflow:hidden;box-shadow:0 10px 26px #7a3b0055}
+.gate img{width:100%;height:100%;object-fit:cover;display:block}
+.rib{background:#c4261a;color:#fff;border-radius:14px;padding:8px 22px;margin-top:-22px!important;position:relative;box-shadow:0 0 0 3px #f6c343}
+.rib b{display:block;font:700 23px/1.3 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif}.rib span{font-size:16px}
+.go{width:100%;max-width:360px;min-height:60px;border:0;border-radius:30px;background:#fff;color:#a51d12;font-size:21px;font-weight:700;box-shadow:0 4px 0 #1d4a2f}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="중국어 말동무 시작">
+  <svg class="sky" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb400"/><stop offset=".6" stop-color="#ffd35c"/><stop offset="1" stop-color="#ffe7a8"/></linearGradient>
+      <g id="cl"><path d="M2 24h92a11 11 0 0 0 0-22 15 15 0 0 0-27-3A20 20 0 0 0 30 2 11 11 0 0 0 2 24Z" fill="#fff6dc"/><path d="M34 13a9 9 0 1 1 9 9M66 14a7 7 0 1 1 7 7" fill="none" stroke="#f0a93a" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="ln"><path d="M0-60V-22" stroke="#8c1c13" stroke-width="2"/><rect x="-11" y="-25" width="22" height="6" rx="2" fill="#f6c343"/><ellipse rx="26" ry="20" fill="#d3281c"/><path d="M-11-18q-9 18 0 36M11-18q9 18 0 36M0-20v40" fill="none" stroke="#f6c343" stroke-width="1.6"/><rect x="-11" y="19" width="22" height="6" rx="2" fill="#f6c343"/><path d="M-5 25v20M0 25v25M5 25v20" stroke="#d3281c" stroke-width="2"/></g>
+      <g id="tw"><path d="M-17 0V-34H17V0Z" fill="#c98a4b"/><path d="M-20-34v-9h7v4h6v-4h6v4h5v-4h6v4h3v-4h7v9Z" fill="#a9672f"/><path d="M-9-8v-9a4 4 0 0 1 8 0v9M3-8v-9a4 4 0 0 1 8 0v9" fill="#6d3a18"/></g>
+    </defs>
+    <rect width="390" height="844" fill="url(#sk)"/>
+    <circle cx="195" cy="400" r="190" fill="#ff8a3c" opacity=".45"/>
+    <path d="M0 610 60 545 105 585 170 520 235 590 300 530 345 565 390 525V844H0Z" fill="#f3a04a"/>
+    <path d="M0 630 36 596 110 660 195 690 280 660 354 596 390 630V844H0Z" fill="#6f9a57"/>
+    <g fill="none" stroke-linejoin="round"><path d="M-20 650 36 602 110 672 195 700 280 672 354 602 410 650" stroke="#c98a4b" stroke-width="20"/><path d="M-20 638 36 590 110 660 195 688 280 660 354 590 410 638" stroke="#a9672f" stroke-width="6" stroke-dasharray="7 5"/></g>
+    <use href="#tw" transform="translate(36 612) scale(1.7)"/><use href="#tw" transform="translate(354 612) scale(1.7)"/>
+    <path d="M0 735Q70 680 150 715T300 705T390 700V844H0Z" fill="#3f7a4a"/><path d="M0 780Q100 730 200 765T390 750V844H0Z" fill="#2c6240"/>
+    <use href="#cl" x="-24" y="250"/><use href="#cl" x="306" y="330"/><use href="#cl" x="-40" y="500"/><use href="#cl" x="300" y="520"/>
+  </svg>
+  <svg class="lan l" viewBox="-30 -62 60 116" aria-hidden="true"><use href="#ln"/></svg><svg class="lan r" viewBox="-30 -62 60 116" aria-hidden="true"><use href="#ln"/></svg>
+  <div class="sp">
+    <p class="sp-zh" lang="zh-CN">你好！</p>
+    <h1>중국어 말동무</h1>
+    <div class="me-box"><div class="gate"><img src="me.jpg" alt="골프 스윙을 마무리하는 나의 뒷모습" width="500" height="660"></div>
+    <p class="rib"><b lang="zh-CN">我要挑战！</b><span>나의 도전은 계속된다</span></p></div>
+    <button class="go" data-act="enter">시작하기</button>
+  </div>
+</div>
 <header><div class="wrap"><h1>중국어 말동무</h1><span class="cnt" id="cnt"></span></div></header>
 <main class="wrap" id="view"></main>
 <nav><div class="wrap" id="tabs"></div></nav>
@@ -119,9 +170,9 @@ label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 <script src="lessons.js"></script>
 <script>
 'use strict';
-const APP_VER = '2026-12-23 b';
+const APP_VER = '2026-12-23 c';
 const KEY = 'zh-talk', KEY_API = 'zh-talk.key';
-/* ── AI(자유 대화 전용) ── */
+/* ── AI(자유 대화, 장면에서 보기와 다른 말을 했을 때) ── */
 const MODEL = 'claude-haiku-5-5', PRICE = { in: 0.10, out: 0.50 }; // 100만 토큰당 USD(2026-12 기준)
 const HISTORY = 6, MAX_OUT = 300;
 /* ── 상대(목소리) ── v: 기기 음성 이름 후보(앞이 우선). 아이폰의 Eloquence 음성에는 할머니·할아버지가 있다. */
@@ -159,7 +210,7 @@ function norm(o) {
   if (s.who !== 'auto' && !PERSONAS.some(p => p.id === s.who)) s.who = 'auto';
   for (const k of ['big', 'py', 'tl', 'ko', 'hands']) s[k] = !!s[k];
   delete s.auto; delete s.hide;
-  const vm = {}; for (const p of [NATIVE, ...PERSONAS]) if (s.vmap && typeof s.vmap[p.id] === 'string') vm[p.id] = s.vmap[p.id];
+  const vm = {}; for (const k of ['me', 'all', ...PERSONAS.map(p => p.id)]) if (s.vmap && typeof s.vmap[k] === 'string') vm[k] = s.vmap[k];
   s.vmap = vm;
   const cards = {}, done = {}, days = {};
   for (const [zh, c] of Object.entries(o.cards || {})) if (c && /[\u3400-\u9fff]/.test(zh)) cards[zh] = { ko: String(c.ko || ''), box: Math.min(5, Math.floor(n(c.box))), due: Math.floor(n(c.due)) };
@@ -212,9 +263,16 @@ function readVoices() {
   voices = (cn.length ? cn : all.filter(x => /^(zh|cmn)/.test(x.l) && !/hk|yue/.test(x.l))).map(x => x.v);
 }
 const vkey = v => v.voiceURI + ' ' + v.name;
+// 고른 음성은 'URI\t이름'으로 저장한다(예전 기록은 URI만). 기기가 주소를 바꾸면 이름으로 찾는다.
+const vid = v => v.voiceURI + '\t' + v.name;
+function ownVoice(id) { // 상대별로 고른 음성 → 상대 전체에 고른 음성
+  const k = S.set.vmap[id] || (id !== 'me' && S.set.vmap.all); if (!k) return null;
+  const [uri, name] = k.split('\t');
+  return voices.find(v => vid(v) === k) || voices.find(v => v.voiceURI === uri) || voices.find(v => name && v.name === name) || null;
+}
 function pickVoice(p) {
-  const own = voices.find(v => v.voiceURI === S.set.vmap[p.id]);
-  if (own) return { v: own, fit: true };
+  const own = ownVoice(p.id);
+  if (own) return { v: own, fit: true, own: true };
   const by = voices.filter(v => p.v.test(vkey(v)));
   if (by.length) { // 후보 목록에서 앞에 적은 이름이 먼저
     for (const part of p.v.source.split('|')) { let r; try { r = new RegExp(part, 'i'); } catch (e) { continue; } const h = by.find(v => r.test(vkey(v))); if (h) return { v: h, fit: true }; }
@@ -230,11 +288,11 @@ function say(text, p, done, slow) {
   hush();
   const id = sayId, end = () => { if (id !== sayId) return; sayId++; clearTimeout(sayT); if (done) done(); };
   if (!TTS) { sayT = setTimeout(end, 300); return; }
-  if (!voices.length) readVoices();
-  const { v, fit } = pickVoice(p), u = utter = new SpeechSynthesisUtterance(text);
+  readVoices(); // 아이폰은 목록이 새로 만들어지면 예전 음성 객체를 무시하므로 매번 다시 읽는다
+  const { v, fit, own } = pickVoice(p), u = utter = new SpeechSynthesisUtterance(text);
   u.lang = v ? v.lang : 'zh-CN'; if (v) u.voice = v;
   u.rate = Math.max(0.4, S.set.rate * p.rate * (slow ? 0.65 : 1));
-  u.pitch = fit ? p.pitch : p.g === 'm' ? 0.6 : 1.15;
+  u.pitch = own ? 1 : fit ? p.pitch : p.g === 'm' ? 0.6 : 1.15;
   u.onend = end; u.onerror = end;
   sayT = setTimeout(end, 3000 + text.length * 700 / u.rate); // 아이폰에서 onend 가 안 올 때 대비
   speechSynthesis.speak(u);
@@ -294,15 +352,16 @@ function paint() {
   const g = T.goal, q = T.partner, on = !!rec;
   const guide = T.busy ? '생각하는 중…' : on ? T.hear || '듣고 있어요' : T.next ? '들어 보세요' : T.hidden ? '중국어로 말해 보세요' : g ? '따라 말해 보세요' : '답해 보세요';
   box.innerHTML = `<div class="talk" role="dialog" aria-label="${esc(T.title)}">
-    <div class="top"><div class="wrap"><button data-act="quit" aria-label="대화 끝내기">✕</button><b>${esc(T.title)}</b><span>${T.n && !T.end ? `${T.i + 1}/${T.n}` : ''}</span></div></div>
+    <div class="top"><div class="wrap"><button data-act="quit" aria-label="대화 끝내기">✕</button><b>${esc(T.title)}</b><span>${T.n && !T.end ? `${T.i + 1}/${T.n}` : ''}</span></div>${T.n && !T.end ? `<div class="wrap"><div class="bar"><i style="width:${100 * (T.i + 1) / T.n}%"></i></div></div>` : ''}</div>
     <div class="stage" id="stage"><div class="wrap">${T.end ? endHTML() : `
-      ${q ? `<div class="pt-line"><button class="ic" data-act="partner" aria-label="${esc(T.p.name)} 말 다시 듣기">${SPK}</button><div>${zhHTML(q.zh)}${S.set.ko && q.ko ? `<p class="ko">${esc(q.ko)}</p>` : ''}</div></div>` : ''}
+      ${q ? `<div class="pt-line"><button class="ic" data-act="partner" aria-label="${esc(T.p.name)} 말 다시 듣기">${SPK}</button><div class="bub">${zhHTML(q.zh)}${S.set.ko && q.ko ? `<p class="ko">${esc(q.ko)}</p>` : ''}</div></div>` : ''}
       ${g ? `<div class="goal${T.fb && T.fb.good ? ' good' : ''}">${T.hidden ? '' : zhHTML(g.zh, T.marks)}${g.ko && (S.set.ko || T.hidden) ? `<p class="ko">${esc(g.ko)}</p>` : ''}</div>` : ''}
+      ${g && T.alts && !T.fb ? T.alts.map((o, i) => (o === g || o.zh === g.zh ? '' : `<button class="alt" data-act="alt" data-i="${i}"><b>다른 대답</b> · ${esc(o.ko)}</button>`)).join('') : ''}
       ${T.fb ? `<div class="fb${T.fb.good ? ' good' : ''}" role="status"><b>${esc(T.fb.text)}</b>${T.fb.said ? `<br><span>들린 말: <span lang="zh-CN">${esc(T.fb.said)}</span></span>` : ''}</div>` : ''}
       ${T.err ? `<p class="warn" role="alert">${esc(T.err)}</p>` : ''}`}</div></div>
     ${T.end ? '' : `<div class="dock"><div class="wrap">
       <div class="hear" id="hear" aria-live="polite">${esc(guide)}</div>
-      ${g ? `<div class="tools"><button data-act="hear">${T.hidden ? '정답 듣기' : '다시 듣기'}</button><button data-act="slow">천천히</button>${T.alts && T.alts.length > 1 ? '<button data-act="alt">다른 표현</button>' : ''}<button data-act="skip">넘어가기</button></div>` : ''}
+      ${g ? `<div class="tools"><button data-act="hear">${T.hidden ? '정답 듣기' : '다시 듣기'}</button><button data-act="slow">천천히</button><button data-act="skip">넘어가기</button></div>` : ''}
       <button class="mic${on ? ' on' : ''}" data-act="mic" ${T.busy ? 'disabled' : ''}>${MIC}${on ? '다 말했어요' : '말하기'}</button>
       ${T.typing || T.kind === 'free' ? `<div class="typ"><input type="text" id="typed" lang="zh-CN" autocomplete="off" aria-label="글자로 입력" placeholder="${T.kind === 'free' && !g ? '글자로 입력 (한국어도 돼요)' : '중국어로 입력'}" enterkeyhint="send"><button class="btn" data-act="send" ${T.busy ? 'disabled' : ''}>보내기</button></div>` : ''}</div></div>`}</div>`;
   const t = $('#typed'); if (t) { t.value = keep; if (foc) t.focus(); }
@@ -319,7 +378,7 @@ function setGoal(o, hidden) { T.goal = o; T.marks = null; T.fb = null; T.err = '
 function heard(alts) {
   if (!T.goal) return T.kind === 'free' ? sendFree(alts[0]) : undefined;
   let r = Core.best([T.goal.zh], alts);
-  for (const o of T.alts || []) { const x = Core.best([o.zh], alts); if (x.score > r.score && x.score >= 60) { r = x; T.goal = o; } } // 다른 보기로 말해도 인정
+  for (const o of T.alts || []) { const x = Core.best([o.zh], alts); if (x.score > r.score && x.score >= 40) { r = x; T.goal = o; } } // 다른 보기로 말해도 인정(비슷하면 그 뜻으로 본다)
   counted(); T.hidden = false; T.err = ''; T.marks = r.marks;
   if (Core.perfect(r)) return perfect('완벽해요!');
   T.tries++;
@@ -343,15 +402,22 @@ async function suggest(said) { // 보기와 전혀 다른 말: 표현이 맞는�
   T.marks = null;
   if (apiKey() && !T.judged && tokToday() < S.set.cap) {
     T.judged = true;
+    const last = T.i + 1 >= T.n;
     const r = await askAI(`你是汉语老师。学生是五十多岁的韩国人。判断学生的话适不适合回答对方。学生的话来自语音识别，可能有错字。
 格式：
 第一行：合适 或 不合适
-第二行：推荐的中文表达（301句水平，20字以内；学生的话已经很好就原样写）
+第二行：推荐的中文表达（301句水平，20字以内；学生的话已经很好就原样写；不合适就写参考答案）
 第三行：推荐表达的韩语翻译
-第四行：用韩语说明理由，30字以内`, [{ role: 'user', content: `情景：${T.l.title}\n对方：${T.partner.zh}\n参考答案：${g.zh}\n学生：${said}` }], 200);
+第四行：用韩语说明理由，30字以内${last ? '' : `
+只有合适时再写四行，让对话顺着学生的话继续：
+第五行：对方的下一句（先回应，再问一个问题，25字以内）
+第六行：韩语翻译
+第七行：学生可以怎么回答
+第八行：韩语翻译`}`, [{ role: 'user', content: `情景：${T.l.title}\n对方：${T.partner.zh}\n参考答案：${(T.alts || [g]).map(o => o.zh).join(' / ')}\n学生：${said}` }], 350);
     if (T !== me) return;
     const v = r.text && Core.parseVerdict(r.text);
     if (v) {
+      if (v.good && v.next) { T.follow = v.next; T.live = true; } // 내 말에 맞춰 대화 방향이 바뀐다
       if (v.good && Core.compare(v.zh, said).score === 100) { T.goal = { zh: v.zh, ko: v.ko }; T.tries = 0; return perfect('좋은 표현이에요!'); }
       T.goal = { zh: v.zh, ko: v.ko };
       T.fb = { said, text: (v.good ? '뜻은 통해요. 이렇게 말하면 더 좋아요. ' : '이 표현을 추천해요. ') + v.why };
@@ -367,23 +433,48 @@ function skip() {
   T.next = null; T.tries++; addCard(T.goal.zh, T.goal.ko); T.done();
 }
 
-/* ── 장면 대화 ── */
+/* ── 장면 대화 ── 주고받기 10번. 앞부분 5번 → 내가 고른 대답에 따라 a/b 3번 → 마무리 2번.
+   보기에 없는 말을 했고 AI 가 알맞다고 하면(T.live) 그 뒤로는 AI 가 내 말에 맞춰 이어 간다. 연결이 안 되면 준비된 대화로 돌아온다. */
 function startScene(id) {
   const l = LES.find(x => x.id === id);
-  T = { kind: 'scene', l, title: l.title, p: personaFor(l.who), i: -1, n: l.turns.length, clean: 0, said: 0 };
-  T.done = () => { const g = T.goal; if (!g.rzh) return nextTurn(); T.partner = { zh: g.rzh, ko: g.rko }; T.goal = T.fb = null; const go = then(nextTurn); paint(); say(g.rzh, T.p, go); };
+  T = { kind: 'scene', l, title: l.title, p: personaFor(l.who), i: -1, n: l.turns.length + l.a.length + l.end.length, clean: 0, said: 0, log: [], path: [...l.turns, ...l.a, ...l.end] };
+  T.done = () => {
+    const g = T.goal; T.log.push({ zh: T.partner.zh }, { me: 1, zh: g.zh });
+    if (T.i === l.turns.length - 1 && !T.live) T.path = [...l.turns, ...(Core.best(T.alts.map(o => o.zh), [g.zh]).k ? l.b : l.a), ...l.end];
+    if (!g.rzh || T.follow) return nextTurn();
+    T.partner = { zh: g.rzh, ko: g.rko }; T.goal = T.fb = null; const go = then(nextTurn); paint(); say(g.rzh, T.p, go);
+  };
   nextTurn();
 }
-function nextTurn() {
+async function nextTurn() {
   if (++T.i >= T.n) {
     const d = S.done[T.l.id] || { n: 0, best: 0 };
     S.done[T.l.id] = { n: d.n + 1, best: Math.max(d.best, Math.round(100 * T.clean / T.n)) };
     save(); T.end = true; return paint();
   }
-  const t = T.l.turns[T.i];
+  let t = T.follow; T.follow = null;
+  if (!t && T.live) {
+    const me = T; T.goal = T.fb = null; T.alts = null;
+    t = await followAI(); if (T !== me) return;
+    if (!t) { T.live = false; const k = T.l.turns.length; if (T.i >= k && T.i < T.n - T.l.end.length) T.i = T.n - T.l.end.length; } // 갈림길 뒤는 건너뛰고 마무리로
+  }
+  t = t || T.path[T.i];
   T.partner = { zh: t.zh, ko: t.ko }; T.alts = t.opts; setGoal(t.opts[0]);
   const go = then(() => { model(T.goal.zh, toMic()); paint(); }); // 상대 말 → 내 문장 모범 발음 → 마이크
   paint(); say(t.zh, T.p, go);
+}
+async function followAI() { // 내 대답에 맞춘 상대의 다음 말 + 내가 할 수 있는 대답 2개
+  if (!apiKey() || tokToday() >= S.set.cap) return null;
+  const left = T.n - T.i;
+  const r = await askAI(`你是${T.p.name}，${T.p.d}。跟五十多岁的韩国朋友聊天，情景：${T.l.title}。只用《汉语会话301句》水平的词句。先回应对方刚说的话，${left > 1 ? '再问一个新问题' : '这是最后一句，请自然地结束对话'}，25字以内。不写拼音，不编号。
+格式：
+第一行：你的话
+第二行：韩语翻译
+第三行：对方可以怎么回答
+第四行：韩语翻译
+第五行：另一种不同的回答
+第六行：韩语翻译`, buildMsgs(T.log), 250);
+  return r.text ? Core.parseNext(r.text) : null;
 }
 function endHTML() {
   if (T.kind === 'review') return `<div class="fin"><h2>복습 끝</h2><p>${T.n}문장 중 ${T.clean}문장을 한 번에 말했어요.</p><button class="btn pri big" data-act="quit">닫기</button></div>`;
@@ -481,13 +572,14 @@ async function sendFree(text) {
 
 /* ── 탭 ── */
 const TABS = [['talk', '장면 대화'], ['free', '자유 대화'], ['review', '복습'], ['set', '설정']];
-let tab = 'talk', cat = 'all', fTopic = 0, fWho = '';
+let tab = 'talk', cat = '', shown = '', fTopic = 0, fWho = '';
 function head() { const n = S.days[dayNo()] || 0, k = streak(); $('#cnt').textContent = `오늘 ${n}문장${k > 1 ? ` · ${k}일째` : ''}`; }
 const personaOpts = (sel, first) => `<option value="${first[0]}">${first[1]}</option>` + PERSONAS.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${p.name} (${p.ko}) · ${p.age}</option>`).join('');
 const VIEW = {
   talk() {
-    return `<div class="chips" role="group" aria-label="주제">${[['all', '전체'], ...CATS].map(c => `<button class="chip${cat === c[0] ? ' on' : ''}" data-act="cat" data-i="${c[0]}" aria-pressed="${cat === c[0]}">${c[1]}</button>`).join('')}</div>
-    <div class="card list">${LES.filter(l => cat === 'all' || l.cat === cat).map(l => `<button class="les" data-act="scene" data-i="${l.id}"><span>${esc(l.title)}</span>${S.done[l.id] ? '<span class="done">✓ 완료</span>' : ''}</button>`).join('')}</div>`;
+    const c = CATS.find(x => x[0] === cat), of = k => LES.filter(l => l.cat === k);
+    if (!c) return `<h2>오늘은 무슨 이야기를 할까요?</h2><div class="cats">${CATS.map((x, i) => { const L = of(x[0]), n = L.filter(l => S.done[l.id]).length; return `<button class="bub cat${i % 2 ? ' me' : ''}" data-act="cat" data-i="${x[0]}"><i lang="zh-CN">${x[2]}</i><b>${x[1]}</b><span>${n ? `${L.length}개 중 ${n}개 완료` : `대화 ${L.length}개`}</span></button>`; }).join('')}</div>`;
+    return `<div class="hd2"><button class="btn" data-act="cat" data-i="" aria-label="주제 고르기로 돌아가기">‹ 주제</button><h2>${c[1]}</h2></div><div class="talks">${of(cat).map((l, i) => `<button class="bub les${i % 2 ? ' me' : ''}" data-act="scene" data-i="${l.id}"><b>${esc(l.title)}</b>${S.done[l.id] ? ' <span class="done">✓ 완료</span>' : ''}<small>${esc(l.scene)}</small></button>`).join('')}</div>`;
   },
   free() {
     const k = apiKey(), t = tokToday();
@@ -496,7 +588,7 @@ const VIEW = {
     <button class="btn pri" style="width:100%;margin:14px 0 8px;min-height:54px" data-act="free">대화 시작</button>
     <p class="sub">오늘 ${t.toLocaleString()} / ${S.set.cap.toLocaleString()} 토큰</p>
     <details class="card"${k ? '' : ' open'}><summary>AI 연결 ${k ? '✓' : ''}</summary>${k ? `<p>API 키가 이 기기에 저장돼 있어요.</p><button class="btn" data-act="keydel">키 지우기</button>`
-      : `<p>자유 대화에는 Claude API 키가 필요해요. 장면 대화에서 보기와 전혀 다르게 말했을 때 표현을 판단하는 데도 써요. 요금은 Claude 앱 구독과 별도예요.</p><label class="f"><span>API 키 (sk-ant-…)</span><input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn pri" data-act="keysave">키 저장</button>`}
+      : `<p>자유 대화에는 Claude API 키가 필요해요. 장면 대화에서 보기에 없는 말을 했을 때 표현을 판단하고, 그 말에 맞춰 대화를 이어 가는 데도 써요. 요금은 Claude 앱 구독과 별도예요.</p><label class="f"><span>API 키 (sk-ant-…)</span><input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn pri" data-act="keysave">키 저장</button>`}
       <p class="sub" style="margin-top:10px">키는 이 브라우저에만 저장하고 백업에는 넣지 않아요. 이 앱 전용 키를 만들고 콘솔에서 월 지출 한도를 낮게 정해 두세요.</p></details>`;
   },
   review() {
@@ -508,9 +600,13 @@ const VIEW = {
   },
   set() {
     const s = S.set, ck = (k, t) => `<label class="ck"><input type="checkbox" data-set="${k}" ${s[k] ? 'checked' : ''}>${t}</label>`;
-    const rows = [NATIVE, ...PERSONAS].map(p => { const { v, fit } = pickVoice(p); return `<div class="per"><div><b>${p.name}</b>${p.ko ? ` (${p.ko}) · ${p.age}` : ''}<br><select data-voice="${p.id}" aria-label="${p.ko || p.name} 음성"><option value="">자동${v ? ': ' + esc(v.name) : ''}</option>${voices.map(x => `<option value="${esc(x.voiceURI)}"${s.vmap[p.id] === x.voiceURI ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>${voices.length && !fit ? '<span class="sub">맞는 음성이 없어 음높이로 흉내 내요.</span>' : ''}</div><button class="btn" data-act="vtest" data-i="${p.id}">들어보기</button></div>`; }).join('');
-    return `<h2>목소리</h2><div class="card"><label class="f"><span>대화 상대</span><select data-set="who">${personaOpts(s.who, ['auto', '장면에 맞게 자동'])}</select></label>
-      <label class="f"><span>말 빠르기</span><select data-set="rate">${[[0.6, '느리게'], [0.8, '조금 느리게'], [1, '보통']].map(r => `<option value="${r[0]}"${r[0] === s.rate ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></label><details><summary>음성 듣고 고르기</summary>${rows}</details>
+    const auto = s.who === 'auto', vk = auto ? 'all' : s.who;
+    const pick = (k, sel, label) => `<label class="f"><span>${label}</span><select data-voice="${k}"><option value="">${k === 'all' ? '자동 (상대의 나이·성별에 맞게)' : '자동'}</option>${voices.map(x => `<option value="${esc(vid(x))}"${sel === x ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`;
+    return `<h2>목소리</h2><div class="card">${pick('me', ownVoice('me'), '모범 발음 (내가 따라 할 문장)')}<button class="btn" data-act="vtest" data-i="me">모범 발음 들어보기</button></div>
+      <div class="card"><label class="f"><span>대화 상대</span><select data-set="who">${personaOpts(s.who, ['auto', '장면에 맞게 자동'])}</select></label>
+      ${pick(vk, ownVoice(vk), auto ? '상대 목소리' : '이 상대의 목소리')}<button class="btn" data-act="vtest" data-i="${auto ? 'li' : s.who}">상대 목소리 들어보기</button></div>
+      <div class="card">
+      <label class="f"><span>말 빠르기</span><select data-set="rate">${[[0.6, '느리게'], [0.8, '조금 느리게'], [1, '보통']].map(r => `<option value="${r[0]}"${r[0] === s.rate ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></label>
       ${voices.length ? '' : '<p class="warn">이 기기에서 중국어 음성을 찾지 못했어요. 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기(말하기 콘텐츠) → 음성 → 중국어에서 받아 주세요.</p>'}</div>
     <h2>화면</h2><div class="card">${ck('py', '병음과 성조 곡선 보이기')}${ck('tl', '성조 숫자 줄 보이기 (3 3 경 1 1)')}${ck('ko', '한국어 뜻 보이기')}${ck('big', '글자 크게')}${ck('hands', '모범 발음 뒤 마이크 자동으로 켜기')}</div>
     <details class="card"><summary>성조 보는 법</summary><div class="lg">${[['1', '1성', '높고 평평'], ['2', '2성', '올리기'], ['3', '3성', '낮게'], ['4', '4성', '내리기'], ['0', '경성', '가볍게']].map(t => `<div class="T${t[0]}">${tone(+t[0])}<b>${t[1]}</b>${t[2]}</div>`).join('')}</div>
@@ -523,7 +619,9 @@ const VIEW = {
 function render() {
   document.documentElement.style.setProperty('--fs', S.set.big ? 1.25 : 1);
   $('#tabs').innerHTML = TABS.map(t => `<button data-act="tab" data-i="${t[0]}" class="${t[0] === tab ? 'on' : ''}"${t[0] === tab ? ' aria-current="page"' : ''}>${t[1]}</button>`).join('');
-  $('#view').innerHTML = VIEW[tab](); head();
+  const open = shown === tab ? [...document.querySelectorAll('#view details')].map(d => d.open) : []; // 설정을 바꿔도 펼친 칸은 그대로
+  $('#view').innerHTML = VIEW[tab](); head(); shown = tab;
+  document.querySelectorAll('#view details').forEach((d, i) => { if (open[i]) d.open = true; });
 }
 
 /* ── 백업 ── */
@@ -545,9 +643,10 @@ async function importFile(f) {
 
 /* ── 이벤트 ── */
 const ACT = {
-  tab(i) { hush(); tab = i; render(); scrollTo(0, 0); },
-  cat(i) { cat = i; render(); },
-  scene(i) { startScene(i); },
+  enter() { const s = $('#splash'); s.classList.add('off'); setTimeout(() => s.remove(), 400); },
+  tab(i) { hush(); if (i === 'talk') cat = ''; tab = i; render(); scrollTo(0, 0); },
+  cat(i) { cat = i; render(); scrollTo(0, 0); },
+  scene(i) { $('#toast').hidden = true; startScene(i); },
   topic(i) { fTopic = +i; render(); },
   free() { startFree(fTopic, fWho); },
   review() { startReview(); },
@@ -566,7 +665,7 @@ const ACT = {
   hear() { stopRec(); T.hidden = false; model(T.goal.zh, T.next && !T.next.mic ? then(T.next.fn) : toMic()); paint(); },
   slow() { stopRec(); T.hidden = false; model(T.goal.zh, T.next && !T.next.mic ? then(T.next.fn) : toMic(), true); paint(); },
   partner() { stopRec(); say(T.partner.zh, T.p, T.next && !T.next.mic ? then(T.next.fn) : toMic()); paint(); },
-  alt() { if (T.fb && T.fb.good) return; stopRec(); const k = T.alts.indexOf(T.goal); setGoal(T.alts[(k + 1) % T.alts.length]); model(T.goal.zh, toMic()); paint(); },
+  alt(i) { if (T.fb && T.fb.good) return; stopRec(); setGoal(T.alts[+i]); model(T.goal.zh, toMic()); paint(); },
   cardsay(_, b) { say(b.dataset.z, personaFor('li')); },
   carddel(_, b) { if (arm(b)) { delete S.cards[b.dataset.z]; save(); render(); } },
   paste() { const L = Core.parsePaste($('#paste').value.slice(0, 200000)), n = L.filter(x => addCard(x.zh, x.ko)).length; if (n) render(); toast(n ? `${n}문장을 담았어요.` : L.length ? '모두 이미 담은 문장이에요.' : '중국어 문장을 찾지 못했어요.'); },
@@ -582,7 +681,12 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'fwho') fWho = t.value;
   else if (t.id === 'file') { if (t.files[0]) importFile(t.files[0]); t.value = ''; }
-  else if (t.dataset.voice) { if (t.value) S.set.vmap[t.dataset.voice] = t.value; else delete S.set.vmap[t.dataset.voice]; save(); render(); }
+  else if (t.dataset.voice) { // 고르면 저장하고 바로 들려준다
+    const k = t.dataset.voice, m = S.set.vmap;
+    if (k === 'all') S.set.vmap = m.me ? { me: m.me } : {}; else if (!t.value && k !== 'me') delete m.all;
+    if (t.value) S.set.vmap[k] = t.value; else delete S.set.vmap[k];
+    save(); render(); ACT.vtest(k === 'all' ? 'li' : k); toast(t.value ? '목소리를 바꿨어요.' : '자동으로 되돌렸어요.');
+  }
   else if (t.dataset.set) { S.set[t.dataset.set] = t.type === 'checkbox' ? t.checked : t.value; S = norm(S); save(); render(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); if (rec) { stopRec(); if (T) paint(); } } else if (T && T.next && !T.end) { const j = T.next; T.next = null; if (j.mic) paint(); else j.fn(); } });

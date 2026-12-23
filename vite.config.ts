@@ -33,9 +33,11 @@ export default defineConfig(({ mode }) => ({
         workbox: {
           // 앱 전체(화초 데이터·일러스트 포함)를 설치 시점에 미리 캐시 → 비행기 모드에서도 열림
           globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+          // 중국어 말동무는 자기 서비스 워커가 따로 캐시한다.
+          globIgnores: ['**/node_modules/**/*', 'chinese/**'],
           navigateFallback: 'index.html',
-          // /tire/, /trip/, /ioniq6/, /saju/ 는 별도 앱(타이어 수첩, 전국일주 계획표, 아이오닉6 차계부, 사주 명식)이라 화초 앱으로 대체하지 않는다.
-          navigateFallbackDenylist: [/\/tire\//, /\/trip\//, /\/ioniq6\//, /\/saju\//],
+          // /tire/, /trip/, /ioniq6/, /saju/, /chinese/ 는 별도 앱(타이어 수첩, 전국일주 계획표, 아이오닉6 차계부, 사주 명식, 중국어 말동무)이라 화초 앱으로 대체하지 않는다.
+          navigateFallbackDenylist: [/\/tire\//, /\/trip\//, /\/ioniq6\//, /\/saju\//, /\/chinese\//],
         },
       }),
   ],

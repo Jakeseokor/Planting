@@ -1,12 +1,13 @@
 # CLAUDE.md
 
-이 저장소에는 다섯 개의 앱이 있다.
+이 저장소에는 여섯 개의 앱이 있다.
 
 - 화초 앱(초록 친구): 루트 `index.html` + `src/` (Vite·React). 루트 `index.html`은 Vite 진입점이므로 덮어쓰지 않는다.
 - 타이어 수첩: `public/tire/index.html` 단일 파일
 - 2027 전국일주 여행계획표: `public/trip/index.html` 단일 파일 (빌드 후 `/trip/`)
 - 사주 명식: `public/saju/` (index.html + `saju-core.js` 계산 + `saju-reading.js` 풀이 + `saju-shorts.js` 쇼츠 영상, 빌드 후 `/saju/`). 쇼츠 CLI는 `scripts/saju-shorts/make.mjs`
 - 아이오닉6 차계부: `public/ioniq6/index.html` 단일 파일 (빌드 후 `/ioniq6/`), 아이폰 네이티브 앱 `ios/Ioniq6Ledger.swiftpm`. 규칙·데이터 형식은 아래 '아이오닉6 차계부 규칙', 테스트는 `node scripts/test-ioniq6.cjs`
+- 중국어 말동무(회화 연습): `public/chinese/` (index.html 화면 + `core.js` 계산 + `lessons.js` 대화, 빌드 후 `/chinese/`). 규칙은 아래 '중국어 말동무 규칙', 테스트는 `node scripts/test-chinese.cjs`
 
 ## 전국일주 여행계획표 규칙 (`public/trip/index.html`)
 
@@ -39,6 +40,17 @@
 
 ### 테스트
 - 수정한 뒤에는 `node scripts/test-trip.cjs`(Playwright)를 실행해 모두 통과하는지 확인한다. 이 스크립트는 탭 8개, 390/1200px 가로 넘침, 콘솔 오류, 편집·추가·2단계 삭제·정렬, 맛집 선택, 휴관 경고, 가계부, JSON 저장·초기화·불러오기, v1 복원, 멱등성, touched 보호, 깨진 데이터, 아이콘, 두 기기 동기화를 검사한다.
+
+## 중국어 말동무 규칙 (`public/chinese/`)
+
+- 토큰: 장면 대화·복습·병음·성조·채점·음성은 모두 기기 안에서 처리한다(API 호출 0). AI는 '자유 대화'만 쓴다. 병음을 AI에게 시키지 않는다. 최근 대화 `HISTORY`개만 보내고, 하루 한도(`set.cap`)에서 멈춘다. 지시문(`sysPrompt`)은 짧게 유지한다.
+- API 키는 localStorage `zh-talk.key`에만 둔다. 상태(`zh-talk`)·백업·화면·오류 문구에 넣지 않는다. CSP `connect-src`는 `api.anthropic.com`만 허용한다.
+- 대화 추가는 `lessons.js`(형식은 파일 맨 위). 장면 id는 바꾸거나 재사용하지 않는다. 교재 문장을 그대로 옮기지 않는다. 추가한 뒤 병음을 눈으로 확인하고, 틀리면 `core.js`의 `LIGHT`(경성)·`FIX`(다음자)에 넣는다.
+- 병음은 `vendor/pinyin-pro.js`(MIT, 3.29.5) + `Core.py()` 보정. `pinyinPro`를 직접 부르지 않는다.
+- 아이폰: 전체 화면 웹 앱에서는 음성인식이 막힐 수 있어 `apple-mobile-web-app-capable`과 manifest를 넣지 않는다. 음성인식·합성의 종료 이벤트가 오지 않는 경우가 있어 타이머로 끝낸다.
+- 채점은 인식된 글자의 병음 비교라 성조를 직접 재지 않는다. 화면에서 '발음 점수'라고 하지 않고 '일치'라고 쓴다.
+- 파일을 추가하면 `sw.js`의 `FILES`에 넣고 `CACHE` 숫자를 올린다. 화면이 바뀌면 `APP_VER` 날짜를 올린다.
+- 사용자 입력·AI 답은 `esc()`를 거친다. `alert/confirm/prompt` 금지, 삭제는 `arm()` 2단계.
 
 ## 아이오닉6 차계부 규칙 (`public/ioniq6/`)
 

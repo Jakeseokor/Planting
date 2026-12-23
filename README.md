@@ -187,3 +187,11 @@ npm run shorts -- --help
 탭은 지도·전체현황·일별·맛집·숙박충전·가계부·소감·백업 8개입니다. 입력은 그 기기의 localStorage(`trip2027`)에만 저장되니 백업 탭에서 JSON으로 저장해 두세요.
 아이폰·아이패드 자동 동기화: 백업 탭에서 GitHub 토큰(Gists 읽기·쓰기 권한만)으로 각 기기를 한 번씩 연결하면, 내 비공개 Gist를 거쳐 입력이 합쳐집니다.
 테스트는 `node scripts/test-trip.cjs`로 실행합니다. 수정할 때 지킬 규칙은 `CLAUDE.md`에 있습니다.
+
+## 중국어 말동무 (별도 앱)
+
+`public/chinese/` 에 있습니다. 배포하면 **https://jakeseokor.github.io/Planting/chinese/** 에서 열립니다. 아이폰은 Safari로 열어 주세요.
+- 장면 대화 24개(일상·취미·미래 설계·회사·비즈니스·가족)와 복습은 AI를 쓰지 않습니다(토큰 0). 병음·성조는 앱이 계산합니다.
+- 상대 6명(20·40·60대, 남·여)의 목소리는 기기에 있는 중국어 음성을 씁니다.
+- 자유 대화만 Claude API 키가 필요하고, 하루 토큰 한도를 정할 수 있습니다.
+- 테스트: `node scripts/test-chinese.cjs`

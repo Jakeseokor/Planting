@@ -7,7 +7,7 @@
 - 2027 전국일주 여행계획표: `public/trip/index.html` 단일 파일 (빌드 후 `/trip/`)
 - 사주 명식: `public/saju/` (index.html + `saju-core.js` 계산 + `saju-reading.js` 풀이 + `saju-shorts.js` 쇼츠 영상, 빌드 후 `/saju/`). 쇼츠 CLI는 `scripts/saju-shorts/make.mjs`
 - 아이오닉6 차계부: `public/ioniq6/index.html` 단일 파일 (빌드 후 `/ioniq6/`), 아이폰 네이티브 앱 `ios/Ioniq6Ledger.swiftpm`. 규칙·데이터 형식은 아래 '아이오닉6 차계부 규칙', 테스트는 `node scripts/test-ioniq6.cjs`
-- 중국어 말동무(회화 연습): `public/chinese/` (index.html 화면 + `core.js` 계산 + `lessons.js` 대화, 빌드 후 `/chinese/`). 규칙은 아래 '중국어 말동무 규칙', 테스트는 `node scripts/test-chinese.cjs`(세 묶음 동시 실행)
+- 중국어 말동무(회화 연습): `public/chinese/` (index.html 화면 + `core.js` 계산 + `lessons.js` 대화, 빌드 후 `/chinese/`). 규칙은 아래 '중국어 말동무 규칙', 테스트는 `node scripts/test-chinese.cjs`(네 묶음 동시 실행)
 
 ## 전국일주 여행계획표 규칙 (`public/trip/index.html`)
 
@@ -45,20 +45,26 @@
 
 - 시작 화면(`#splash`): 만리장성·홍등은 인라인 SVG, 사진은 `me.jpg`(사용자가 준 영상의 한 장면). 저장소와 주소가 공개이므로 얼굴이 보이는 사진으로 바꾸려면 먼저 사용자에게 확인한다.
 - 디자인: 노란 바탕 + 별(`body`,`.talk` 배경), 글은 흰 말풍선(`.bub`)·카드 위. 사용자가 고른 배경이라 다크 모드에서도 같은 색을 쓴다. 다른 앱의 로고·캐릭터·이미지는 넣지 않는다.
-- 주제 화면: 분야 말풍선(`CATS`) → 그 분야의 대화 말풍선.
-- 대화 전개: 주고받기 10번 = 앞부분 5번(`turns`) → 5번째 대답에 따라 `a`/`b` 3번 → 마무리(`end`) 2번. 보기에 없는 말을 했고 AI가 알맞다고 하면 `T.live`가 켜져, 그 뒤로는 `followAI()`가 내 대답을 보고 다음 말과 보기 2개를 만든다(말마다 1번). 연결이 안 되거나 한도를 넘으면 준비된 대화로 돌아온다.
-- 음성 선택: `set.vmap` = `{me: 모범 발음, all: 상대 전체, <상대 id>}`, 값은 `URI\t이름`. 고르면 바로 들려준다. 설정을 바꿔 다시 그려도 펼친 `<details>`는 유지한다.
-- 흐름(한 문장): 상대 말 → 내 문장 모범 발음(`NATIVE`, 기기에서 가장 자연스러운 음성) → 따라 말하기 → 틀린 부분만 천천히(`Core.weak`) + 전체 다시 듣기 → 완벽(`Core.perfect`: 모든 글자 일치, 95% 이상)할 때까지 반복 → 다음. 엔진(`setGoal/heard/perfect/correct/suggest/skip`)은 장면·복습·자유 대화가 같이 쓴다. 인식 오류로 갇히지 않게 '넘어가기'는 항상 둔다.
-- 화면은 한 번에 한 문장(`T.goal`)만 보여 준다. 대화 목록·점수·설명을 늘리지 않는다. 자주 안 쓰는 설정은 `<details>`로 접는다.
+- 탭: 대화(`free`, 첫 화면) / 문장 연습(`talk`) / 복습 / 설정.
+- 대화(`T.kind='talk'`): 상대가 먼저 말을 걸고 이끈다. 따라 말하기를 강제하지 않고, 고친 표현은 대화를 끊지 않게 내 말 아래(`.fix`)에 보여 주고 복습에 담는다. 끝나는 횟수가 없다. 화제는 `TALKS`·`ROLES`·직접 입력, 첫마디는 상대의 `bio`와 `EVENTS`(오늘의 일)로 매번 달라진다. 도움 버튼: 뭐라고 하지?(대답 3개)·천천히·쉬운 말로·다른 얘기·한국어로(ko-KR 인식).
+  - AI가 있으면 `talkPrompt` → 답 형식 `答/译/改/因/记`(`Core.parseTalk`). `记`는 `S.memo`(최대 12개, 설정에서 지우기)에 담아 다음 대화에 쓴다. 최근 `TALK_HISTORY`개만 보낸다. 말마다 1번.
+  - AI가 없으면(`T.script`) `lessons.js`의 장면을 끝 부분(`end`)만 빼고 이어 붙인다: 보기와 비슷하면 그 맞장구, 아니면 `REACT`, 다른 장면의 낱말을 말하면 그 장면으로(`scJump`). 토큰 0.
+- 문장 연습 주제 화면: 분야 말풍선(`CATS`) → 그 분야의 대화 말풍선.
+- 문장 연습 전개: 주고받기 10번 = 앞부분 5번(`turns`) → 5번째 대답에 따라 `a`/`b` 3번 → 마무리(`end`) 2번. 보기에 없는 말을 했고 AI가 알맞다고 하면 `T.live`가 켜져, 그 뒤로는 `followAI()`가 내 대답을 보고 다음 말과 보기 2개를 만든다(말마다 1번). 연결이 안 되거나 한도를 넘으면 준비된 대화로 돌아온다.
+- 음성 엔진(`engine()`): 구글 음성(키가 있을 때) → 클로드 음성(아티팩트) → 기기 음성. 구글 키·음성 목록은 localStorage `zh-talk.tts`에만 두고 상태·백업·화면에 넣지 않는다. 한 달 `GMAX`자에서 멈추고, 실패하면 기기 음성으로 돌아간다. 빠르기는 `playbackRate`로 바꿔 같은 문장을 다시 받지 않는다. 아이폰 Safari는 내려받은 음성을 웹에 내주지 않는 경우가 있어, 맞는 음성이 없으면 음높이(`fp`)로 상대를 구별한다.
+- 음성 선택: `set.gmap`(구글)·`set.vmap`(기기) = `{me: 모범 발음, all: 상대 전체, <상대 id>}`, 값은 `URI\t이름`. 고르면 바로 들려준다. 설정을 바꿔 다시 그려도 펼친 `<details>`는 유지한다.
+- 문장 연습 흐름(한 문장): 상대 말 → 내 문장 모범 발음(`NATIVE`, 기기에서 가장 자연스러운 음성) → 따라 말하기 → 틀린 부분만 천천히(`Core.weak`) + 전체 다시 듣기 → 완벽(`Core.perfect`: 모든 글자 일치, 95% 이상)할 때까지 반복 → 다음. 엔진(`setGoal/heard/perfect/correct/suggest/skip`)은 문장 연습·복습·대화의 '따라 말하기'가 같이 쓴다. 인식 오류로 갇히지 않게 '넘어가기'는 항상 둔다.
+- 문장 연습·복습 화면은 한 번에 한 문장(`T.goal`)만, 대화 화면은 주고받은 말 최근 40개를 보여 준다. 점수·설명을 늘리지 않는다. 자주 안 쓰는 설정은 `<details>`로 접는다.
 - 음성이 끝난 뒤 할 일은 `then()`으로 예약한다(`T.next`). 소리 이벤트가 안 와도 마이크 버튼으로 이어 갈 수 있어야 한다.
-- 토큰: 장면 대화·복습·병음·성조·채점·음성은 모두 기기 안에서 처리한다. AI는 '자유 대화'와, 키가 있을 때 장면에서 보기와 전혀 다른 말을 한 경우의 표현 판단(`suggest`, 문장당 1번)과 그 뒤 대화 잇기(`followAI`)에만 쓴다. 교정 반복에는 쓰지 않는다. 병음을 AI에게 시키지 않는다. 최근 대화 `HISTORY`개만 보내고, 하루 한도(`set.cap`)에서 멈춘다. 지시문(`sysPrompt`)은 짧게 유지한다.
-- API 키는 localStorage `zh-talk.key`에만 둔다. 상태(`zh-talk`)·백업·화면·오류 문구에 넣지 않는다. CSP `connect-src`는 `api.anthropic.com`만 허용한다.
+- 토큰: 장면 대화·복습·병음·성조·채점·음성은 모두 기기 안에서 처리한다. AI는 '대화'와, AI가 연결됐을 때 문장 연습에서 보기와 전혀 다른 말을 한 경우의 표현 판단(`suggest`, 문장당 1번)과 그 뒤 대화 잇기(`followAI`)에만 쓴다. 교정 반복에는 쓰지 않는다. 병음을 AI에게 시키지 않는다. 문장 연습은 최근 대화 `HISTORY`개만 보내고, 하루 한도(`set.cap`)에서 멈춘다. 지시문(`talkPrompt`)에 항목을 늘릴 때는 매번 보내는 비용을 생각한다.
+- API 키는 localStorage `zh-talk.key`에만 둔다. 상태(`zh-talk`)·백업·화면·오류 문구에 넣지 않는다. CSP `connect-src`는 `api.anthropic.com`과 `texttospeech.googleapis.com`만 허용한다.
 - 대화 추가는 `lessons.js`(형식은 파일 맨 위). 장면 id는 바꾸거나 재사용하지 않는다. 교재 문장을 그대로 옮기지 않는다. 추가한 뒤 병음을 눈으로 확인하고, 틀리면 `core.js`의 `LIGHT`(경성)·`FIX`(다음자)에 넣는다.
 - 병음은 `vendor/pinyin-pro.js`(MIT, 3.29.5) + `Core.py()` 보정. `pinyinPro`를 직접 부르지 않는다.
 - 아이폰: 전체 화면 웹 앱에서는 음성인식이 막힐 수 있어 `apple-mobile-web-app-capable`과 manifest를 넣지 않는다. 음성인식·합성의 종료 이벤트가 오지 않는 경우가 있어 타이머로 끝낸다.
 - 채점은 인식된 글자의 병음 비교라 성조를 직접 재지 않는다. 화면에 '발음 점수'라고 쓰지 않는다.
 - 파일을 추가하면 `sw.js`의 `FILES`에 넣고 `CACHE` 숫자를 올린다. 화면이 바뀌면 `APP_VER` 날짜를 올린다.
 - 사용자 입력·AI 답은 `esc()`를 거친다. `alert/confirm/prompt` 금지, 삭제는 `arm()` 2단계.
+- 아티팩트판: `node scripts/build-chinese-artifact.mjs` → `dist-artifact/chinese/`를 claude.ai 아티팩트로 게시(기능 선언 `sample`·`tts`·`speech`). 같은 소스에서 CSP 태그만 빼고 만든다. `ART`가 참이면 API 키 대신 `claude.use('sample')`로 보는 사람의 클로드를 쓰고, 서비스 워커·백업 파일 저장·구글 음성은 끈다. 기록은 배포 주소와 따로 저장된다.
 
 ## 아이오닉6 차계부 규칙 (`public/ioniq6/`)
 

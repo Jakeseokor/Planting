@@ -29,7 +29,7 @@ p{margin:0 0 8px}
 .sub{color:var(--sub);font-size:15px}
 .cnt{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600;white-space:nowrap;background:var(--gold-soft);border-radius:16px;padding:5px 12px}
 .cnt svg{width:16px;height:16px;color:var(--gold)}
-main{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+main.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0}
 nav button{background:none;border:0;min-height:60px;padding:6px 0 5px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
@@ -170,34 +170,26 @@ label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 @media (max-width:359px){.who{margin:0 -14px;padding-left:14px;padding-right:14px}.tools{gap:4px}.tools button{font-size:13px;padding:0 7px}.wrap{padding:0 14px}.ring{width:88px;height:88px}.goalc{gap:12px}.week i{width:18px;height:18px}.steps .t{display:none}.steps button{grid-template-columns:36px minmax(0,1fr)}.lab{display:none}}
 @media (max-height:700px){.lab{display:none}.goal{padding:10px 16px}.alt{margin-top:8px;min-height:44px;padding:7px 16px}.tools{margin:0 0 6px}.tools button{min-height:38px}.hear{min-height:22px;font-size:15px}.mic{min-height:50px}.side{width:50px;height:50px}.dock{padding-top:4px}.goal .ch b{font-size:calc(26px*var(--fs))}.pt-line .ko,.goal .ko{margin-top:1px;font-size:15px}.stage .tl{font-size:14px;margin:0}.stage{padding:9px 0}.pt-line{margin-bottom:10px}.talk .top .wrap:first-child button{min-height:40px}}
 /* 시작 화면 */
-#splash{position:fixed;inset:0;z-index:20;overflow:hidden;background:#5c120c;color:#fff;transition:opacity .35s}
+#splash{position:fixed;inset:0;z-index:20;overflow:hidden;background:#3a0a10;color:#fff;transition:opacity .35s}
 #splash.off{opacity:0;pointer-events:none}
-.sp{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
-.gate{position:relative;flex:1;min-height:0;overflow:hidden}
-.gate img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
-.gate::after{content:"";position:absolute;inset:0;background:linear-gradient(#0005 0,#0000 24%,#0000 55%,#5c120c 100%)}
-.wall{position:absolute;left:0;right:0;bottom:-1px;width:100%;z-index:1;display:block}
-.lan{position:absolute;z-index:2;top:0;width:clamp(38px,12vw,56px)}.lan.l{left:16px}.lan.r{right:16px}
-.spb{padding:4px 26px calc(env(safe-area-inset-bottom) + 24px);text-align:center}
-.spb p{margin:0}.sp-zh{font:600 clamp(28px,5vh,40px)/1.2 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:#ffd58a}
-.sp h1{font-size:clamp(28px,4.6vh,36px);margin:2px 0 4px}
-.rib{font-size:16px;color:#f3d6cf}
-.go{width:100%;min-height:58px;margin-top:clamp(14px,2.6vh,24px);border:0;border-radius:29px;background:#ffd58a;color:#5c120c;font-size:19px;font-weight:700}
+.sp{position:relative;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:url(start.jpg) 50% -8vh/cover no-repeat}
+.sp::before{content:"";position:absolute;inset:0;background:linear-gradient(#3a0a1000 56%,#3a0a10b3 72%,#3a0a10 91%)}
+.moon{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 28px) 0 8px}
+.moon div{height:min(100%,44vh,300px);aspect-ratio:1;border-radius:50%;padding:7px;border:1.5px solid #b98a3c;background:#fff8ec;box-shadow:0 0 0 7px #fff8ec66,0 18px 44px #5c120c55;animation:rise .7s ease-out both}
+.moon img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 12%;display:block}
+.spb{position:relative;padding:4px 28px calc(env(safe-area-inset-bottom) + 28px);text-align:center;animation:rise .7s .12s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.spb p{margin:0}.sp-zh{font:700 clamp(36px,6.4vh,54px)/1.2 "Songti SC","STSong","Noto Serif SC","Noto Serif CJK SC",serif;letter-spacing:.06em;color:#ffdf9e;text-shadow:0 2px 14px #3a0a10}
+.sp h1{font-size:clamp(22px,3.4vh,27px);font-weight:700;margin:8px 0 2px;text-shadow:0 1px 8px #3a0a10}
+.rib{font-size:16px;color:#f7dfd3;text-shadow:0 1px 8px #3a0a10}
+.go{width:100%;min-height:56px;margin-top:clamp(16px,3.2vh,30px);border:0;border-radius:28px;background:#ffd58a;color:#4a0d10;font-size:18px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="splash" role="dialog" aria-label="중국어 말동무 시작">
   <div class="sp">
-    <div class="gate"><img src="me.jpg" alt="골프 스윙을 마무리하는 나의 뒷모습" width="500" height="660">
-      <svg class="wall" viewBox="0 0 390 120" aria-hidden="true">
-        <path d="M0 78Q60 40 120 66T250 58T390 40V120H0Z" fill="#7d2014"/>
-        <g fill="none"><path d="M-10 84Q60 52 120 76T250 70T400 50" stroke="#c9793a" stroke-width="13"/><path d="M-10 75Q60 43 120 67T250 61T400 41" stroke="#8f4a20" stroke-width="5" stroke-dasharray="7 5"/></g>
-        <g id="tw"><path d="M44 72V36H76V72Z" fill="#c9793a"/><path d="M40 37v-9h7v4h6v-4h6v4h5v-4h6v4h4v-4h6v9Z" fill="#8f4a20"/><path d="M51 62v-9a4 4 0 0 1 8 0v9M63 62v-9a4 4 0 0 1 8 0v9" fill="#5c120c"/></g>
-        <use href="#tw" x="238" y="0"/><path d="M0 104Q100 78 200 98T390 84V120H0Z" fill="#5c120c"/>
-      </svg></div>
-    <svg class="lan l" viewBox="-30 -62 60 116" aria-hidden="true"><g id="ln"><path d="M0-62V-22" stroke="#ffd58a" stroke-width="2"/><rect x="-11" y="-25" width="22" height="6" rx="2" fill="#f6c343"/><ellipse rx="26" ry="20" fill="#d3281c"/><path d="M-11-18q-9 18 0 36M11-18q9 18 0 36M0-20v40" fill="none" stroke="#f6c343" stroke-width="1.6"/><rect x="-11" y="19" width="22" height="6" rx="2" fill="#f6c343"/><path d="M-5 25v20M0 25v25M5 25v20" stroke="#d3281c" stroke-width="2"/></g></svg>
-    <svg class="lan r" viewBox="-30 -62 60 116" aria-hidden="true"><use href="#ln"/></svg>
+    <div class="moon"><div><img src="me.jpg" alt="골프 스윙을 마무리하는 나의 뒷모습" width="500" height="660"></div></div>
     <div class="spb">
       <p class="sp-zh" lang="zh-CN">我要挑战！</p>
       <h1>중국어 말동무</h1>
@@ -217,7 +209,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 <script src="voice/index.js"></script>
 <script>
 'use strict';
-const APP_VER = '2026-12-25 c';
+const APP_VER = '2026-12-25 d';
 const KEY = 'zh-talk', KEY_API = 'zh-talk.key', KEY_TTS = 'zh-talk.tts';
 /* ── AI(대화, 문장 연습에서 보기와 다른 말을 했을 때) ── */
 const MODEL = 'claude-haiku-5-5', PRICE = { in: 0.10, out: 0.50 }; // 100만 토큰당 USD(2026-12 기준)
@@ -1182,6 +1174,7 @@ document.addEventListener('change', e => {
   else if (t.dataset.set) { S.set[t.dataset.set] = t.type === 'checkbox' ? t.checked : t.value; S = norm(S); save(); render(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); if (rec) { stopRec(); if (T) paint(); } } else if (T && T.next && !T.end) { const j = T.next; T.next = null; if (j.mic) paint(); else j.fn(); } });
+$('#view').addEventListener('toggle', e => { if (e.target.open && shown) { const r = e.target.getBoundingClientRect(), n = $('nav').getBoundingClientRect().top - 12; if (r.bottom > n) scrollBy({ top: Math.min(r.bottom - n, r.top - 12), behavior: 'smooth' }); } }, true); // 아래쪽 칸을 펼치면 내용이 메뉴에 가리지 않게 올린다
 if (TTS) { readVoices(); speechSynthesis.onvoiceschanged = () => { readVoices(); if (tab === 'set' && !T && !(document.activeElement && document.activeElement.tagName === 'SELECT')) render(); }; }
 render();
 if (ART) for (const k of ['sample', 'tts']) window.claude.use(k).then(v => { CL[k] = v; if (v && !T) render(); }).catch(() => {});

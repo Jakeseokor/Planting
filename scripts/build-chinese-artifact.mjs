@@ -4,7 +4,7 @@ import { existsSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node
 
 const from = 'public/chinese', to = 'dist-artifact/chinese'
 mkdirSync(to + '/vendor', { recursive: true })
-for (const f of ['core.js', 'lessons.js', 'vendor/pinyin-pro.js', 'icon.png', 'me.jpg']) cpSync(`${from}/${f}`, `${to}/${f}`)
+for (const f of ['core.js', 'lessons.js', 'vendor/pinyin-pro.js', 'icon.png', 'me.jpg', 'start.jpg']) cpSync(`${from}/${f}`, `${to}/${f}`)
 if (existsSync(from + '/voice')) cpSync(from + '/voice', to + '/voice', { recursive: true })
 const html = readFileSync(from + '/index.html', 'utf8')
 const out = html

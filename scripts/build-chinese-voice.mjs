@@ -2,6 +2,7 @@
 //   node scripts/build-chinese-voice.mjs list lines.json   ← 만들어야 할 문장 목록 [{who, pack, t}]
 //   node scripts/build-chinese-voice.mjs pack <폴더>        ← <폴더>/<상대>-<문장 sha1 앞 12자>.mp3 (mp3 24kHz 모노 24kbps, Xing·ID3 없음)
 // 지금 음성은 sherpa-onnx + kokoro-multi-lang-v1_1(Apache-2.0)로 만들었다.
+// 다음자(教·弹·长 등)는 모델이 자주 틀리게 읽으므로, 글자 대신 Core.py 의 병음을 모델의 음소로 바꿔 넣는다.
 // 목소리 번호(sid)·빠르기: yu 39/1.0, chen 89/1.0, li 34/1.0, zhang 84/1.0, wang 57/0.9, liu 71/0.9, me 18/0.95
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'

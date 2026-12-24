@@ -69,6 +69,7 @@ const MOCK = () => {
   const py = s => p.evaluate(s => Core.py(s).filter(o => o.p).map(o => o.p).join(' '), s);
   for (const [a, b] of [['你好！', 'nǐ hǎo'], ['我是新来的。', 'wǒ shì xīn lái de'], ['你说得对。', 'nǐ shuō de duì'], ['我觉得很好', 'wǒ jué de hěn hǎo'], ['只去三天', 'zhǐ qù sān tiān'], ['一只小狗', 'yì zhī xiǎo gǒu'],
     ['您能教我吗', 'nín néng jiāo wǒ ma'], ['有点儿冷', 'yǒu diǎn r lěng'], ['我女儿', 'wǒ nǚ ér'], ['我给您倒酒', 'wǒ gěi nín dào jiǔ'], ['便宜一点儿', 'pián yi yì diǎn r'], ['你想养花呢', 'nǐ xiǎng yǎng huā ne'], ['不贵', 'bú guì'], ['睡不着', 'shuì bu zháo'], ['吃饺子', 'chī jiǎo zi'], ['想种花', 'xiǎng zhòng huā']]) { const r = await py(a); ok(r === b, `병음 ${a} → ${r}`); }
+  ok(await py('我最近在看中国电视剧。') === 'wǒ zuì jìn zài kàn zhōng guó diàn shì jù' && (await py('用茶代酒吧。')).endsWith('jiǔ ba') && (await py('先打个电话')).includes('dǎ ge') && (await py('一个人')) === 'yí ge rén', '다음자: 看中国·代酒吧·打个');
   ok(await p.evaluate(() => Core.toneLine(Core.py('你好！我们喝茶。'))) === '3 3 / 3 경 1 2', "성조 줄 '3 3 / 3 경 1 2'");
   const cmp = (a, b) => p.evaluate(([a, b]) => Core.compare(a, b).score, [a, b]);
   ok(await cmp('明天早上六点见！', '明天早上6点见') === 100 && await cmp('他在这儿', '她在这儿') === 100 && await cmp('便宜百分之五', '便宜5%') === 100, '숫자·동음자·%도 같은 말로 인정');

@@ -156,7 +156,7 @@ const MOCK = () => {
   await p.evaluate(() => { window.__err = 'not-allowed'; }); await p.click('.mic'); await p.waitForSelector('.warn'); ok((await p.textContent('.warn')).includes('마이크'), '마이크 거부 안내'); await p.evaluate(() => { window.__err = ''; });
   await p.waitForSelector('#typed'); await p.fill('#typed', '我们的质量是最好的'); await p.press('#typed', 'Enter'); await p.waitForFunction(() => T.i === 1 && !T.next); ok(true, '글자로도 답할 수 있음');
   await p.click('[data-act="quit"]'); await p.evaluate(() => { window.__sp = speechSynthesis.speak; speechSynthesis.speak = () => {}; }); await go('h1');
-  await p.click('.mic'); ok(await p.evaluate(() => T.next && T.next.mic), '상대 말 중에 누르면 모범 발음으로'); await p.evaluate(() => { window.__hang = true; }); await speak('有空儿有什么事儿');
+  await p.click('.mic'); ok(await p.evaluate(() => T.next && T.next.mic), '상대 말 중에 누르면 모범 발음으로'); await p.evaluate(() => { window.__hang = true; }); await speak('还没有安排怎么了');
   await p.waitForFunction(() => T.fb && T.fb.good); ok(true, 'onend 가 안 와도 말이 멈추면 판정'); await p.click('[data-act="quit"]');
   await p.evaluate(() => { window.__hang = false; speechSynthesis.speak = __sp; });
 
@@ -198,7 +198,7 @@ const MOCK = () => {
   ok(await p.evaluate(() => T.script && T.sc.id === 'd1' && T.partner.zh === '早上好！你也来散步吗？' && __spoken.length === 1) && (await p.textContent('.sc')).includes('공원'), '키 없이 시작: 상황 안내 + 상대가 먼저 말함(따라 말하기를 시키지 않음)');
   await speak('早上好我每天来散步'); await idle();
   ok(await p.evaluate(() => T.partner.zh === '真不错！你穿得这么少，不冷吗？' && T.log.find(m => m.me).fix === '早上好！我每天都来散步。'), '조금 틀려도 대화는 이어지고, 고친 표현은 내 말 아래에'); await shot(p, 'talk-script');
-  ok((await p.textContent('.fix')).includes('都') && (await p.textContent('.fix .snd')).includes('안 들렸어요') && (await spoken()).join('|').includes('早上好！我每天都来散步。|真不错！今天'), '빠뜨린 글자를 알려 주고, 올바른 문장을 들려준 뒤 상대가 이어 감');
+  ok((await p.textContent('.fix')).includes('都') && (await p.textContent('.fix .snd')).includes('안 들렸어요') && (await spoken()).join('|').includes('早上好！我每天都来散步。|真不错！你穿'), '빠뜨린 글자를 알려 주고, 올바른 문장을 들려준 뒤 상대가 이어 감');
   await speak('不知道'); await idle(); ok(await p.evaluate(() => REACT.some(r => T.partner.zh === r[0] + '你最近精神怎么样？')), '보기에 없는 말이면 맞장구치고 계속'); ok((await p.textContent('.fix >> nth=-1')).includes('판단하지 못했어요') && (await p.textContent('.fix >> nth=-1')).includes('이렇게 대답할 수도'), '보기에 없는 말에도 피드백: 판단 못 함을 밝히고 예시 대답');
   await p.click('[data-act="help"]'); ok((await p.$$('[data-act="hint"]')).length === 2, '뭐라고 하지? → 할 수 있는 말'); await p.click('[data-act="hint"]'); await idle(); ok((await spoken()).at(-1) === '精神很好，睡得也香。您呢？', '고르면 발음을 들려줌');
   await speak('精神很好睡得也香您呢'); await idle(); ok((await p.textContent('.fix.good')).includes('모두 또렷하게'), '맞게 말해도 피드백'); await shot(p, 'talk-good');
@@ -283,7 +283,7 @@ const MOCK = () => {
   const d = await open({ width: 320, height: 568 }, { colorScheme: 'dark' }); await d.click('nav [data-i="set"]'); await d.check('[data-set="big"]'); await shot(d, 'dark-set'); await d.click('nav [data-i="talk"]'); await d.evaluate(() => ACT.scene('b5')); await shot(d, 'dark-scene'); ok(await wide(d) <= 0 && await d.$eval('.mic', e => e.getBoundingClientRect().bottom <= innerHeight), '작은 화면 + 큰 글자');
   { const q = await open({ width: 390, height: 664 }), bad = []; for (const t of ['home', 'free', 'talk', 'review', 'set']) { await q.evaluate(t => { ACT.tab(t); scrollTo(0, 1e6); }, t); if (!await q.evaluate(() => Math.max(...[...document.querySelectorAll('#view>*')].map(e => e.getBoundingClientRect().bottom)) <= document.querySelector('nav').getBoundingClientRect().top)) bad.push(t); } ok(!bad.length, '모든 탭: 맨 아래까지 하단 메뉴에 가리지 않음 ' + bad);
     await q.evaluate(() => { scrollTo(0, 1e6); }); await q.locator('#view details summary').last().click(); await q.waitForTimeout(700); ok(await q.evaluate(() => document.querySelector('[data-act="reset"]').getBoundingClientRect().bottom <= document.querySelector('nav').getBoundingClientRect().top), '백업·초기화를 펼치면 버튼이 바로 보임'); await shot(q, 'set-bottom'); await q.close(); }
-  { const q = await open({ width: 390, height: 844 });
+  { const q = await open({ width: 390, height: 844 }, { vo: 1 });
     ok(await q.evaluate(() => SITG.length === 25 && SITS.length === 500 && SITG.every(g => g.L.length === 20 && PERSONAS.some(x => x.id === g.who)) && new Set(SITS.map(l => l.id)).size === 500 && new Set(SITS.map(l => l.title + l.cat)).size === 500), '상황 대화 25묶음 × 20 = 500개');
     const bad = await q.evaluate(() => SITS.filter(l => { const L = l.turns.flatMap(t => [t, t.opts[0]]), o = l.turns[1] && l.turns[1].opts[0]; return l.turns.length !== 2 || L.some(x => !x || !/[\u3400-\u9fff]/.test(x.zh) || !/[가-힣]/.test(x.ko) || /[가-힣]/.test(x.zh) || /[\u3400-\u9fff]/.test(x.ko)) || !o.rzh || !/[가-힣]/.test(o.rko) || L.some(x => Core.py(x.zh).some(c => Core.isHan(c.c) && !c.p)); }).map(l => l.id)); ok(!bad.length, '상황 대화: 다섯 줄·뜻·병음 ' + bad);
     const mute = await q.evaluate(() => SITS.filter(l => { const p = whoOf(l), s = (z, w) => (vMap[w.id][vHash(z)] || []).some(x => x[0] === w.id + '/' + l.pack); return !l.turns.every(t => s(t.zh, p) && s(t.opts[0].zh, NATIVE) && (!t.opts[0].rzh || s(t.opts[0].rzh, p))); }).map(l => l.id)); ok(!mute.length, '상황 대화: 모든 문장에 내장 음성 ' + mute.slice(0, 5));

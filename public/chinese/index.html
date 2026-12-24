@@ -179,7 +179,7 @@ body,.talk{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www
 <script src="lessons.js"></script>
 <script>
 'use strict';
-const APP_VER = '2026-12-24 c';
+const APP_VER = '2026-12-24 d';
 const KEY = 'zh-talk', KEY_API = 'zh-talk.key', KEY_TTS = 'zh-talk.tts';
 /* ── AI(대화, 문장 연습에서 보기와 다른 말을 했을 때) ── */
 const MODEL = 'claude-haiku-5-5', PRICE = { in: 0.10, out: 0.50 }; // 100만 토큰당 USD(2026-12 기준)
@@ -348,7 +348,7 @@ const QUIET = 250, rest = () => Math.max(0, QUIET - (performance.now() - quitAt)
 function hush() { sayId++; clearTimeout(sayT); player.onended = player.onerror = null; player.pause(); if (CL.tts && cBusy) { cBusy = false; CL.tts.stop(); } if (TTS && (speechSynthesis.speaking || speechSynthesis.pending)) cutTTS(); } // 쉬고 있을 때 cancel 하면 아이폰이 바로 뒤의 말까지 버릴 수 있다
 // 아이폰: 마이크를 쓴 뒤 소리가 작아지거나 무음 모드에서 안 들리는 것을 막는다(지원하는 Safari 만)
 const audioMode = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
-const NO_SOUND = '소리가 나오지 않았어요. 아이폰 옆면의 무음 모드와 음량을 확인하고, 스피커 버튼을 다시 눌러 주세요.';
+const NO_SOUND = '소리가 나오지 않았어요. 시계 옆에 🔕 표시가 있으면 무음 모드를 끄고, 스피커 버튼을 다시 눌러 주세요.';
 let cBusy = false;
 function say(text, p, done, slow) {
   hush(); audioMode('playback');
@@ -419,7 +419,7 @@ async function soundCheck() {
     set(i, r); if (!r.startsWith('재생됨')) cutTTS();
   }
 }
-const chkHTML = () => (!chk ? '' : `<ol style="padding-left:20px;margin:10px 0">${chk.L.map(x => `<li>${esc(x[0])}: <b>${esc(x[1])}</b></li>`).join('')}</ol><p class="sub">‘재생됨’인데 귀에 안 들리면 음량·무음 모드·블루투스 연결을 확인해 주세요.</p><p class="sub">${esc(chk.info)}</p>`);
+const chkHTML = () => (!chk ? '' : `<ol style="padding-left:20px;margin:10px 0">${chk.L.map(x => `<li>${esc(x[0])}: <b>${esc(x[1])}</b></li>`).join('')}</ol><p class="sub">삐 소리만 들리면 무음 모드가 켜진 거예요. 모두 ‘재생됨’인데 아무것도 안 들리면 음량과 블루투스 연결을 확인해 주세요.</p><p class="sub">${esc(chk.info)}</p>`);
 // 아이폰은 화면을 누른 순간에 한 번 소리를 낸 음성합성·플레이어만 나중에도(AI 답을 기다린 뒤에도) 저절로 소리를 낼 수 있다
 document.addEventListener('click', () => {
   if (player.src) return;
@@ -816,7 +816,7 @@ const VIEW = {
       ${G || CL.tts ? ck('devv', '기기 음성만 쓰기') : ''}</div>
       ${ART ? '' : `<details class="card"><summary>구글 음성 연결 ${G ? '✓' : ''}</summary>${G ? '<p>키가 이 기기에 저장돼 있어요.</p><button class="btn" data-act="gdel">구글 키 지우기</button>' : `<p>사람마다 다른 자연스러운 중국어 음성을 쓸 수 있어요.</p><ol style="padding-left:20px;margin:0 0 10px"><li>console.cloud.google.com에서 프로젝트를 만들고 결제 계정을 연결해요.</li><li>‘Cloud Text-to-Speech API’를 사용 설정해요.</li><li>‘사용자 인증 정보’에서 API 키를 만들고, 그 키로 Text-to-Speech API만 쓸 수 있게 제한해요.</li></ol><label class="f"><span>구글 API 키</span><input type="password" id="gkey" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn pri" data-act="gsave">연결하기</button>`}
       <p class="sub" style="margin-top:10px">고급 음성은 한 달 100만 자까지 무료이고 그 뒤로는 요금이 나와요(2026-12 기준). 이 앱은 이 기기에서 한 달 ${GMAX.toLocaleString()}자를 쓰면 기기 음성으로 바꿔요. 키는 이 브라우저에만 저장해요.</p></details>`}
-      <div class="card"><button class="btn" data-act="chk">소리 점검</button> <span class="sub">소리가 안 날 때 눌러 주세요(약 10초).</span><div id="chk" aria-live="polite">${chkHTML()}</div></div>
+      <div class="card"><p class="mute"><b>소리가 안 나면 무음 모드부터 꺼 주세요.</b><br>아이폰 시계 옆에 🔕 표시가 있으면 말소리가 안 들려요. 옆면 스위치나 동작 버튼으로 꺼 주세요.</p><button class="btn" data-act="chk">소리 점검</button> <span class="sub">껐는데도 안 나면 눌러 주세요.</span><div id="chk" aria-live="polite">${chkHTML()}</div></div>
       <div class="card">${pick('me', ownVoice('me'), '모범 발음 (내가 따라 할 문장)')}<button class="btn" data-act="vtest" data-i="me">모범 발음 들어보기</button></div>
       <div class="card"><label class="f"><span>문장 연습 상대</span><select data-set="who">${personaOpts(s.who, ['auto', '장면에 맞게 자동'])}</select></label>
       ${pick(vk, ownVoice(vk), auto ? '상대 목소리' : '이 상대의 목소리')}<button class="btn" data-act="vtest" data-i="${auto ? 'li' : s.who}">상대 목소리 들어보기</button></div>

@@ -16,6 +16,7 @@
     ['对不起', 1, 'bu'], ['差不多', 1, 'bu'], ['看不清', 1, 'bu'], ['听不清', 1, 'bu'], ['听不懂', 1, 'bu'], ['看不懂', 1, 'bu'], ['用不着', 1, 'bu'],
     ['自己种', 2, 'zhòng'], ['倒酒', 0, 'dào'], ['倒茶', 0, 'dào'], ['倒水', 0, 'dào'], ['一言为定', 2, 'wéi'], ['星期一次', 2, 'yí'],
     ['睡不着', 1, 'bu'], ['睡不着', 2, 'zháo'], ['想种', 1, 'zhòng'], ['单一点', 1, 'yì'],
+    ['中国', 0, 'zhōng'], ['代酒吧', 2, 'ba'], ['当天就', 0, 'dàng'],
   ];
 
   function rawPinyin(text) {
@@ -44,7 +45,7 @@
       if (o.c === '了' && o.p === 'liǎo' && !/[解不得]/.test(b) && !/[不得]/.test(a)) o.p = 'le';
       if (o.c === '谁') o.p = 'shéi';
       if (o.c === '呢') o.p = 'ne';
-      if (o.c === '个' && /[一二两三四五六七八九十百千半几这那哪每多上下整洗]/.test(a)) o.p = 'ge';
+      if (o.c === '个' && (/[一二两三四五六七八九十百千半几这那哪每多上下整洗]/.test(a) || !/[人子性别体]/.test(b))) o.p = 'ge';
       if (o.c === a && DOUBLE.includes(o.c)) light(i);
       if (o.c === '儿' && isHan(a) && !/[女婴幼少孤男胎]/.test(a) && !/[子童歌女科]/.test(b)) { o.p = 'r'; o.t = 'r'; }
     }
@@ -112,6 +113,44 @@
     }
     return { score: n + m ? Math.round(200 * T[n][m] / (n + m)) : 0, marks };
   }
+  // 틀린 글자마다 무엇으로 들렸는지: [{c,p, kind:'tone'|'sound'|'miss', hc,hp, tip}]
+  const split = b => { const m = b.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(.*)$/); return [m[1] || '', m[2]]; };
+  const TONE_TIP = ['짧고 가볍게', '1성은 높고 평평하게', '2성은 아래에서 위로 올려요', '3성은 낮게 눌러요', '4성은 위에서 아래로 뚝 떨어뜨려요'];
+  function tip(a, h) {
+    const [i, f] = split(a.b), [hi, hf] = split(h.b);
+    if (i !== hi) {
+      if (/^(zh|ch|sh|r)$/.test(i)) return `${i}는 혀끝을 말아 올려요`;
+      if (/^[zcs]$/.test(i)) return `${i}는 혀끝을 윗니 뒤에 붙여요`;
+      if (/^[jqx]$/.test(i)) return `${i}는 입을 옆으로 벌리고 혀를 평평하게 해요`;
+      if (i === 'f') return 'f는 윗니를 아랫입술에 살짝 대요';
+      if (i === 'l') return 'l은 혀끝을 윗잇몸에 댔다 떼요';
+      if (/^[ptk]$/.test(i)) return `${i}는 숨을 세게 내보내요`;
+      if (/^[bdg]$/.test(i)) return `${i}는 숨을 거의 내지 않아요`;
+    }
+    if (f !== hf) {
+      if (/ü/.test(f) || (/^[jqxy]$/.test(i) && /^u/.test(f))) return '입술을 동그랗게 모은 채 ‘이’라고 해요';
+      if (/ng$/.test(f) && !/ng$/.test(hf)) return '끝을 ‘ㅇ’ 받침처럼 콧소리로 내요';
+      if (/n$/.test(f) && /ng$/.test(hf)) return '끝을 ‘ㄴ’ 받침처럼 혀끝을 붙여요';
+    }
+    return '';
+  }
+  function diff(target, said) {
+    const A = syl(target), B = syl(said), n = A.length, m = B.length, P = py(normNum(target)), Q = py(normNum(said));
+    const cost = (a, b) => { const w = near(a, b); if (w) return 1 - w; const x = split(a.b), y = split(b.b); return x[0] === y[0] || x[1] === y[1] ? 0.9 : 1.6; };
+    const D = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => i + j));
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + cost(A[i - 1], B[j - 1]));
+    const r = [];
+    for (let i = n, j = m; i > 0;) {
+      const a = A[i - 1], o = P[a.i];
+      if (j > 0 && Math.abs(D[i][j] - D[i - 1][j - 1] - cost(a, B[j - 1])) < 1e-9) {
+        const b = B[j - 1], h = Q[b.i], w = near(a, b);
+        if (w < 1) r.unshift({ c: o.c, p: o.p, kind: w ? 'tone' : 'sound', hc: h.c, hp: h.p, tip: w ? TONE_TIP[a.t] : tip(a, b) });
+        i--; j--;
+      } else if (j > 0 && Math.abs(D[i][j] - D[i][j - 1] - 1) < 1e-9) j--;
+      else { r.unshift({ c: o.c, p: o.p, kind: 'miss', hc: '', hp: '', tip: '' }); i--; }
+    }
+    return r;
+  }
   // 보기 여러 개 × 인식 후보 여러 개 중 가장 비슷한 짝
   function best(targets, saids) {
     let r = null;
@@ -156,17 +195,17 @@
     L.forEach((s, i) => { if (isHan(s) && !/[가-힣]/.test(s) && /[가-힣]/.test(L[i + 1] || '')) p.push({ zh: s, ko: L[i + 1] }); });
     return p;
   }
-  // 대화 답: 答(상대 말) 译(뜻) 改(고친 문장｜뜻) 因(이유) 记(기억할 것). 이름표가 없으면 parseReply 로 읽는다
+  // 대화 답: 答(상대 말) 译(뜻) 改(고친 문장｜뜻) 想(잘못 인식된 글자를 바로잡은, 하려던 말) 因(이유·칭찬) 记(기억할 것). 이름표가 없으면 parseReply 로 읽는다
   function parseTalk(text) {
     const o = {}; let k = '';
     for (const line of String(text || '').split('\n')) {
-      const m = line.match(/^[\s*\-“"]*(答|译|改|因|记)[*”"]*\s*[:：]\s*(.*)$/);
+      const m = line.match(/^[\s*\-“"]*(答|译|想|改|因|记)[*”"]*\s*[:：]\s*(.*)$/);
       if (m) { k = m[1]; o[k] = m[2].trim(); } else if (k && line.trim()) o[k] += (isHan(line) ? '' : ' ') + line.trim();
     }
     const v = x => (/^[（(]?\s*(无|没有|不需要|없음|-|—)\s*[）)]?$/.test(o[x] || '') ? '' : (o[x] || '').replace(/\*\*/g, ''));
-    if (!isHan(v('答'))) { const r = parseReply(text); return r && { zh: r.zh, ko: r.ko, fix: r.fix, fixKo: '', why: '', memo: '' }; }
+    if (!isHan(v('答'))) { const r = parseReply(text); return r && { zh: r.zh, ko: r.ko, fix: r.fix, fixKo: '', why: '', memo: '', mean: '' }; }
     const [fix, fixKo = ''] = v('改').split(/[|｜]/).map(s => s.trim()), good = isHan(fix) && !/[가-힣]/.test(fix);
-    return { zh: v('答'), ko: v('译'), fix: good ? fix : '', fixKo: good ? fixKo : '', why: good ? v('因') : '', memo: v('记') };
+    return { zh: v('答'), ko: v('译'), fix: good ? fix : '', fixKo: good ? fixKo : '', why: v('因'), memo: v('记'), mean: isHan(v('想')) && !/[가-힣]/.test(v('想')) ? v('想') : '' };
   }
 
   function parseLessons(text) {
@@ -222,7 +261,7 @@
   const GAP = [0, 1, 3, 7, 14, 30]; // 복습 간격(일)
   const nextBox = (box, ok) => (ok ? Math.min(box + 1, GAP.length - 1) : 0);
 
-  const Core = { py, toneLine, compare, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
+  const Core = { py, toneLine, compare, diff, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

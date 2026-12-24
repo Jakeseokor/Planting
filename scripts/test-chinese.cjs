@@ -32,8 +32,9 @@ const MOCK = () => {
     }, 5); };
     this.stop = () => {}; this.abort = () => {};
   };
-  window.__played = [];
-  HTMLMediaElement.prototype.play = function () { if (this.src.startsWith('data:audio/mpeg')) { window.__played.push(this.playbackRate); this.onerror = null; setTimeout(() => this.onended && this.onended(), 5); } return Promise.resolve(); }; HTMLMediaElement.prototype.pause = () => {};
+  window.__played = []; window.__clips = [];
+  if (!window.__vo) { let r; Object.defineProperty(window, 'VOICE', { get: () => null, set: v => { r = v; } }); } // 기본은 내장 음성 없이(기기 음성으로 문장을 확인)
+  HTMLMediaElement.prototype.play = function () { if (this.src.startsWith('blob:')) { if (window.__noclip) return Promise.reject(new Error('x')); window.__clips.push({ r: this.playbackRate, src: this.src }); this.onerror = null; setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); } if (this.src.startsWith('data:audio/mpeg')) { window.__played.push(this.playbackRate); this.onerror = null; setTimeout(() => this.onended && this.onended(), 5); } return Promise.resolve(); }; HTMLMediaElement.prototype.pause = () => {};
   delete window.SpeechRecognition; window.SpeechRecognition = undefined;
 };
 (async () => {
@@ -45,10 +46,10 @@ const MOCK = () => {
   const browser = await chromium.launch(), errors = [], reqs = [], greqs = []; let gst = 200;
   let reply = { status: 200, body: { content: [{ type: 'text', text: '太好了！你去哪儿爬山？\n좋네요! 어디로 등산 가요?\n我喜欢爬山。' }], usage: { input_tokens: 300, output_tokens: 40 }, stop_reason: 'end_turn' } };
   const open = async (vp, opt = {}) => {
-    const { claude: _c, stay: _s, ...co } = opt, ctx = await browser.newContext({ viewport: vp, serviceWorkers: 'block', ...co });
+    const { claude: _c, stay: _s, vo: _v, ...co } = opt, ctx = await browser.newContext({ viewport: vp, serviceWorkers: 'block', ...co });
     await ctx.route('https://api.anthropic.com/**', r => { reqs.push({ h: r.request().headers(), b: r.request().postDataJSON() }); r.fulfill({ status: reply.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(reply.body) }); });
     await ctx.route('https://texttospeech.googleapis.com/**', r => { greqs.push({ u: r.request().url(), h: r.request().headers(), b: r.request().postDataJSON() }); const v = r.request().url().includes('/voices'); r.fulfill({ status: gst, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(gst !== 200 ? {} : v ? { voices: [['Leda', 'FEMALE'], ['Puck', 'MALE'], ['Sulafat', 'FEMALE'], ['Orus', 'MALE'], ['Gacrux', 'FEMALE'], ['Algenib', 'MALE'], ['Aoede', 'FEMALE']].map(([n, g]) => ({ name: 'cmn-CN-Chirp3-HD-' + n, ssmlGender: g })).concat([{ name: 'cmn-CN-Standard-A', ssmlGender: 'FEMALE' }]) } : { audioContent: 'AAAA' }) }); });
-    await ctx.addInitScript(MOCK); if (opt.claude) await ctx.addInitScript(opt.claude);
+    if (opt.vo) await ctx.addInitScript(() => { window.__vo = 1; }); await ctx.addInitScript(MOCK); if (opt.claude) await ctx.addInitScript(opt.claude);
     const p = await ctx.newPage(); p.setDefaultTimeout(6000);
     p.on('console', m => { if (m.type() === 'error' && !/status of (4|529)/.test(m.text())) errors.push(m.text()); });
     p.on('pageerror', e => errors.push(String(e)));
@@ -68,6 +69,7 @@ const MOCK = () => {
   const py = s => p.evaluate(s => Core.py(s).filter(o => o.p).map(o => o.p).join(' '), s);
   for (const [a, b] of [['你好！', 'nǐ hǎo'], ['我是新来的。', 'wǒ shì xīn lái de'], ['你说得对。', 'nǐ shuō de duì'], ['我觉得很好', 'wǒ jué de hěn hǎo'], ['只去三天', 'zhǐ qù sān tiān'], ['一只小狗', 'yì zhī xiǎo gǒu'],
     ['您能教我吗', 'nín néng jiāo wǒ ma'], ['有点儿冷', 'yǒu diǎn r lěng'], ['我女儿', 'wǒ nǚ ér'], ['我给您倒酒', 'wǒ gěi nín dào jiǔ'], ['便宜一点儿', 'pián yi yì diǎn r'], ['你想养花呢', 'nǐ xiǎng yǎng huā ne'], ['不贵', 'bú guì'], ['睡不着', 'shuì bu zháo'], ['吃饺子', 'chī jiǎo zi'], ['想种花', 'xiǎng zhòng huā']]) { const r = await py(a); ok(r === b, `병음 ${a} → ${r}`); }
+  ok(await py('我最近在看中国电视剧。') === 'wǒ zuì jìn zài kàn zhōng guó diàn shì jù' && (await py('用茶代酒吧。')).endsWith('jiǔ ba') && (await py('先打个电话')).includes('dǎ ge') && (await py('一个人')) === 'yí ge rén', '다음자: 看中国·代酒吧·打个');
   ok(await p.evaluate(() => Core.toneLine(Core.py('你好！我们喝茶。'))) === '3 3 / 3 경 1 2', "성조 줄 '3 3 / 3 경 1 2'");
   const cmp = (a, b) => p.evaluate(([a, b]) => Core.compare(a, b).score, [a, b]);
   ok(await cmp('明天早上六点见！', '明天早上6点见') === 100 && await cmp('他在这儿', '她在这儿') === 100 && await cmp('便宜百分之五', '便宜5%') === 100, '숫자·동음자·%도 같은 말로 인정');
@@ -176,8 +178,10 @@ const MOCK = () => {
   ok(await p.evaluate(() => T.script && T.sc.id === 'd1' && T.partner.zh === '早上好！你也来散步吗？' && __spoken.length === 1) && (await p.textContent('.sc')).includes('공원'), '키 없이 시작: 상황 안내 + 상대가 먼저 말함(따라 말하기를 시키지 않음)');
   await speak('早上好我每天来散步'); await idle();
   ok(await p.evaluate(() => T.partner.zh === '真不错！今天天气怎么样？' && T.log.find(m => m.me).fix === '早上好！我每天都来散步。'), '조금 틀려도 대화는 이어지고, 고친 표현은 내 말 아래에'); await shot(p, 'talk-script');
-  await speak('不知道'); await idle(); ok(await p.evaluate(() => REACT.some(r => T.partner.zh === r[0] + '你身体好吗？')), '보기에 없는 말이면 맞장구치고 계속');
+  ok((await p.textContent('.fix')).includes('都') && (await p.textContent('.fix .snd')).includes('안 들렸어요') && (await spoken()).join('|').includes('早上好！我每天都来散步。|真不错！今天'), '빠뜨린 글자를 알려 주고, 올바른 문장을 들려준 뒤 상대가 이어 감');
+  await speak('不知道'); await idle(); ok(await p.evaluate(() => REACT.some(r => T.partner.zh === r[0] + '你身体好吗？')), '보기에 없는 말이면 맞장구치고 계속'); ok((await p.textContent('.fix >> nth=-1')).includes('판단하지 못했어요') && (await p.textContent('.fix >> nth=-1')).includes('이렇게 대답할 수도'), '보기에 없는 말에도 피드백: 판단 못 함을 밝히고 예시 대답');
   await p.click('[data-act="help"]'); ok((await p.$$('[data-act="hint"]')).length === 2, '뭐라고 하지? → 할 수 있는 말'); await p.click('[data-act="hint"]'); await idle(); ok((await spoken()).at(-1) === '我身体很好，谢谢。您呢？', '고르면 발음을 들려줌');
+  await speak('我身体很好谢谢您呢'); await idle(); ok((await p.textContent('.fix.good')).includes('모두 또렷하게'), '맞게 말해도 피드백'); await shot(p, 'talk-good');
   await speak('我昨天去打高尔夫球了'); await idle(); ok(await p.evaluate(() => T.sc.words.some(w => '我昨天去打高尔夫球了'.includes(w[0]))), '다른 이야기를 꺼내면 그 화제로 넘어감 → ' + await p.evaluate(() => T.sc.title));
   await p.click('[data-act="turn"]'); await idle(); ok(await p.evaluate(() => T.seen.length === 3), '다른 얘기');
   for (let i = 0; i < 26; i++) { const t = await p.evaluate(i => T.path[T.k].opts[i % 2].zh, i); await speak(t); await idle(); }
@@ -191,16 +195,18 @@ const MOCK = () => {
   ok(q.model === 'claude-haiku-5-5' && q.thinking.type === 'disabled' && q.max_tokens === 400 && reqs.at(-1).h['x-api-key'] === KEY, 'API 요청 형식');
   say('答：哈哈，我也喜欢爬山！上个月我爬了泰山，累死了。下次我们一起去，好不好？\n译：하하, 저도 등산 좋아해요! 다음에 같이 갈래요?\n改：我周末喜欢去爬山。｜저는 주말에 등산 가는 걸 좋아해요.\n因：시간은 동사 앞에 써요.\n记：주말마다 등산');
   await p.evaluate(() => { __spoken = []; }); await speak('我喜欢去爬山周末'); await idle();
-  ok(await p.evaluate(() => __spoken.length === 1 && __spoken[0].t.startsWith('哈哈') && __spoken[0].v.endsWith('Grandpa')) && reqs.length === 2, '틀려도 멈추지 않고 상대가 바로 대답'); const fx = await p.textContent('.fix'); ok(fx.includes('시간은 동사 앞에') && fx.includes('주말에 등산'), '고친 문장·뜻·이유를 내 말 아래에'); await shot(p, 'talk-ai');
+  ok(await p.evaluate(() => __spoken.length === 2 && __spoken[0].t === '我周末喜欢去爬山。' && __spoken[1].t.startsWith('哈哈') && __spoken[1].v.endsWith('Grandpa')) && reqs.length === 2, '고친 문장을 한 번 들려주고 상대가 이어서 대답'); const fx = await p.textContent('.fix'); ok(fx.includes('시간은 동사 앞에') && fx.includes('주말에 등산'), '고친 문장·뜻·이유를 내 말 아래에'); await shot(p, 'talk-ai');
   s = await st(p); ok(s.cards['我周末喜欢去爬山。'] && s.memo.join() === '주말마다 등산', '고친 문장은 복습에, 내 이야기는 기억에');
   await p.click('[data-act="follow"]'); await idle(); ok(await p.evaluate(() => T.goal.zh === '我周末喜欢去爬山。'), '원하면 따라 말하기'); await speak('我周末喜欢去爬山'); await p.waitForFunction(() => !T.goal && !T.next && !rec); ok(reqs.length === 2, '따라 말하기는 토큰 0, 끝나면 대화로');
   await p.click('[data-act="micko"]'); ok(await p.evaluate(() => __lang) === 'ko-KR', '한국어로 말하기'); await idle();
   say('答：没问题，慢慢说！\n译：괜찮아요, 천천히 말해요!\n改：我不知道怎么说。｜어떻게 말할지 모르겠어요.\n因：无'); await sayIt('어떻게 말할지 모르겠어요'); await p.click('[data-act="micko"]'); await p.waitForFunction(() => T.partner.zh.startsWith('没问题')); await sayIt(''); await idle(); ok((await p.textContent('.mine:last-of-type .fix, .fix >> nth=-1')).includes('중국어로는'), '한국어로 말하면 중국어 표현을 알려 주고 계속');
+  say('答：太好了！\n译：좋네요!\n想：我想去爬山。\n因：짧고 자연스러운 말이에요.'); await speak('我想去怕山'); await idle(); const sn = await p.textContent('.fix >> nth=-1'); ok(sn.includes('怕') && sn.includes('2성은') && sn.includes('자연스러운 말이에요') && (await spoken()).at(-2) === '我想去爬山。', 'AI: 발음이 틀린 글자·성조·요령 + 표현 평가'); await shot(p, 'talk-sound');
+  await p.fill('#typed', '我想去爬山'); say('答：好！\n译：좋아요!\n因：자연스러워요.'); await p.press('#typed', 'Enter'); await idle(); ok(!(await p.textContent('.fix >> nth=-1')).includes('발음'), '글자로 입력하면 발음은 평가하지 않음');
   say('1. 好啊，一起去！\n좋아요, 같이 가요!\n2. 我更喜欢海边。\n저는 바다가 더 좋아요.\n你爬过什么山？\n어떤 산에 가 봤어요?'); await p.click('[data-act="help"]'); await idle(); ok((await p.$$('[data-act="hint"]')).length === 3 && await p.evaluate(() => T.hints[0].zh === '好啊，一起去！'), '뭐라고 하지? → 방향이 다른 대답 3개'); await shot(p, 'talk-hint');
   say('答：对了，我昨天做菜忘了放盐！\n译：참, 어제 요리하는데 소금을 깜빡했어요!'); const tp = await p.evaluate(() => T.topic); await p.click('[data-act="turn"]'); await idle(); ok(await p.evaluate(t => T.topic !== t && T.partner.zh.startsWith('对了'), tp) && reqs.at(-1).b.messages.at(-1).content.includes('换个话题'), '다른 얘기: 상대가 새 화제를 꺼냄');
   await p.click('[data-act="easy"]'); await idle(); ok(reqs.at(-1).b.messages.at(-1).content.includes('更简单'), '쉬운 말로');
   for (let i = 0; i < 12; i++) { await speak('好啊好啊'); await idle(); }
-  q = reqs.at(-1).b; ok(q.messages.length <= 16 && q.messages[0].role === 'user' && q.messages.at(-1).role === 'user' && q.system.includes('주말마다 등산') && JSON.stringify(q).length < 2600, `긴 대화도 최근 ${q.messages.length}개, ${JSON.stringify(q).length}자`);
+  q = reqs.at(-1).b; ok(q.messages.length <= 16 && q.messages[0].role === 'user' && q.messages.at(-1).role === 'user' && q.system.includes('주말마다 등산') && JSON.stringify(q).length < 2900, `긴 대화도 최근 ${q.messages.length}개, ${JSON.stringify(q).length}자`);
   for (const w of [320, 390]) { await p.setViewportSize({ width: w, height: w === 320 ? 568 : 844 }); ok(await wide(p) <= 0 && await p.evaluate(() => [...document.querySelectorAll('.dock button')].every(b => b.getBoundingClientRect().right <= innerWidth && b.scrollWidth <= b.clientWidth + 1)), `대화 화면 ${w}px`); await shot(p, 'talk-' + w); }
   reply = { status: 401, body: {} }; await speak('你好'); await p.waitForSelector('.warn'); ok((await p.textContent('.warn')).includes('API 키') && await p.inputValue('#typed') === '你好', '오류 안내 + 말한 내용 유지');
   const n = reqs.length; await p.evaluate(() => { S.tok.today = S.set.cap; }); await p.click('[data-act="send"]'); ok(reqs.length === n && (await p.textContent('.warn')).includes('한도'), '하루 한도에서 멈춤');
@@ -221,8 +227,16 @@ const MOCK = () => {
   await ip.evaluate(() => { __dead = true; __spoken = []; document.querySelector('#toast').hidden = true; }); await ip.click('[data-act="line"]'); await ip.waitForFunction(() => !document.querySelector('#toast').hidden, null, { timeout: 8000 }); ok((await ip.textContent('#toast')).includes('무음 모드'), '소리가 끝내 안 나면 이유를 안내');
   // 아이폰: 빈 말이 끝나지 않고, cancel 직후의 말은 버려지는 경우
   const sp = await open({ width: 390, height: 844 }, { stay: true, claude: () => { window.__stall = true; } }); await sp.click('.go'); await sp.click('[data-act="tab"][data-i="set"]'); await sp.click('[data-act="vtest"][data-i="me"]'); await sp.waitForTimeout(1200); ok(await sp.evaluate(() => __spoken.length === 1), '빈 말이 막혀 있어도 모범 발음이 바로 나옴');
-  await sp.click('[data-act="chk"]'); await sp.waitForFunction(() => chk && chk.L[3][1] !== '…', null, { timeout: 9000 }); ok(await sp.evaluate(() => chk.L.slice(1).every(x => x[1].startsWith('재생됨'))) && (await sp.textContent('#chk')).includes('중국어 음성'), '소리 점검: 단계별 결과 표시'); await shot(sp, 'check');
+  await sp.click('[data-act="chk"]'); await sp.waitForFunction(() => chk && chk.L[3][1] !== '…', null, { timeout: 9000 }); ok(await sp.evaluate(() => chk.L.slice(1).every(x => x[1].startsWith('재생됨'))) && (await sp.textContent('#chk')).includes('중국어 음성') && (await sp.textContent('.mute')).includes('무음 모드'), '소리 점검: 무음 모드 안내 + 단계별 결과 표시'); await shot(sp, 'check');
   await sp.evaluate(() => { __dead = true; }); await sp.click('[data-act="chk"]'); await sp.waitForFunction(() => chk.L[1][1] !== '…', null, { timeout: 9000 }); ok(await sp.evaluate(() => chk.L[1][1] === '시작 안 됨'), '소리 점검: 막힌 단계 표시');
+  // 내장 음성: 사람마다 미리 만든 목소리. 없는 문장·실패는 기기 음성
+  const v = await open({ width: 390, height: 844 }, { vo: 1 }); const vidle = () => v.waitForFunction(() => T && !T.next && !rec);
+  await v.evaluate(() => { fWho = 'yu'; ACT.scene('d1'); }); await vidle(); ok(await v.evaluate(() => __clips.length === 2 && __spoken.length === 0 && __clips[0].r === 0.8), '문장 연습: 상대 말·모범 발음을 내장 음성으로'); await v.evaluate(() => quit());
+  ok(await v.evaluate(async () => { const o = []; for (const q of [...PERSONAS, NATIVE]) { const u = await vSrc(clips('你好！认识你很高兴。', q)); o.push(u ? await new Promise(r => { const a = document.createElement('audio'); a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(0); a.src = u; }) : 0); } return o.every(n => n > 1 && n < 6) && new Set(o).size > 3; }), '상대 6명 + 모범 발음 모두 음성이 있음');
+  ok(await v.evaluate(() => { const bad = []; for (const l of LES) for (const t of [...l.turns, ...l.a, ...l.b, ...l.end]) { for (const q of PERSONAS) { if (!clips(t.zh, q)) bad.push(q.id + t.zh); for (const o of t.opts) if (o.rzh && !clips(o.rzh, q)) bad.push(q.id + o.rzh); } for (const o of t.opts) if (!clips(o.zh, NATIVE)) bad.push('me' + o.zh); } return bad.length; }) === 0, '모든 준비된 문장에 음성이 있음(문장을 고쳤으면 음성도 다시 만들 것)');
+  ok(await v.evaluate(() => clips('是吗？真有意思。你身体好吗？', PERSONAS[0]).length === 2 && clips('없는 말', PERSONAS[0]) === null), '맞장구 + 다음 말은 이어서 재생');
+  await v.click('nav [data-i="set"]'); ok((await v.$$('[data-act="vclip"]')).length === 7, '설정에서 사람마다 들어보기'); await shot(v, 'set-voice'); await v.evaluate(() => { __spoken = []; __clips = []; }); await v.click('[data-act="vclip"][data-i="liu"]'); await v.waitForFunction(() => __clips.length === 1); await v.click('[data-act="vtest"][data-i="me"]'); await v.waitForFunction(() => __spoken.length === 1); ok(true, '내장 음성·기기 음성 따로 들어보기');
+  await v.evaluate(() => { __noclip = true; __spoken = []; }); await v.click('[data-act="vclip"][data-i="liu"]'); await v.waitForFunction(() => __spoken.length === 1); ok(true, '내장 음성이 안 되면 기기 음성으로');
   // 4) 아티팩트: 키 없이 내 클로드로
   const a = await open({ width: 390, height: 844 }, { claude: () => { window.__calls = []; window.__tts = []; window.claude = { use: k => Promise.resolve(k === 'sample' ? async (m, o) => { window.__calls.push({ m, o }); if (window.__fail) throw { code: window.__fail }; return { text: '答：你好呀！\n译：안녕하세요!' }; } : k === 'tts' ? { speak: async (t, o) => { window.__tts.push({ t, o }); }, stop() {} } : null) }; } });
   const k0 = reqs.length; await a.waitForFunction(() => CL.sample && CL.tts); ok(!(await a.$('#key')), '아티팩트에서는 키 입력칸이 없음'); await a.click('[data-act="any"]'); await a.waitForFunction(() => T.partner && !T.next && !rec);

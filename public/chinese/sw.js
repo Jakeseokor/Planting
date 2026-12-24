@@ -1,6 +1,6 @@
 // 중국어 말동무 오프라인 캐시. 온라인이면 새 버전을 먼저 받고(3초 안에 못 받으면 저장본), 오프라인이면 저장본을 보여 준다.
 // 파일을 추가하면 FILES 에 넣고 CACHE 숫자를 올린다.
-const CACHE = 'zh-talk-v3';
+const CACHE = 'zh-talk-v4';
 const FILES = ['./', 'core.js', 'lessons.js', 'vendor/pinyin-pro.js', 'icon.png', 'me.jpg'].map(f => new URL(f, self.registration.scope).href);
 
 self.addEventListener('install', e => {

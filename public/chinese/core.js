@@ -150,6 +150,25 @@
   }
   const parseNext = text => talk(String(text || '').split('\n').map(s => s.replace(/^\s*(第?[一二三四五六1-6][行.):：]|[-*])\s*[:：]?\s*/, '').trim()).filter(Boolean));
 
+  // '중국어 줄 + 한국어 줄' 짝만 모은다
+  function pairs(text) {
+    const L = String(text || '').split('\n').map(s => s.replace(/^\s*(\d+[.)、]|[-*])\s*/, '').trim()).filter(Boolean), p = [];
+    L.forEach((s, i) => { if (isHan(s) && !/[가-힣]/.test(s) && /[가-힣]/.test(L[i + 1] || '')) p.push({ zh: s, ko: L[i + 1] }); });
+    return p;
+  }
+  // 대화 답: 答(상대 말) 译(뜻) 改(고친 문장｜뜻) 因(이유) 记(기억할 것). 이름표가 없으면 parseReply 로 읽는다
+  function parseTalk(text) {
+    const o = {}; let k = '';
+    for (const line of String(text || '').split('\n')) {
+      const m = line.match(/^[\s*\-“"]*(答|译|改|因|记)[*”"]*\s*[:：]\s*(.*)$/);
+      if (m) { k = m[1]; o[k] = m[2].trim(); } else if (k && line.trim()) o[k] += (isHan(line) ? '' : ' ') + line.trim();
+    }
+    const v = x => (/^[（(]?\s*(无|没有|不需要|없음|-|—)\s*[）)]?$/.test(o[x] || '') ? '' : (o[x] || '').replace(/\*\*/g, ''));
+    if (!isHan(v('答'))) { const r = parseReply(text); return r && { zh: r.zh, ko: r.ko, fix: r.fix, fixKo: '', why: '', memo: '' }; }
+    const [fix, fixKo = ''] = v('改').split(/[|｜]/).map(s => s.trim()), good = isHan(fix) && !/[가-힣]/.test(fix);
+    return { zh: v('答'), ko: v('译'), fix: good ? fix : '', fixKo: good ? fixKo : '', why: good ? v('因') : '', memo: v('记') };
+  }
+
   function parseLessons(text) {
     const L = [];
     let cur = null, sec = null;
@@ -203,7 +222,7 @@
   const GAP = [0, 1, 3, 7, 14, 30]; // 복습 간격(일)
   const nextBox = (box, ok) => (ok ? Math.min(box + 1, GAP.length - 1) : 0);
 
-  const Core = { py, toneLine, compare, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, parseNext, perfect, weak, GAP, nextBox, isHan };
+  const Core = { py, toneLine, compare, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

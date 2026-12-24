@@ -20,7 +20,7 @@ for (const l of Core.parseLessons(LESSONS_TEXT)) for (const t of [...l.turns, ..
   for (const o of t.opts) { add('me', l.id, o.zh); if (o.rzh) for (const p of people) add(p, l.id, o.rzh) }
 }
 for (const g of Core.parseSits(SITS_TEXT)) for (const l of g.L) for (const t of l.turns) { add(g.who, l.pack, t.zh); for (const o of t.opts) { add('me', l.pack, o.zh); if (o.rzh) add(g.who, l.pack, o.rzh) } } // 상황 대화: 정해진 상대 1명 + 모범 발음
-for (const p of [...people, 'me']) for (const t of [...arr('OPENERS'), ...arr('REACT'), ...arr('BRIDGE'), '很好！', '你好！认识你很高兴。']) add(p, 'etc', t)
+for (const p of [...people, 'me']) for (const t of [...arr('OPENERS'), ...arr('REACT'), ...arr('BRIDGE'), '很好！', '你好！有空儿一起聊聊天吧。']) add(p, 'etc', t)
 
 if (mode === 'list') writeFileSync(arg, JSON.stringify([...out].flatMap(([k, s]) => [...s].map(t => ({ who: k.split('/')[0], pack: k.split('/')[1], t, py: Core.py(t).map(o => [o.c, o.p, o.t]) })))))
 else if (mode === 'pack') {

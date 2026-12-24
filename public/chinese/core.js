@@ -244,6 +244,29 @@
     return L;
   }
 
+  // 소리 길이만 바꾸기(음높이는 그대로, WSOLA). r: 빠르기(0.8 = 느리게)
+  function stretch(x, r, sr) {
+    const H = Math.round(sr * 0.02), W = 2 * H, R = Math.round(sr * 0.01), n = Math.floor(x.length / r);
+    if (Math.abs(r - 1) < 0.02 || x.length < 2 * W) return x;
+    const out = new Float32Array(n + W); let prev = 0;
+    const win = Float32Array.from({ length: W }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / W));
+    for (let k = 0; k * H < n; k++) {
+      let at = Math.round(k * H * r);
+      if (k) { // 앞 조각에 자연스럽게 이어지는 자리를 찾는다
+        const nat = prev + H; let best = -Infinity, pick = at;
+        for (let d = -R; d <= R; d += 2) {
+          const s = at + d; if (s < 0 || s + H >= x.length) continue;
+          let c = 0, e = 1e-6; for (let i = 0; i < H && nat + i < x.length; i += 4) { c += x[s + i] * x[nat + i]; e += x[s + i] * x[s + i]; }
+          const v = c / Math.sqrt(e); if (v > best) { best = v; pick = s; }
+        }
+        at = pick;
+      }
+      for (let i = 0; i < W && at + i < x.length; i++) out[k * H + i] += x[at + i] * (k || i >= H ? win[i] : 1);
+      prev = at;
+    }
+    return out.subarray(0, n);
+  }
+
   // 상황별 짧은 대화(situations.js): 상대 → 나 → 상대 → 나 → 상대. 장면과 같은 꼴로 만들어 같은 엔진으로 연습한다(갈림길 없음)
   function parseSits(text) {
     const G = [];
@@ -298,7 +321,7 @@
   const GAP = [0, 1, 3, 7, 14, 30]; // 복습 간격(일)
   const nextBox = (box, ok) => (ok ? Math.min(box + 1, GAP.length - 1) : 0);
 
-  const Core = { sndTip, hasSnd, py, toneLine, compare, diff, best, normNum, num2zh, parseLessons, parseSits, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
+  const Core = { sndTip, hasSnd, py, toneLine, compare, diff, best, normNum, num2zh, parseLessons, parseSits, stretch, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -80,6 +80,8 @@ nav em{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px
 /* 학습 */
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cat{border:0;text-align:left;background:var(--card);border-radius:20px 20px 20px 6px;box-shadow:var(--shadow);min-height:128px;padding:16px;display:flex;flex-direction:column}
+.cat.sm{min-height:104px;padding:14px}.cat.sm i{font-size:20px}.cat.sm b{font-size:16px}
+.dlg .alt{margin:0 14% 10px 0;width:auto;text-align:left}.dlg .alt.me{margin:0 0 10px 14%;background:var(--mine)}.dlg .alt small{display:block}
 .cat:nth-child(even){border-radius:20px 20px 6px 20px}
 .cat i{font:600 26px/1.2 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:var(--pri-t)}
 .cat b{font-size:18px}.cat span{color:var(--sub);font-size:14px;margin-top:auto}
@@ -206,10 +208,11 @@ label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 <script src="vendor/pinyin-pro.js"></script>
 <script src="core.js"></script>
 <script src="lessons.js"></script>
+<script src="situations.js"></script>
 <script src="voice/index.js"></script>
 <script>
 'use strict';
-const APP_VER = '2026-12-25 d';
+const APP_VER = '2026-12-25 e';
 const KEY = 'zh-talk', KEY_API = 'zh-talk.key', KEY_TTS = 'zh-talk.tts';
 /* ── AI(대화, 문장 연습에서 보기와 다른 말을 했을 때) ── */
 const MODEL = 'claude-haiku-5-5', PRICE = { in: 0.10, out: 0.50 }; // 100만 토큰당 USD(2026-12 기준)
@@ -239,7 +242,7 @@ const ROLES = [
 ];
 // 상대가 오늘 겪은 일: 매번 다르게 골라 첫마디와 이야기가 달라지게 한다
 const EVENTS = ['早上坐过了站，差点儿迟到', '昨天试了一家新开的面馆', '刚跟老朋友通了电话', '买了一双打折的运动鞋', '昨晚看了一部老电影，看哭了', '早上在公园看见一只很胖的猫', '正在想周末去哪儿玩', '昨天做菜忘了放盐', '收到了一份意外的礼物', '最近在学一首新歌', '昨天走了两万步，腿很疼', '刚看到一条有意思的新闻，说机器人会做饭', '家里的花终于开了', '手机坏了，过了一天没有手机的日子', '跟邻居学了一个新菜', '梦见自己会飞', '在咖啡馆认识了一个有意思的人', '正在减肥，可是朋友送来了蛋糕'];
-const LEVELS = [['쉽게 (301구 수준)', '只用《汉语会话301句》水平的简单词句', 40], ['보통 (일상 회화)', '用HSK三四级的日常词句', 55], ['자연스럽게 (중국인끼리 하듯)', '用中国人平时聊天的自然说法', 75]];
+const LEVELS = [['쉽게 (기초 단어·짧은 문장)', '只用初学者的常用词和简单短句', 40], ['보통 (일상 회화)', '用HSK三四级的日常词句', 55], ['자연스럽게 (중국인끼리 하듯)', '用中国人平时聊天的自然说法', 75]];
 const OPENERS = [['你好！今天过得怎么样？', '안녕하세요! 오늘 어떻게 보냈어요?'], ['你好！最近忙不忙？', '안녕하세요! 요즘 바빠요?'], ['好久不见！最近有什么高兴的事儿吗？', '오랜만이에요! 요즘 즐거운 일 있어요?']];
 // 준비된 대화에서 보기에 없는 말을 들었을 때의 맞장구
 const REACT = [['是吗？真有意思。', '그래요? 재미있네요.'], ['哦，原来是这样。', '아, 그렇군요.'], ['嗯，我明白了。', '음, 알겠어요.'], ['真的啊？不错不错。', '정말요? 좋네요.']];
@@ -248,6 +251,7 @@ const avatar = (p, s) => `<span class="av${s || ''}" lang="zh-CN" aria-hidden="t
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
 const LES = Core.parseLessons(window.LESSONS_TEXT), CATS = window.CATS;
+const SITG = Core.parseSits(window.SITS_TEXT), SITS = SITG.flatMap(g => g.L), lesOf = id => LES.find(l => l.id === id) || SITS.find(l => l.id === id); // 상황별 짧은 대화
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dayNo = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
@@ -391,7 +395,7 @@ const vHash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.
 if (VO) for (const [k, v] of Object.entries(VO.p)) { const m = vMap[k.split('/')[0]] = vMap[k.split('/')[0]] || {}; let at = 0; for (const x of v.split(',')) { const [h, n] = x.split(':'); (m[h] = m[h] || []).push([k, at, +n]); at += +n; } }
 function clips(text, p) { // 문장(또는 맞장구+다음 말) → 조각 목록, 없으면 null
   const m = vMap[p.id]; if (!m || S.set.eng === 'dev') return null;
-  const cur = T && (T.sc || T.l), get = s => { const L = m[vHash(s)]; return L && (L.find(x => cur && x[0].endsWith('/' + cur.id)) || L.find(x => vBuf.has(x[0])) || L[0]); };
+  const cur = T && (T.sc || T.l), get = s => { const L = m[vHash(s)]; return L && (L.find(x => cur && x[0].endsWith('/' + (cur.pack || cur.id))) || L.find(x => vBuf.has(x[0])) || L[0]); };
   const all = get(text); if (all) return [all];
   for (let i = 1; i < text.length; i++) if (/[。！？]/.test(text[i - 1])) { const a = get(text.slice(0, i)), b = get(text.slice(i)); if (a && b) return [a, b]; }
   return null;
@@ -505,6 +509,7 @@ document.addEventListener('click', () => {
   if (TTS) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'zh-CN'; speechSynthesis.speak(u); setTimeout(() => { if (!utter && (speechSynthesis.speaking || speechSynthesis.pending)) cutTTS(); }, 1500); } // 빈 말이 끝나지 않고 뒤의 말을 막는 것을 푼다
   player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; const r = player.play(); if (r) r.catch(() => {}); }, true);
 const personaFor = id => PERSONAS.find(p => p.id === (S.set.who === 'auto' ? id : S.set.who)) || PERSONAS[2];
+const whoOf = l => (l.sit ? PERSONAS.find(p => p.id === l.who) : personaFor(l.who)); // 상황 대화는 내장 음성이 있는 정해진 상대로만
 
 /* ── 듣기(기기 음성인식, 토큰 0) ── */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -679,7 +684,7 @@ async function suggest(said) { // 보기와 전혀 다른 말: 표현이 맞는�
     const r = await askAI(`你是汉语老师。学生是五十多岁的韩国人。判断学生的话适不适合回答对方。学生的话来自语音识别，可能有错字。
 格式：
 第一行：合适 或 不合适
-第二行：推荐的中文表达（301句水平，20字以内；学生的话已经很好就原样写；不合适就写参考答案）
+第二行：推荐的中文表达（初学者的常用词，20字以内；学生的话已经很好就原样写；不合适就写参考答案）
 第三行：推荐表达的韩语翻译
 第四行：用韩语说明理由，30字以内${last ? '' : `
 只有合适时再写四行，让对话顺着学生的话继续：
@@ -709,9 +714,9 @@ function skip() {
 /* ── 장면 대화 ── 주고받기 10번. 앞부분 5번 → 내가 고른 대답에 따라 a/b 3번 → 마무리 2번.
    보기에 없는 말을 했고 AI 가 알맞다고 하면(T.live) 그 뒤로는 AI 가 내 말에 맞춰 이어 간다. 연결이 안 되면 준비된 대화로 돌아온다. */
 function startScene(id, recall) { // recall: 모범 발음 없이 뜻만 보고 먼저 말한다
-  const l = LES.find(x => x.id === id);
-  T = { kind: 'scene', l, recall: !!recall, title: l.title, p: personaFor(l.who), i: -1, n: l.turns.length + l.a.length + l.end.length, clean: 0, said: 0, log: [], path: [...l.turns, ...l.a, ...l.end] };
-  vReady(T.p, l.id);
+  const l = lesOf(id);
+  T = { kind: 'scene', l, recall: !!recall, title: l.title, p: whoOf(l), i: -1, n: l.turns.length + l.a.length + l.end.length, clean: 0, said: 0, log: [], path: [...l.turns, ...l.a, ...l.end] };
+  vReady(T.p, l.pack || l.id);
   T.done = () => {
     const g = T.goal; T.log.push({ zh: T.partner.zh }, { me: 1, zh: g.zh });
     if (T.i === l.turns.length - 1 && !T.live) T.path = [...l.turns, ...(Core.best(T.alts.map(o => o.zh), [g.zh]).k ? l.b : l.a), ...l.end];
@@ -722,7 +727,7 @@ function startScene(id, recall) { // recall: 모범 발음 없이 뜻만 보고 
 }
 async function nextTurn() {
   if (++T.i >= T.n) {
-    const d = stage(T.l.id, T.recall ? 'r' : 'n'); d.best = Math.max(d.best, Math.round(100 * T.clean / T.n)); mark('les');
+    const d = stage(T.l.id, T.recall ? 'r' : 'n'); d.best = Math.max(d.best, Math.round(100 * T.clean / T.n)); mark(T.l.sit ? 'sit' : 'les');
     save(); T.end = true; return paint();
   }
   let t = T.follow; T.follow = null;
@@ -739,7 +744,7 @@ async function nextTurn() {
 async function followAI() { // 내 대답에 맞춘 상대의 다음 말 + 내가 할 수 있는 대답 2개
   if (!aiReady() || !aiLeft()) return null;
   const left = T.n - T.i;
-  const r = await askAI(`你是${T.p.name}，${T.p.d}。跟五十多岁的韩国朋友聊天，情景：${T.l.title}。只用《汉语会话301句》水平的词句。先回应对方刚说的话，${left > 1 ? '再问一个新问题' : '这是最后一句，请自然地结束对话'}，25字以内。不写拼音，不编号。
+  const r = await askAI(`你是${T.p.name}，${T.p.d}。跟五十多岁的韩国朋友聊天，情景：${T.l.title}。只用初学者的常用词和简单短句。先回应对方刚说的话，${left > 1 ? '再问一个新问题' : '这是最后一句，请自然地结束对话'}，25字以内。不写拼音，不编号。
 格式：
 第一行：你的话
 第二行：韩语翻译
@@ -750,12 +755,12 @@ async function followAI() { // 내 대답에 맞춘 상대의 다음 말 + 내�
   return r.text ? Core.parseNext(r.text) : null;
 }
 const fin = (title, sub, btns) => `<div class="fin c">${ring(T.clean, T.n, T.clean, `/ ${T.n}`)}<h2>${title}</h2>${sub}${btns}</div>`;
-const nextLes = l => LES[(LES.indexOf(l) + 1) % LES.length];
+const nextLes = l => { const L = l.sit ? SITS : LES; return L[(L.indexOf(l) + 1) % L.length]; };
 function endHTML() {
   const close = '<button class="btn big" data-act="quit">닫기</button>', done = `<p>${T.n}문장 중 ${T.clean}문장을 한 번에 말했어요.${T.kind === 'scene' && T.clean < T.n ? ' 나머지는 복습에 담았어요.' : ''}</p>`;
   if (T.kind === 'review') return fin(T.title + ' 끝', done, close);
   const l = T.l, nx = nextLes(l);
-  return fin(T.recall ? '뜻만 보고 말하기 끝' : '따라 말하기 끝', `${done}<p class="sub"><b lang="zh-CN">${esc(l.pat)}</b> — ${esc(l.patDesc)}</p>`,
+  return fin(T.recall ? '뜻만 보고 말하기 끝' : '따라 말하기 끝', done + (l.sit ? '' : `<p class="sub"><b lang="zh-CN">${esc(l.pat)}</b> — ${esc(l.patDesc)}</p>`),
     (T.recall ? `<button class="btn pri big" data-act="real" data-i="${l.id}">이제 실전 대화로</button><button class="btn big" data-act="les" data-i="${nx.id}">다음 대화: ${esc(nx.title)}</button>` : `<button class="btn pri big" data-act="recall" data-i="${l.id}">이제 뜻만 보고 말하기</button>`) + close);
 }
 
@@ -884,7 +889,7 @@ function startTalk(x) {
   const any = !x || !x[0], t = any ? pickOne(TALKS) : x, p = PERSONAS.find(q => q.id === ((x && x[4]) || fWho)) || pickOne(PERSONAS);
   T = { kind: 'talk', title: any ? '이야기 나누기' : t[1], topic: t[0], x: t, p, seed: pickOne(EVENTS), log: [], seen: [], clean: 0, said: 0, script: !aiReady(), les: x && x[4] ? x[3] : '', typing: !SR || micOff };
   T.done = backToTalk;
-  if (T.script) { const l = LES.find(q => q.id === t[3]) || pickOne(LES.filter(q => !t[2] || q.cat === t[2])); scLoad(l); return scNext(); }
+  if (T.script) { const l = lesOf(t[3]) || pickOne(LES.filter(q => !t[2] || q.cat === t[2])); scLoad(l); return scNext(); }
   lead(`（对方来了。你先开口：打个招呼，然后${any ? '从今天的小事说起' : '自然地说到这个话题'}。）`, true);
 }
 async function lead(note, first) { // 상대가 먼저 말한다(첫마디·화제 바꾸기·쉬운 말로)
@@ -926,9 +931,9 @@ async function sendTalk(text, alts, typed) {
   after(mine, () => partnerSays({ zh: r.zh, ko: r.ko }));
 }
 /* 준비된 대화로 이어 가기(토큰 0) */
-function scLoad(l) { T.sc = l; T.seen.push(l.id); T.path = [...l.turns]; T.k = -1; if (!fWho && T.seen.length === 1) T.p = PERSONAS.find(q => q.id === l.who) || T.p; vReady(T.p, l.id); T.log.push({ sc: l.scene }); }
+function scLoad(l) { T.sc = l; T.seen.push(l.id); T.path = [...l.turns]; T.k = -1; if (!fWho && T.seen.length === 1) T.p = PERSONAS.find(q => q.id === l.who) || T.p; vReady(T.p, l.pack || l.id); T.log.push({ sc: l.scene }); }
 function scOther() { // 안 해 본 장면으로: 같은 분야가 먼저
-  let L = LES.filter(l => !T.seen.includes(l.id)); if (!L.length) { T.seen = [T.sc.id]; L = LES.filter(l => l !== T.sc); }
+  const A = T.sc.sit ? SITS.filter(l => l.who === T.p.id) : LES; let L = A.filter(l => !T.seen.includes(l.id)); if (!L.length) { T.seen = [T.sc.id]; L = A.filter(l => l !== T.sc); }
   const same = L.filter(l => l.cat === T.sc.cat); return pickOne(same.length ? same : L);
 }
 function scJump(l) { scLoad(l); scNext(pickOne(BRIDGE)); }
@@ -984,12 +989,34 @@ function nextStudy() {
 // 문형의 예문: 문형 조각이 순서대로 든 대답
 function patEx(l) { const all = [...l.turns, ...l.a, ...l.b, ...l.end].flatMap(t => [...t.opts, t]); if (l.ex) return all.find(o => o.zh === l.ex); const k = l.pat.split('/')[0].match(/[\u3400-\u9fff]+/g) || []; return all.find(o => { let i = 0; return k.length && k.every(x => { const j = o.zh.indexOf(x, i); i = j + x.length; return j >= 0; }); }); }
 const personaOpts = (sel, first) => `<option value="${first[0]}">${first[1]}</option>` + PERSONAS.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${p.name} (${p.ko}) · ${p.age}</option>`).join('');
+// 오늘의 상황: 날마다 다른 묶음에서 아직 안 한 것
+function sitToday() { const g = SITG[dayNo() % SITG.length], n = l => !S.done[l.id]; return g.L.find(n) || SITS.find(n) || g.L[0]; }
+let sitQ = '';
+const sitRow = l => `<button class="les" data-act="les" data-i="${l.id}">${avatar(whoOf(l))}<span><b>${esc(l.title)}</b>${S.done[l.id] ? '<span class="tag">✓</span>' : ''}<small lang="zh-CN">${esc(l.turns[0].opts[0].zh)}</small></span></button>`;
+function sitFind() { // 제목·뜻·중국어로 찾기, 비어 있으면 묶음 목록
+  const q = sitQ.trim().toLowerCase();
+  if (!q) return `<div class="cats">${SITG.map(g => { const n = g.L.filter(l => S.done[l.id]).length; return `<button class="cat sm" data-act="cat" data-i="sit:${g.id}"><i lang="zh-CN">${esc(g.zh)}</i><b>${esc(g.ko)}</b><span>${n} / ${g.L.length}</span><div class="bar"><i style="width:${100 * n / g.L.length}%"></i></div></button>`; }).join('')}</div>`;
+  const L = SITS.filter(l => (l.scene + ' ' + l.turns.map(t => [t.zh, t.ko, t.opts[0].zh, t.opts[0].ko, t.opts[0].rzh, t.opts[0].rko].join(' ')).join(' ')).toLowerCase().includes(q));
+  return L.length ? `<p class="sub">${L.length}개 찾음${L.length > 40 ? ' · 앞의 40개만 보여요' : ''}</p><div class="talks">${L.slice(0, 40).map(sitRow).join('')}</div>` : '<p class="sub">찾는 상황이 없어요. 다른 낱말로 찾아 보세요.</p>';
+}
+function sitHTML() {
+  const hd = (back, i, t) => `<div class="hd2"><button class="btn" data-act="${back}" data-i="${i}" aria-label="뒤로">‹</button><h2>${esc(t)}</h2></div>`, l = les && lesOf(les), g = SITG.find(x => 'sit:' + x.id === cat);
+  if (l) {
+    const d = S.done[l.id] || {}, nx = Math.max(0, STAGE.findIndex(s => !d[s[0]])), line = (z, k, me) => `<button class="alt${me ? ' me' : ''}" data-act="sitsay" data-i="${esc(z)}"${me ? ' data-me="1"' : ''}><small class="sub">${me ? '나' : esc(whoOf(l).ko)}</small>${zhHTML(z)}<span class="ko">${esc(k)}</span></button>`;
+    return `${hd('les', '', l.title)}<p class="sub">${esc(g.ko)} · 대화를 누르면 들려요</p><button class="btn pri big" style="margin-bottom:14px" data-act="${STAGE[nx][1]}" data-i="${l.id}">${STAGE[nx][2]} 시작</button><div class="card dlg">${l.turns.map(t => { const o = t.opts[0]; return line(t.zh, t.ko) + line(o.zh, o.ko, 1) + (o.rzh ? line(o.rzh, o.rko) : ''); }).join('')}</div>
+      <h2>3단계로 익히기</h2>
+      <ol class="card steps">${STAGE.map((s, i) => `<li class="${d[s[0]] ? 'ok' : ''}"><button data-act="${s[1]}" data-i="${l.id}"><span class="no">${d[s[0]] ? '✓' : i + 1}</span><span><b>${s[2]}</b><small>${s[3]}</small></span><span class="t">${d[s[0]] ? `${d[s[0]]}번` : ''}</span></button></li>`).join('')}</ol>`;
+  }
+  if (g) return `${hd('cat', 'sit', g.ko)}<div class="talks">${g.L.map(sitRow).join('')}</div>`;
+  return `${hd('cat', '', '상황별 짧은 대화')}<div class="typ"><input type="text" id="sitq" maxlength="20" value="${esc(sitQ)}" aria-label="상황 찾기" placeholder="찾기: 환불, 택시, 护照…"><button class="btn" data-act="sitany">아무거나</button></div><div id="sitr" style="margin-top:14px">${sitFind()}</div>`;
+}
 const VIEW = {
   home() {
-    const n = S.days[dayNo()] || 0, due = dueList().length, [l, s] = nextStudy(), d0 = dayNo(), wd = (new Date().getDay() + 6) % 7;
+    const n = S.days[dayNo()] || 0, due = dueList().length, st = sitToday(), [l, s] = nextStudy(), d0 = dayNo(), wd = (new Date().getDay() + 6) % 7;
     const L = [
       due || did('rev') ? ['rev', 'review', '', due ? `복습 ${Math.min(due, 15)}문장` : '복습 완료', due ? '잊기 전에 한 번 더 말해요' : '내일 다시 확인해요', '3분', !due] : null,
       did('les') ? ['les', s[1], l.id, '오늘 배우기 완료', `더 하기: ${l.title} · ${s[2]}`, '5분'] : ['les', s[1], l.id, l.title, `${s[2]} · ${s[3]}`, '5분'],
+      ['sit', 'scene', st.id, did('sit') ? '상황 대화 하나 더' : '오늘의 상황', st.scene, '2분'],
       ['tone', 'tone', '', '성조 듣기 10개', '여러 사람의 목소리로 귀 훈련', '2분'],
       ['talk', 'any', '', '자유 대화', '상대가 먼저 말을 걸어요', '5분'],
     ].filter(Boolean), go = L.find(x => !did(x[0]) && !x[6]) || L.find(x => x[0] === 'talk');
@@ -999,6 +1026,7 @@ const VIEW = {
       <h2>오늘의 학습</h2><ol class="card steps">${L.map((x, i) => { const ok = did(x[0]) && (x[0] !== 'rev' || !due); return `<li class="${ok ? 'ok' : ''}"><button data-act="${x[1]}" data-i="${x[2]}" ${x[6] ? 'disabled' : ''}><span class="no">${ok ? '✓' : i + 1}</span><span><b>${esc(x[3])}</b><small>${esc(x[4])}</small></span><span class="t">약 ${x[5]}</span></button></li>`; }).join('')}</ol>`;
   },
   talk() {
+    if (cat.startsWith('sit')) return sitHTML();
     const c = CATS.find(x => x[0] === cat), of = k => LES.filter(l => l.cat === k), l = LES.find(x => x.id === les), dn = l => STAGE.filter(s => (S.done[l.id] || {})[s[0]]).length;
     if (l) {
       const d = S.done[l.id] || {}, ex = patEx(l), nx = STAGE.findIndex(s => !d[s[0]]);
@@ -1010,6 +1038,7 @@ const VIEW = {
         <button class="btn pri big" data-act="${STAGE[Math.max(0, nx)][1]}" data-i="${l.id}">${STAGE[Math.max(0, nx)][2]} 시작</button>`;
     }
     if (!c) return `<button class="card wide" data-act="tone"><span class="tic">${tone(2)}</span><span><b>성조 듣기 훈련</b><small>6명의 목소리로 두 글자 성조 구별하기</small></span><span class="sub">›</span></button>
+      <button class="card wide" data-act="cat" data-i="sit"><span class="tic" lang="zh-CN">说</span><span><b>상황별 짧은 대화 ${SITS.length}</b><small>${SITS.filter(l => S.done[l.id]).length}개 연습함 · 공항부터 회의까지 2문장씩</small></span><span class="sub">›</span></button>
       <h2>주제별 대화</h2><div class="cats">${CATS.map(x => { const L = of(x[0]), n = L.reduce((s, l) => s + dn(l), 0); return `<button class="cat" data-act="cat" data-i="${x[0]}"><i lang="zh-CN">${x[2]}</i><b>${x[1]}</b><span>대화 ${L.length}개 · ${Math.round(100 * n / (3 * L.length))}%</span><div class="bar"><i style="width:${100 * n / (3 * L.length)}%"></i></div></button>`; }).join('')}</div>`;
     return `<div class="hd2"><button class="btn" data-act="cat" data-i="" aria-label="주제 고르기로 돌아가기">‹</button><h2>${c[1]}</h2></div><div class="talks">${of(cat).map(l => `<button class="les" data-act="les" data-i="${l.id}">${avatar(personaFor(l.who))}<span><b>${esc(l.title)}</b>${dn(l) === 3 ? '<span class="tag">✓ 완료</span>' : dn(l) ? `<span class="tag g">${dn(l)}/3단계</span>` : ''}<small>${esc(l.scene)}</small></span></button>`).join('')}</div>`;
   },
@@ -1082,6 +1111,7 @@ async function importFile(f) {
   } catch (e) { toast('이 앱의 백업 파일이 아니에요.'); }
 }
 
+document.addEventListener('input', e => { if (e.target.id === 'sitq') { sitQ = e.target.value; $('#sitr').innerHTML = sitFind(); } });
 /* ── 이벤트 ── */
 const ACT = {
   enter() { const s = $('#splash'); s.classList.add('off'); setTimeout(() => s.remove(), 400); },
@@ -1089,8 +1119,9 @@ const ACT = {
   cat(i) { cat = i; render(); scrollTo(0, 0); },
   scene(i) { $('#toast').hidden = true; startScene(i); },
   recall(i) { $('#toast').hidden = true; startScene(i, true); },
-  real(i) { const l = LES.find(x => x.id === i); startTalk([`角色扮演：你是${personaFor(l.who).name}，情景（韩语）是“${l.scene}”`, l.title, l.cat, l.id, personaFor(l.who).id]); },
-  les(i) { if (T) quit(); const l = LES.find(x => x.id === i); if (l) { cat = l.cat; tab = 'talk'; vReady(personaFor(l.who), l.id); } les = i; render(); scrollTo(0, 0); },
+  real(i) { const l = lesOf(i), p = whoOf(l); startTalk([`角色扮演：你是${p.name}，情景（韩语）是“${l.scene}”${l.sit ? `，你先说类似“${l.turns[0].zh}”的话，你和对方的身份也跟这句话一样` : ''}`, l.title, l.cat, l.id, p.id]); },
+  les(i) { if (T) quit(); const l = lesOf(i); if (l) { cat = l.cat; tab = 'talk'; vReady(whoOf(l), l.pack || l.id); } les = i; render(); scrollTo(0, 0); },
+  sitsay(i, b) { say(i, b.dataset.me ? NATIVE : whoOf(lesOf(les))); }, sitany() { const L = SITS.filter(l => !S.done[l.id]); ACT.les(pickOne(L.length ? L : SITS).id); },
   word(i) { say(i, NATIVE); }, ex(i) { say(i, LES.some(l => [...l.turns, ...l.a, ...l.b, ...l.end].some(t => t.opts.some(o => o.zh === i))) ? NATIVE : personaFor('li')); },
   tone() { $('#toast').hidden = true; startTone(); }, tplay() { say(T.w[0], T.p); }, tslow() { say(T.w[0], T.p, null, true); }, tpick(i) { pickTone(+i[0], +i[1]); }, tnext() { nextTone(); },
   tother() { T.p = PERSONAS[(PERSONAS.indexOf(T.p) + 1) % PERSONAS.length]; say(T.w[0], T.p); toast(`${T.p.ko} 목소리`); },
@@ -1142,8 +1173,8 @@ const ACT = {
   chk4() { stopRec(); if (!chk4 || !chk) return; hush(); audioMode('playback'); chk.L[3][1] = '…'; const e = $('#chk'); if (e) e.innerHTML = chkHTML(); chk4(); },
   mutev() { if (!chk || !chk.v) return; if (!S.set.mutev.includes(chk.v)) S.set.mutev.push(chk.v); save(); toast(`${chk.v} 대신 기본 음성으로 말할게요.`); soundCheck(); },
   devvoice() { S.set.eng = 'dev'; save(); player.removeAttribute('src'); player.load(); micFail = 0; T.stuck = false; T.err = ''; T.typing = false; toast('기기 음성으로 바꿨어요. 그래도 안 되면 Safari를 완전히 닫았다가 다시 열어 주세요.'); paint(); },
-  vtest(i) { say('你好！认识你很高兴。', [NATIVE, ...PERSONAS].find(p => p.id === i), null, false, true); },
-  vclip(i) { say('你好！认识你很高兴。', [NATIVE, ...PERSONAS].find(p => p.id === i)); },
+  vtest(i) { say('你好！有空儿一起聊聊天吧。', [NATIVE, ...PERSONAS].find(p => p.id === i), null, false, true); },
+  vclip(i) { say('你好！有空儿一起聊聊天吧。', [NATIVE, ...PERSONAS].find(p => p.id === i)); },
   keysave() { const k = $('#key').value.trim(); if (!/^sk-ant-[\w-]{20,}$/.test(k)) return toast('sk-ant- 로 시작하는 키를 넣어 주세요.'); try { localStorage.setItem(KEY_API, k); } catch (e) { return toast('키를 저장하지 못했어요.'); } render(); toast('키를 저장했어요.'); },
   keydel(_, b) { if (arm(b)) { localStorage.removeItem(KEY_API); render(); } },
   async gsave() {

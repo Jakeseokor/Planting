@@ -17,6 +17,11 @@
     ['自己种', 2, 'zhòng'], ['倒酒', 0, 'dào'], ['倒茶', 0, 'dào'], ['倒水', 0, 'dào'], ['一言为定', 2, 'wéi'], ['星期一次', 2, 'yí'],
     ['睡不着', 1, 'bu'], ['看不到', 1, 'bu'], ['跟不上', 1, 'bu'], ['停不下', 1, 'bu'], ['打不好', 1, 'bu'], ['了不起', 1, 'bu'], ['听不见', 1, 'bu'], ['来不及', 1, 'bu'], ['睡不着', 2, 'zháo'], ['想种', 1, 'zhòng'], ['单一点', 1, 'yì'],
     ['中国', 0, 'zhōng'], ['代酒吧', 2, 'ba'], ['当天就', 0, 'dàng'],
+    ['切成', 0, 'qiē'], ['切一', 0, 'qiē'], ['切菜', 0, 'qiē'], ['切到', 0, 'qiē'], ['切西', 0, 'qiē'], ['有空\u0001', 1, 'kòng'], ['有空吗', 1, 'kòng'], ['有空常', 1, 'kòng'],
+    ['人干\u0001', 1, 'gàn'], ['干完', 0, 'gàn'], ['天假', 1, 'jià'], ['得到假', 2, 'jià'], ['请得到', 1, 'de'], ['您倒一', 1, 'dào'], ['倒着贴', 0, 'dào'], ['倒和到', 0, 'dào'], ['倒掉', 0, 'dào'],
+    ['数到', 0, 'shǔ'], ['炸酱', 0, 'zhá'], ['炸鸡', 0, 'zhá'], ['划痕', 0, 'huá'], ['系好', 0, 'jì'], ['还给你', 0, 'huán'], ['还车', 0, 'huán'], ['月还\u0001', 1, 'huán'], ['红参', 1, 'shēn'],
+    ['大城市', 0, 'dà'], ['补给', 1, 'gěi'], ['人为这', 1, 'wèi'], ['喝酒吧', 2, 'ba'], ['条多重', 2, 'zhòng'], ['流血', 1, 'xiě'], ['种点儿', 0, 'zhòng'], ['中了大奖', 0, 'zhòng'], ['中了分', 0, 'zhòng'],
+    ['朴部长', 0, 'piáo'], ['姓朴', 1, 'piáo'], ['有个人', 1, 'ge'], ['那得', 1, 'děi'], ['也得出去', 1, 'děi'], ['老朴', 1, 'piáo'], ['别扎着', 2, 'zháo'],
   ];
 
   function rawPinyin(text) {
@@ -239,6 +244,23 @@
     return L;
   }
 
+  // 상황별 짧은 대화(situations.js): 상대 → 나 → 상대 → 나 → 상대. 장면과 같은 꼴로 만들어 같은 엔진으로 연습한다(갈림길 없음)
+  function parseSits(text) {
+    const G = [];
+    let g = null, l = null, n = 0;
+    for (const line of text.split('\n')) {
+      const s = line.trim(), f = s.replace(/^[#@] /, '').split('|').map(x => x.trim());
+      if (!s) continue;
+      if (s[0] === '#') { G.push(g = { id: f[0], ko: f[1], zh: f[2], who: f[3], L: [] }); continue; }
+      if (s[0] === '@') { g.L.push(l = { id: `${g.id}-${g.L.length + 1}`, sit: 1, pack: 'x-' + g.id, cat: 'sit:' + g.id, title: f[0], scene: `${g.ko} · ${f[0]}`, who: g.who, words: [], turns: [], a: [], b: [], end: [] }); n = 0; continue; }
+      if (n === 4) Object.assign(l.turns[1].opts[0], { rzh: f[0], rko: f[1] });
+      else if (n % 2) l.turns[(n - 1) / 2].opts.push({ zh: f[0], ko: f[1], rzh: '', rko: '' });
+      else l.turns.push({ zh: f[0], ko: f[1], opts: [] });
+      n++;
+    }
+    return G;
+  }
+
   // 붙여넣은 연습 기록에서 중국어 문장과 뜻만 뽑는다(병음·성조 줄은 버린다).
   function parsePaste(text) {
     const r = [];
@@ -276,7 +298,7 @@
   const GAP = [0, 1, 3, 7, 14, 30]; // 복습 간격(일)
   const nextBox = (box, ok) => (ok ? Math.min(box + 1, GAP.length - 1) : 0);
 
-  const Core = { sndTip, hasSnd, py, toneLine, compare, diff, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
+  const Core = { sndTip, hasSnd, py, toneLine, compare, diff, best, normNum, num2zh, parseLessons, parseSits, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

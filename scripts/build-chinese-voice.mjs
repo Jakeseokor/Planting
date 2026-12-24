@@ -8,8 +8,8 @@ import vm from 'node:vm'
 
 const P = 'public/chinese/', [mode, arg] = process.argv.slice(2)
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx)
-for (const f of ['vendor/pinyin-pro.js', 'core.js', 'lessons.js']) vm.runInContext(readFileSync(P + f, 'utf8'), ctx)
-const { Core, LESSONS_TEXT, TONE_WORDS } = ctx.window, src = readFileSync(P + 'index.html', 'utf8')
+for (const f of ['vendor/pinyin-pro.js', 'core.js', 'lessons.js', 'situations.js']) vm.runInContext(readFileSync(P + f, 'utf8'), ctx)
+const { Core, LESSONS_TEXT, SITS_TEXT, TONE_WORDS } = ctx.window, src = readFileSync(P + 'index.html', 'utf8')
 const arr = n => vm.runInNewContext(src.match(new RegExp(`const ${n} = (\\[[\\s\\S]*?\\]);\\n`))[1]).map(x => x[0])
 const people = ['yu', 'chen', 'li', 'zhang', 'wang', 'liu'], out = new Map()
 const add = (who, pack, t) => { const k = `${who}/${pack}`; if (!out.has(k)) out.set(k, new Set()); out.get(k).add(t) }
@@ -19,6 +19,7 @@ for (const l of Core.parseLessons(LESSONS_TEXT)) for (const t of [...l.turns, ..
   for (const p of people) add(p, l.id, t.zh)
   for (const o of t.opts) { add('me', l.id, o.zh); if (o.rzh) for (const p of people) add(p, l.id, o.rzh) }
 }
+for (const g of Core.parseSits(SITS_TEXT)) for (const l of g.L) for (const t of l.turns) { add(g.who, l.pack, t.zh); for (const o of t.opts) { add('me', l.pack, o.zh); if (o.rzh) add(g.who, l.pack, o.rzh) } } // 상황 대화: 정해진 상대 1명 + 모범 발음
 for (const p of [...people, 'me']) for (const t of [...arr('OPENERS'), ...arr('REACT'), ...arr('BRIDGE'), '很好！', '你好！认识你很高兴。']) add(p, 'etc', t)
 
 if (mode === 'list') writeFileSync(arg, JSON.stringify([...out].flatMap(([k, s]) => [...s].map(t => ({ who: k.split('/')[0], pack: k.split('/')[1], t, py: Core.py(t).map(o => [o.c, o.p, o.t]) })))))

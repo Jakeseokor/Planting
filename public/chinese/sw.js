@@ -1,8 +1,8 @@
 // 중국어 말동무 오프라인 캐시. 온라인이면 새 버전을 먼저 받고(3초 안에 못 받으면 저장본), 오프라인이면 저장본을 보여 준다.
 // 파일을 추가하면 FILES 에 넣고 CACHE 숫자를 올린다.
-const CACHE = 'zh-talk-v13';
+const CACHE = 'zh-talk-v14';
 const VOICE = 'zh-talk-voice-1'; // 한 번 들은 내장 음성. 주소에 ?v=판 이 붙어 음성을 새로 만들면 다시 받는다
-const FILES = ['./', 'core.js', 'lessons.js', 'voice/index.js', 'vendor/pinyin-pro.js', 'icon.png', 'me.jpg', 'start.jpg'].map(f => new URL(f, self.registration.scope).href);
+const FILES = ['./', 'core.js', 'lessons.js', 'situations.js', 'voice/index.js', 'vendor/pinyin-pro.js', 'icon.png', 'me.jpg', 'start.jpg'].map(f => new URL(f, self.registration.scope).href);
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

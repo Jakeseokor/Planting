@@ -7,7 +7,7 @@
 - 2027 전국일주 여행계획표: `public/trip/index.html` 단일 파일 (빌드 후 `/trip/`)
 - 사주 명식: `public/saju/` (index.html + `saju-core.js` 계산 + `saju-reading.js` 풀이 + `saju-shorts.js` 쇼츠 영상, 빌드 후 `/saju/`). 쇼츠 CLI는 `scripts/saju-shorts/make.mjs`
 - 아이오닉6 차계부: `public/ioniq6/index.html` 단일 파일 (빌드 후 `/ioniq6/`), 아이폰 네이티브 앱 `ios/Ioniq6Ledger.swiftpm`. 규칙·데이터 형식은 아래 '아이오닉6 차계부 규칙', 테스트는 `node scripts/test-ioniq6.cjs`
-- 중국어 말동무(회화 연습): `public/chinese/` (index.html 화면 + `core.js` 계산 + `lessons.js` 대화, 빌드 후 `/chinese/`). 규칙은 아래 '중국어 말동무 규칙', 테스트는 `node scripts/test-chinese.cjs`(네 묶음 동시 실행)
+- 중국어 말동무(회화 연습): `public/chinese/` (index.html 화면 + `core.js` 계산 + `lessons.js` 대화 + `situations.js` 상황 대화 500개, 빌드 후 `/chinese/`). 규칙은 아래 '중국어 말동무 규칙', 테스트는 `node scripts/test-chinese.cjs`(네 묶음 동시 실행)
 
 ## 전국일주 여행계획표 규칙 (`public/trip/index.html`)
 
@@ -49,6 +49,7 @@
 - 탭: 오늘(`home`, 첫 화면) / 대화(`free`) / 학습(`talk`) / 복습 / 설정.
 - 오늘(`VIEW.home`): 하루 목표 링(`set.goal`, `S.days`), 요일 점, 할 일(복습 → `nextStudy()` → 성조 듣기 → 자유 대화). 한 일은 `mark()`가 `S.act={d,k}`에 적는다. 큰 버튼은 아직 안 한 첫 일로 바로 간다.
 - 학습 3단계(`STAGE`): 소개 화면(문형·예문 `patEx`·단어) → ① 따라 말하기(`scene`) → ② 뜻만 보고 말하기(`recall`: 모범 발음·글자 없이 뜻만, `T.recall`) → ③ 실전 대화(`real`: 같은 상황의 `talk`, 3번 이상 말하면 완료). 진도는 `S.done[id]={n,r,t,best}`(①②③ 횟수). 문형마다 대화 속 예문이 있어야 한다(테스트가 검사, 자동으로 찾은 예문이 알맞지 않으면 `@` 줄 끝에 직접 적는다).
+- 상황별 짧은 대화(`situations.js`, 500개 = 25묶음 × 20): 학습 탭 '상황별 짧은 대화'와 오늘 탭 '오늘의 상황'. 상대-나-상대-나-상대 다섯 줄, `Core.parseSits`가 장면과 같은 꼴(`l.sit`, 갈림길 없음)로 만들어 같은 3단계 엔진으로 연습한다. 기록 키는 `묶음-순서`(예: `air-3`)라 순서를 바꾸거나 끼우지 말고 묶음 끝에 더한다. 상대는 묶음마다 정해진 1명(`whoOf`, 설정의 상대 고정과 무관)이고 내장 음성은 묶음마다 `voice/<상대>/x-<묶음>.mp3`와 `voice/me/x-<묶음>.mp3` 둘뿐이다.
 - 성조 듣기(`T.kind='tone'`): `lessons.js`의 `TONE_WORDS`(성조 짝 20가지 × 2)를 상대 6명의 목소리로 듣고 성조를 고른다. `S.tone['12']=[맞힘,전체]`로 틀린 짝이 더 자주 나온다. 3성+3성은 앞 글자 2성도 정답.
 - 자주 다르게 들린 소리: `Core.diff`의 `k`(`t3` 성조, `zh-` 첫소리, `-ang` 끝소리)를 `S.snd`에 세고, 복습 탭에서 2번 이상인 것 4개를 보여 준다. 누르면 그 소리가 든 문장 8개를 연습하고 횟수를 지운다. 음성인식으로 짐작한 것임을 화면에 밝힌다.
 - 대화(`T.kind='talk'`): 상대가 먼저 말을 걸고 이끈다. 따라 말하기를 강제하지 않고, 내 말마다 피드백(`fbHTML`)을 내 말 아래(`.fix`)에 항상 보여 준다: 표현(고친 문장·이유, 맞으면 ✓)과 발음(`Core.diff`: 글자마다 무엇으로 들렸는지 + 요령). 고칠 것이 있으면 올바른 문장을 한 번 들려준 뒤(`after`, `set.fixv`) 상대가 이어 가고 복습에 담는다. 글자로 입력한 말은 발음을 평가하지 않고, AI 없이 보기에 없는 말은 판단하지 못했다고 밝힌다. 끝나는 횟수가 없다. 화제는 `TALKS`·`ROLES`·직접 입력, 첫마디는 상대의 `bio`와 `EVENTS`(오늘의 일)로 매번 달라진다. 도움 버튼: 뭐라고 하지?(대답 3개)·천천히·쉬운 말로·다른 얘기·한국어로(ko-KR 인식).

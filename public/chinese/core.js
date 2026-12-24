@@ -15,7 +15,7 @@
   const FIX = [
     ['对不起', 1, 'bu'], ['差不多', 1, 'bu'], ['看不清', 1, 'bu'], ['听不清', 1, 'bu'], ['听不懂', 1, 'bu'], ['看不懂', 1, 'bu'], ['用不着', 1, 'bu'],
     ['自己种', 2, 'zhòng'], ['倒酒', 0, 'dào'], ['倒茶', 0, 'dào'], ['倒水', 0, 'dào'], ['一言为定', 2, 'wéi'], ['星期一次', 2, 'yí'],
-    ['睡不着', 1, 'bu'], ['睡不着', 2, 'zháo'], ['想种', 1, 'zhòng'], ['单一点', 1, 'yì'],
+    ['睡不着', 1, 'bu'], ['看不到', 1, 'bu'], ['跟不上', 1, 'bu'], ['停不下', 1, 'bu'], ['打不好', 1, 'bu'], ['了不起', 1, 'bu'], ['听不见', 1, 'bu'], ['来不及', 1, 'bu'], ['睡不着', 2, 'zháo'], ['想种', 1, 'zhòng'], ['单一点', 1, 'yì'],
     ['中国', 0, 'zhōng'], ['代酒吧', 2, 'ba'], ['当天就', 0, 'dàng'],
   ];
 
@@ -46,6 +46,7 @@
       if (o.c === '谁') o.p = 'shéi';
       if (o.c === '呢') o.p = 'ne';
       if (o.c === '个' && (/[一二两三四五六七八九十百千半几这那哪每多上下整洗]/.test(a) || !/[人子性别体]/.test(b))) o.p = 'ge';
+      if (o.c === '过' && /[吃喝看听说读写学做去来到走爬弹唱打踢问见用住坐买卖想试教出当开养种拍玩]/.test(a) && !/[来去得程期生节年]/.test(b)) o.p = 'guo'; // 경험의 过
       if (o.c === a && DOUBLE.includes(o.c)) light(i);
       if (o.c === '儿' && isHan(a) && !/[女婴幼少孤男胎]/.test(a) && !/[子童歌女科]/.test(b)) { o.p = 'r'; o.t = 'r'; }
     }
@@ -134,6 +135,20 @@
     }
     return '';
   }
+  // 틀린 소리의 종류: 't3' 성조, 'zh-' 첫소리, '-ang' 끝소리
+  function sndKey(a, h, tone) {
+    if (tone) return 't' + a.t;
+    const x = split(a.b), y = split(h.b);
+    if (x[0] !== y[0] && x[1] !== y[1]) return ''; // 전혀 다른 글자는 소리의 버릇으로 보지 않는다
+    return x[0] !== y[0] ? (x[0] ? x[0] + '-' : '') : '-' + x[1];
+  }
+  const SND_TIP = { 'h-': '목 안쪽에서 숨을 긁듯이 내요', 'n-': '혀끝을 윗잇몸에 붙이고 콧소리로 내요', 'm-': '두 입술을 붙였다 떼요', 'w-': '입술을 동그랗게 모아요', 'y-': '‘이’에서 시작해요', '-e': '입을 옆으로 살짝 벌리고 ‘으어’처럼 내요', '-uo': '‘우’에서 ‘오’로 이어요', '-ou': '‘오’에서 ‘우’로 닫아요', '-ie': '‘이’에서 ‘에’로 이어요', '-u': '입술을 동그랗게 내밀어요' };
+  function sndTip(k) {
+    if (/^t\d$/.test(k)) return TONE_TIP[+k[1]];
+    if (SND_TIP[k]) return SND_TIP[k];
+    return (k.endsWith('-') ? tip({ b: k.slice(0, -1) + 'a' }, { b: 'a' }) : /ng$/.test(k) ? tip({ b: k.slice(1) }, { b: 'a' }) : /n$/.test(k) ? '끝을 ‘ㄴ’ 받침처럼 혀끝을 붙여요' : tip({ b: k.slice(1) }, { b: 'a' })) || '모범 발음을 천천히 듣고 따라 해 보세요';
+  }
+  const hasSnd = (zh, k) => syl(zh).some(s => (/^t\d$/.test(k) ? s.t === +k[1] && !'一不二'.includes(s.c) : k.endsWith('-') ? split(s.b)[0] === k.slice(0, -1) : split(s.b)[1] === k.slice(1)));
   function diff(target, said) {
     const A = syl(target), B = syl(said), n = A.length, m = B.length, P = py(normNum(target)), Q = py(normNum(said));
     const cost = (a, b) => { const w = near(a, b); if (w) return 1 - w; const x = split(a.b), y = split(b.b); return x[0] === y[0] || x[1] === y[1] ? 0.9 : 1.6; };
@@ -144,7 +159,7 @@
       const a = A[i - 1], o = P[a.i];
       if (j > 0 && Math.abs(D[i][j] - D[i - 1][j - 1] - cost(a, B[j - 1])) < 1e-9) {
         const b = B[j - 1], h = Q[b.i], w = near(a, b);
-        if (w < 1) r.unshift({ c: o.c, p: o.p, kind: w ? 'tone' : 'sound', hc: h.c, hp: h.p, tip: w ? TONE_TIP[a.t] : tip(a, b) });
+        if (w < 1) r.unshift({ c: o.c, p: o.p, kind: w ? 'tone' : 'sound', hc: h.c, hp: h.p, tip: w ? TONE_TIP[a.t] : tip(a, b), k: sndKey(a, b, w) });
         i--; j--;
       } else if (j > 0 && Math.abs(D[i][j] - D[i][j - 1] - 1) < 1e-9) j--;
       else { r.unshift({ c: o.c, p: o.p, kind: 'miss', hc: '', hp: '', tip: '' }); i--; }
@@ -215,7 +230,7 @@
       const s = line.trim();
       if (!s) continue;
       const f = s.slice(2).split('|').map(x => x.trim());
-      if (s[0] === '@') { L.push(cur = { id: f[0], cat: f[1], title: f[2], scene: f[3], who: f[4], pat: f[5], patDesc: f[6], words: [], turns: [], a: [], b: [], end: [] }); sec = cur.turns; }
+      if (s[0] === '@') { L.push(cur = { id: f[0], cat: f[1], title: f[2], scene: f[3], who: f[4], pat: f[5], patDesc: f[6], ex: f[7] || '', words: [], turns: [], a: [], b: [], end: [] }); sec = cur.turns; }
       else if (s[0] === '*') sec = cur[s.slice(1).trim()];
       else if (s[0] === '+') cur.words = s.slice(2).split(', ').map(w => w.split('='));
       else if (s[0] === 'A') sec.push({ zh: f[0], ko: f[1], opts: [] });
@@ -261,7 +276,7 @@
   const GAP = [0, 1, 3, 7, 14, 30]; // 복습 간격(일)
   const nextBox = (box, ok) => (ok ? Math.min(box + 1, GAP.length - 1) : 0);
 
-  const Core = { py, toneLine, compare, diff, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
+  const Core = { sndTip, hasSnd, py, toneLine, compare, diff, best, normNum, num2zh, parseLessons, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

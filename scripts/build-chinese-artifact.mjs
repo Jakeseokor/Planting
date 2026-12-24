@@ -9,7 +9,7 @@ if (existsSync(from + '/voice')) cpSync(from + '/voice', to + '/voice', { recurs
 const html = readFileSync(from + '/index.html', 'utf8')
 const out = html
   .replace(/<meta http-equiv="Content-Security-Policy"[^\n]*\n/, '')
-  .replace('</title>', '</title>\n<meta name="claude:search" content="A Mandarin conversation partner for Korean speakers. Claude plays one of six characters who opens the talk and leads it, by voice or text, with pinyin and tone marks, gentle corrections, role plays, sentence drills and review cards. Bright yellow page with stars, white speech bubbles and a Great Wall start screen.">')
+  .replace('</title>', '</title>\n<meta name="claude:search" content="A Mandarin conversation partner for Korean speakers. Claude plays one of six characters who opens the talk and leads it, by voice or text, with pinyin and tone marks, gentle corrections, role plays, sentence drills and review cards. Daily goal, three-step lessons (repeat, recall, real talk) and tone listening drills with several voices.">')
 if (out.includes('Content-Security-Policy') || !out.includes('claude:search')) throw new Error('index.html 형식이 바뀌어 변환하지 못했습니다')
 writeFileSync(to + '/index.html', out)
 console.log(to)

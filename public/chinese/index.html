@@ -8,39 +8,46 @@
 <!-- 'apple-mobile-web-app-capable' 을 일부러 넣지 않는다: 전체 화면 웹 앱에서는 아이폰 음성인식이 막힐 수 있어 Safari 로 열리게 한다. -->
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<meta name="theme-color" content="#ffb400">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme:dark)">
 <style>
-:root{color-scheme:light;--bg:#ffb400;--card:#fff;--ink:#1f1503;--sub:#5f5138;--line:#ecdcb8;--pri:#b63a08;--pri-ink:#fff;--soft:#fff0cf;--acc:#ff9500;--warn:#a5270f;--warn-bg:#fdeadf;
+:root{color-scheme:light dark;--bg:#f4f5f8;--card:#fff;--ink:#181b22;--sub:#5b6270;--line:#e3e6ec;--pri:#cf3d1f;--pri-ink:#fff;--soft:#fdeee9;--gold:#f0a31a;--gold-soft:#fff4dc;--ok:#1c7438;--ok-soft:#e8f5ec;--warn:#a5270f;--warn-bg:#fdeadf;--mine:#e9eefb;--shadow:0 1px 2px #181b2210,0 6px 18px #181b220d;
 --t1:#c2272d;--t2:#9a5700;--t3:#1c7438;--t4:#1f5cb8;--t0:#66736e;--fs:1}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#1c1f27;--ink:#f1f3f7;--sub:#a9b0bd;--line:#2f3440;--pri:#d84a2b;--soft:#3a221c;--gold:#f2b544;--gold-soft:#35290f;--ok:#6fcf8c;--ok-soft:#183023;--warn:#ffa48f;--warn-bg:#3d1f18;--mine:#232c42;--shadow:0 0 0 #0000;--t1:#ff8a87;--t2:#f3b35c;--t3:#6fcf8c;--t4:#86b4ff;--t0:#a3afaa}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:17px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-wrap:anywhere;word-break:keep-all}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-wrap:anywhere;word-break:keep-all;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--t4);outline-offset:2px}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header{padding:calc(env(safe-area-inset-top) + 12px) 0 12px}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+header{padding:calc(env(safe-area-inset-top) + 14px) 0 6px}
 header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
-h1{font-size:21px;margin:0;line-height:1.3}
-h2{font-size:18px;margin:24px 0 8px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0;line-height:1.25}
+h2{font-size:18px;letter-spacing:-.01em;margin:26px 0 10px}
 p{margin:0 0 8px}
 .sub{color:var(--sub);font-size:15px}
-.cnt{font-size:15px;white-space:nowrap}
-main{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
+.cnt{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600;white-space:nowrap;background:var(--gold-soft);border-radius:16px;padding:5px 12px}
+.cnt svg{width:16px;height:16px;color:var(--gold)}
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
-nav button{background:none;border:0;border-top:3px solid transparent;min-height:56px;font-size:15px;color:var(--sub)}
-nav button.on{border-top-color:var(--pri);color:var(--pri);font-weight:700}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:8px 14px}
-.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);font-weight:700}
+nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0}
+nav button{background:none;border:0;min-height:60px;padding:6px 0 5px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+nav svg{width:25px;height:25px}
+nav button.on{color:var(--pri);font-weight:700}
+nav em{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--pri);color:var(--pri-ink);font:700 12px/18px sans-serif;padding:0 5px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:8px 16px}
+.btn.pri,.big.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);font-weight:700}
 .btn.arm{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
 .btn:disabled{opacity:.5}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;margin:0 0 12px;box-shadow:var(--shadow)}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:22px;min-height:44px;padding:8px 16px}
-.chip.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);font-weight:700}
 .wrapchips{display:flex;flex-wrap:wrap;gap:8px}
-.done{color:var(--t3);font-size:15px;white-space:nowrap}
+.hz{font-family:"PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif}
+/* 얼굴 대신 이름 한 글자 */
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 20px/1 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif}
+.av.s{width:36px;height:36px;font-size:17px}
 /* 글자 한 칸: 성조 곡선 / 병음 / 한자 */
 .zh{display:flex;flex-wrap:wrap;gap:4px 1px;align-items:flex-end;margin:0}
 .ch{display:inline-flex;flex-direction:column;align-items:center;min-width:calc(27px*var(--fs));line-height:1.15;border-radius:6px;padding:1px 2px}
@@ -52,125 +59,154 @@ nav button.on{border-top-color:var(--pri);color:var(--pri);font-weight:700}
 .T1{color:var(--t1)}.T2{color:var(--t2)}.T3{color:var(--t3)}.T4{color:var(--t4)}.T0,.Tr{color:var(--t0)}
 .ch b{color:var(--ink)}
 .ch.miss{background:var(--warn-bg);box-shadow:inset 0 -3px 0 var(--warn)}
-.ch.tone{box-shadow:inset 0 -3px 0 var(--t2)}
+.ch.tone{background:var(--gold-soft);box-shadow:inset 0 -3px 0 var(--t2)}
 .nopy .ch i,.nopy .ch svg{display:none}
 .tl{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums;margin:2px 0 0}
 .ko{margin:4px 0 0;font-size:16px}
+/* 오늘 */
+.goalc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{width:104px;height:104px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;color:var(--sub);line-height:1.2}.ring b{font-size:28px;color:var(--ink);letter-spacing:-.02em}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center;font-size:13px;color:var(--sub)}
+.week i{display:block;width:22px;height:22px;margin:2px auto 0;border-radius:50%;background:var(--line)}.week i.on{background:var(--gold)}.week i.now{outline:2px solid var(--gold);outline-offset:2px}
+.steps{list-style:none;margin:0;padding:4px 18px}
+.steps button{width:100%;background:none;border:0;text-align:left;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:64px;padding:8px 0}
+.steps li+li{border-top:1px solid var(--line)}
+.steps .no{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--pri);font-weight:700}
+.steps .ok .no{background:var(--ok-soft);color:var(--ok)}
+.steps b{display:block;font-size:17px}.steps small{display:block;font-size:15px;color:var(--sub)}
+.steps .t{color:var(--sub);font-size:14px;white-space:nowrap}
+.big{display:block;width:100%;min-height:56px;margin-top:12px;border-radius:16px;font-size:18px}
+/* 학습 */
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cat{border:0;text-align:left;background:var(--card);border-radius:20px 20px 20px 6px;box-shadow:var(--shadow);min-height:128px;padding:16px;display:flex;flex-direction:column}
+.cat:nth-child(even){border-radius:20px 20px 6px 20px}
+.cat i{font:600 26px/1.2 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:var(--pri)}
+.cat b{font-size:18px}.cat span{color:var(--sub);font-size:14px;margin-top:auto}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:3px;background:var(--pri)}
+.cat .bar{margin-top:6px}
+.wide{width:100%;border:0;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.wide b{display:block}.wide small{display:block;font-size:15px;color:var(--sub)}
+.tic{width:48px;height:48px;border-radius:14px;background:var(--gold-soft);color:var(--t2);display:grid;place-items:center}.tic svg{width:34px;height:20px}
+.hd2{display:flex;align-items:center;gap:10px;margin:10px 0 14px}.hd2 h2{margin:0;font-size:20px}
+.talks{display:flex;flex-direction:column;gap:12px}
+.les{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:end;width:100%;background:none;border:0;padding:0;text-align:left}
+.les>span:last-child{background:var(--card);box-shadow:var(--shadow);border-radius:18px 18px 18px 6px;padding:12px 16px;min-height:60px}
+.les small{display:block;font-size:15px;color:var(--sub)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:8px;padding:2px 8px;margin-left:6px;background:var(--ok-soft);color:var(--ok);white-space:nowrap}.tag.g{background:var(--gold-soft);color:var(--t2)}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.word{border:1px solid var(--line);background:none;border-radius:14px;padding:10px 12px;text-align:left;font-size:15px}.word .tl{display:none}.word .zh{margin-bottom:2px}
+.pat{font-size:24px;font-weight:600;margin:0 0 4px}
+/* 상대 고르기 */
+.who{display:flex;gap:6px;overflow-x:auto;margin:0 -18px;padding:4px 18px 8px;scrollbar-width:none}.who::-webkit-scrollbar{display:none}
+.who button{flex:none;width:76px;border:2px solid transparent;border-radius:16px;background:none;padding:8px 2px;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--sub)}
+.who button.on{border-color:var(--pri);background:var(--card);color:var(--ink);font-weight:600}
 /* 대화 화면 */
-.talk{position:fixed;inset:0;display:flex;flex-direction:column;z-index:10}
-.talk .top{background:var(--card);padding:calc(env(safe-area-inset-top) + 2px) 0 8px}
-.talk .top .wrap:first-child{display:flex;gap:8px;align-items:center}
-.talk .top button{background:none;border:0;color:inherit;min-height:44px;min-width:44px;padding:0 6px;font-size:16px}
-.talk .top b{flex:1;text-align:center;font-size:18px}
-.talk .top .wrap>span{min-width:44px;text-align:center}
-.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--pri);font-size:15px;text-decoration:underline;text-underline-offset:3px}
-.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:16px}
-.stage{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px 0}
-.pt-line{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;margin-bottom:18px}.pt-line .ic{width:40px;height:44px;padding:10px 8px}
-.pt-line .ch b{font-size:calc(21px*var(--fs))}.pt-line .ch i{font-size:calc(13px*var(--fs))}.pt-line .ch{min-width:calc(22px*var(--fs));padding:1px 1px}.pt-line .ch.pt{min-width:0}
-.ic{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--pri);padding:10px}
-.ic svg{width:24px;height:24px;display:block}
-.goal{background:var(--card);border:2px solid var(--pri);border-radius:18px;padding:12px 16px}
-.goal.good{border-color:var(--t3)}
-.goal .ch b{font-size:calc(30px*var(--fs))}.goal .ch i{font-size:calc(15px*var(--fs))}.goal .ch{min-width:calc(33px*var(--fs))}.goal .ch.pt{min-width:0}
-.fb{margin-top:10px;color:var(--warn);background:var(--card);border-radius:14px;padding:10px 16px}.fb span{color:var(--sub);font-size:15px}
-.fb.good{color:var(--t3);font-size:20px}
-.dock{background:var(--card);border-top:1px solid var(--line);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
-.hear{text-align:center;min-height:26px}
-.tools{display:flex;justify-content:space-between}
-.tools button{background:none;border:0;min-height:44px;padding:0 4px;color:var(--pri);font-size:16px;white-space:nowrap}
-.mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:29px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;font-size:19px}
+.talk{position:fixed;inset:0;display:flex;flex-direction:column;z-index:10;background:var(--bg)}
+.talk .top{background:var(--card);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 4px) 0 8px}
+.talk .top .wrap:first-child{display:flex;gap:8px;align-items:center;padding:0 10px}
+.talk .top button{background:none;border:0;color:inherit;min-height:44px;min-width:44px;padding:10px}.talk .top button svg{width:22px;height:22px;display:block}
+.talk .top b{flex:1;text-align:center;font-size:17px}
+.talk .top .wrap>span{min-width:44px;text-align:center;font-size:15px;color:var(--sub)}
+.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--pri);font-size:15px;font-weight:600}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:16px}
+.stage{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 0}
+.pt-line{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 8px;margin-bottom:16px;align-items:end;justify-items:center}
+.pt-line .ic{width:40px;height:40px;padding:9px;grid-area:2/1}.pt-line .av{grid-area:1/1}.pt-line .bub{grid-area:1/2/3/3;justify-self:start}
+.pt-line .ch b,.mine .ch b{font-size:calc(21px*var(--fs))}.pt-line .ch i,.mine .ch i{font-size:calc(13px*var(--fs))}.pt-line .ch,.mine .ch{min-width:calc(22px*var(--fs));padding:1px 1px}.pt-line .ch.pt,.mine .ch.pt{min-width:0}
+.bub{background:var(--card);border-radius:18px 18px 18px 5px;padding:10px 13px;box-shadow:var(--shadow);width:fit-content;max-width:100%}
+.ic{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--pri);padding:10px}
+.ic svg{width:100%;height:100%;display:block}
+.goal{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 0 0 2px var(--pri),var(--shadow)}
+.goal.good{box-shadow:0 0 0 2px var(--ok)}
+.lab{font-size:14px;font-weight:700;color:var(--pri);margin:0 0 6px}.good .lab{color:var(--ok)}
+.goal .ch b{font-size:calc(29px*var(--fs))}.goal .ch i{font-size:calc(15px*var(--fs))}.goal .ch{min-width:calc(32px*var(--fs))}.goal .ch.pt{min-width:0}
+.fb{margin-top:12px;color:var(--warn);background:var(--warn-bg);border-radius:16px;padding:12px 16px}.fb .sub,.fb>span{color:var(--ink);font-size:15px}
+.fb.good{color:var(--ok);background:var(--ok-soft);font-size:18px}
+.dock{background:var(--card);border-top:1px solid var(--line);padding:8px 0 calc(env(safe-area-inset-bottom) + 10px)}
+.hear{text-align:center;min-height:26px;color:var(--sub);font-size:16px}
+.tools{display:flex;gap:6px;justify-content:center;margin:6px 0 8px}
+.tools button{background:var(--bg);border:0;border-radius:20px;min-height:40px;padding:0 12px;font-size:15px;white-space:nowrap}
+.tools button:disabled{opacity:.5}
+.mrow{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center}
+.side{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);padding:0;font-size:14px;font-weight:600;display:grid;place-items:center}.side svg{width:24px;height:24px}.side.on{background:var(--soft);color:var(--pri)}.side:disabled{opacity:.5}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:28px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;font-size:18px}
+.mic:disabled{opacity:.6}
 .mic svg{width:24px;height:24px}
-.mic.on{background:var(--t1)}
-.fin{text-align:center;padding:20px;background:var(--card);border-radius:26px}.big{display:block;width:100%;min-height:54px;margin-top:12px}
-summary{min-height:28px;cursor:pointer}details[open]>summary{margin-bottom:10px}
-input[type=text],input[type=password],select,textarea{width:100%;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fffaf0;padding:8px 12px;font-size:17px}
+.mic.on{background:var(--ink);color:var(--bg);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #cf3d1f66}100%{box-shadow:0 0 0 14px #cf3d1f00}}
+.fin{padding:4px 0 24px}.fin h2{font-size:24px;margin:8px 0}.fin.c{text-align:center}
+.fin .ring{margin:12px auto}
+summary{min-height:28px;cursor:pointer;font-weight:600}details[open]>summary{margin-bottom:12px}
+input[type=text],input[type=password],select,textarea{width:100%;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px;font-size:17px}
 textarea{min-height:130px}
-.typ{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.typ{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
 label.f{display:block;margin:0 0 14px}
 label.f>span{display:block;font-size:15px;color:var(--sub);margin-bottom:4px}
-label.ck{display:flex;gap:10px;align-items:center;min-height:44px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:46px}
 label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
-.per{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
 .lg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;gap:4px}
 .lg div{display:flex;flex-direction:column;align-items:center;font-size:15px}
 .lg svg{width:34px;height:17px}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;max-width:calc(100% - 32px);width:max-content;z-index:30;font-size:16px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:#181b22;color:#fff;border-radius:12px;padding:10px 16px;max-width:calc(100% - 32px);width:max-content;z-index:30;font-size:16px;box-shadow:0 6px 20px #0004}
 #toast[hidden]{display:none}
-/* 배경: 노란 바탕 + 별. 글은 흰 말풍선 위에 둔다 */
-body,.talk{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='420' fill='%23ffd766'%3E%3Cpath d='M60 40l7 17 18 3-14 12 3 18-15-9-16 8 4-18-13-13 18-2zM318 120l9 22 24 4-18 16 4 24-21-12-21 11 5-23-17-17 24-3zM150 250l5 12 13 2-10 9 2 13-11-7-11 6 2-13-9-9 13-1zM40 330l4 9 10 2-8 6 2 10-9-5-8 4 2-9-7-7 10-1zM352 340l5 12 13 2-10 9 2 13-11-7-11 6 2-13-9-9 13-1z'/%3E%3C/svg%3E") top center/390px 420px}
-.bub{position:relative;background:var(--card);border:0;border-radius:26px;text-align:left;box-shadow:0 2px 0 #d98f00}
-.bub::after{content:"";position:absolute;bottom:-9px;left:26px;width:22px;height:20px;background:var(--card);clip-path:polygon(0 0,100% 0,0 100%)}
-.bub.me::after{left:auto;right:26px;transform:scaleX(-1)}
-.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin-top:6px}
-.cat{min-height:118px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-.cat i{font:700 28px/1.2 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:var(--pri)}
-.cat b{font-size:19px}.cat span{color:var(--sub);font-size:15px}
-.talks{display:flex;flex-direction:column;gap:18px;padding-bottom:12px}
-.les{min-height:60px;width:86%;padding:10px 18px;font-size:18px}
-.les.me{align-self:flex-end}
-.les small{display:block;font-size:15px;color:var(--sub)}
-.hd2{display:flex;align-items:center;gap:8px;margin:14px 0 12px}.hd2 h2{margin:0}
-.pt-line .bub{padding:8px 10px 8px 12px;border-radius:20px}
-.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-.alt{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 16px;border:1px dashed var(--pri);border-radius:14px;background:var(--card);text-align:left;font-size:16px}
+.alt{display:block;width:100%;min-height:48px;margin-top:10px;padding:10px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-size:16px}
 .alt>b{color:var(--pri)}
-/* 이어지는 대화 */
-.mine{margin:0 0 18px 12%;display:flex;flex-direction:column;align-items:flex-end}
-.mine .bub{padding:8px 14px;border-radius:20px;background:var(--soft)}.mine .bub::after{background:var(--soft)}
-.mine .ch b{font-size:calc(21px*var(--fs))}.mine .ch i{font-size:calc(13px*var(--fs))}.mine .ch{min-width:calc(22px*var(--fs));padding:1px 1px}.mine .ch.pt{min-width:0}
-.fix{background:var(--card);border-left:4px solid var(--t3);border-radius:12px;padding:8px 12px;margin-top:14px;font-size:15px}.fix p{margin:4px 0 0}.fix .row{gap:16px}
-.fix.good{border-color:var(--t2)}.snd{margin:6px 0 0;padding-left:20px}.snd li{margin:0 0 4px}.snd .zc{font-size:20px;color:var(--pri)}
-.sc{text-align:center;font-size:15px;margin:0 0 14px}.sc span{background:var(--card);border-radius:14px;padding:4px 14px;display:inline-block}
-@media (max-width:359px){.tools button{font-size:15px;padding:0 2px}}
-.dual{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.dual .btn{border-radius:29px;font-size:15px}
-.start{width:100%;margin:12px 0 0;min-height:60px;font-size:19px;border-radius:30px}
+/* 내 말과 피드백 */
+.mine{margin:0 0 18px 10%;display:flex;flex-direction:column;align-items:flex-end}
+.mine .bub{background:var(--mine);box-shadow:none;border-radius:18px 18px 5px 18px}
+.fix{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;margin-top:8px;font-size:15px;width:100%}.fix p{margin:4px 0 0}.fix .row{gap:18px;margin-top:4px}
+.fix.good{width:auto;background:var(--ok-soft);box-shadow:none;padding:8px 14px}
+.fix p>b:first-child{display:inline-block;font-size:13px;border-radius:6px;padding:1px 7px;margin-right:4px;background:var(--gold-soft);color:var(--t2)}
+.fix p.y>b:first-child{background:var(--ok-soft);color:var(--ok)}.fix.good p>b:first-child{background:var(--card)}
+.snd{margin:6px 0 0;padding:0;list-style:none}.snd li{margin:0 0 6px;padding-left:34px;position:relative}.snd .zc{position:absolute;left:0;top:-4px;font-size:23px;color:var(--pri)}
+.sc{text-align:center;font-size:14px;margin:0 0 14px;color:var(--sub)}
+/* 성조 듣기 */
+.play{width:104px;height:104px;border-radius:50%;border:0;background:var(--pri);color:#fff;padding:32px;display:block;margin:18px auto 10px}.play svg{width:100%;height:100%;display:block}
+.tq{text-align:center}.tq .zh{justify-content:center}.tq .ch b{font-size:40px}.tq .ch i{font-size:18px}.tq .ch svg{width:30px;height:16px}
+.tg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.tg button{border:1.5px solid var(--line);border-radius:14px;background:var(--card);min-height:64px;padding:8px 0;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tg svg{width:32px;height:18px}.tg button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.tg button.y{border-color:var(--ok);background:var(--ok-soft)}.tg button.n{border-color:var(--warn);background:var(--warn-bg)}
+@media (max-width:359px){.who{margin:0 -14px;padding-left:14px;padding-right:14px}.tools{gap:4px}.tools button{font-size:13px;padding:0 7px}.wrap{padding:0 14px}.ring{width:88px;height:88px}.goalc{gap:12px}.week i{width:18px;height:18px}.steps .t{display:none}.steps button{grid-template-columns:36px minmax(0,1fr)}.lab{display:none}}
+@media (max-height:700px){.lab{display:none}.goal{padding:10px 16px}.alt{margin-top:8px;min-height:44px;padding:7px 16px}.tools{margin:0 0 6px}.tools button{min-height:38px}.hear{min-height:22px;font-size:15px}.mic{min-height:50px}.side{width:50px;height:50px}.dock{padding-top:4px}.goal .ch b{font-size:calc(26px*var(--fs))}.pt-line .ko,.goal .ko{margin-top:1px;font-size:15px}.stage .tl{font-size:14px;margin:0}.stage{padding:9px 0}.pt-line{margin-bottom:10px}.talk .top .wrap:first-child button{min-height:40px}}
 /* 시작 화면 */
-#splash{position:fixed;inset:0;z-index:20;overflow:hidden;background:#ffb400;transition:opacity .35s}
+#splash{position:fixed;inset:0;z-index:20;overflow:hidden;background:#5c120c;color:#fff;transition:opacity .35s}
 #splash.off{opacity:0;pointer-events:none}
-.sky{position:absolute;inset:0;width:100%;height:100%}
-.lan{position:absolute;top:0;width:clamp(52px,16vw,84px)}.lan.l{left:3%}.lan.r{right:3%}
-@media (min-width:600px){.sky{width:min(100%,60vh);left:50%;transform:translateX(-50%)}.sp{max-width:60vh;margin:0 auto}.lan.l{left:calc(50% - 29vh)}.lan.r{right:calc(50% - 29vh)}}
-.sp{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(env(safe-area-inset-top) + 3vh) 20px calc(env(safe-area-inset-bottom) + 3vh)}
-.sp p{margin:0}.sp-zh{font:700 clamp(24px,5vh,40px)/1.1 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:#a51d12}
-.sp h1{font-size:clamp(26px,4.6vh,38px)}
-.me-box{display:flex;flex-direction:column;align-items:center}
-.gate{height:42vh;aspect-ratio:50/62;border-radius:50% 50% 22px 22px/40% 40% 22px 22px;border:7px solid #c4261a;outline:4px solid #f6c343;overflow:hidden;box-shadow:0 10px 26px #7a3b0055}
-.gate img{width:100%;height:100%;object-fit:cover;display:block}
-.rib{background:#c4261a;color:#fff;border-radius:14px;padding:8px 22px;margin-top:-22px!important;position:relative;box-shadow:0 0 0 3px #f6c343}
-.rib b{display:block;font:700 23px/1.3 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif}.rib span{font-size:16px}
-.go{width:100%;max-width:360px;min-height:60px;border:0;border-radius:30px;background:#fff;color:#a51d12;font-size:21px;font-weight:700;box-shadow:0 4px 0 #1d4a2f}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sp{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+.gate{position:relative;flex:1;min-height:0;overflow:hidden}
+.gate img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.gate::after{content:"";position:absolute;inset:0;background:linear-gradient(#0005 0,#0000 24%,#0000 55%,#5c120c 100%)}
+.wall{position:absolute;left:0;right:0;bottom:-1px;width:100%;z-index:1;display:block}
+.lan{position:absolute;z-index:2;top:0;width:clamp(38px,12vw,56px)}.lan.l{left:16px}.lan.r{right:16px}
+.spb{padding:4px 26px calc(env(safe-area-inset-bottom) + 24px);text-align:center}
+.spb p{margin:0}.sp-zh{font:600 clamp(28px,5vh,40px)/1.2 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:#ffd58a}
+.sp h1{font-size:clamp(28px,4.6vh,36px);margin:2px 0 4px}
+.rib{font-size:16px;color:#f3d6cf}
+.go{width:100%;min-height:58px;margin-top:clamp(14px,2.6vh,24px);border:0;border-radius:29px;background:#ffd58a;color:#5c120c;font-size:19px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="splash" role="dialog" aria-label="중국어 말동무 시작">
-  <svg class="sky" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb400"/><stop offset=".6" stop-color="#ffd35c"/><stop offset="1" stop-color="#ffe7a8"/></linearGradient>
-      <g id="cl"><path d="M2 24h92a11 11 0 0 0 0-22 15 15 0 0 0-27-3A20 20 0 0 0 30 2 11 11 0 0 0 2 24Z" fill="#fff6dc"/><path d="M34 13a9 9 0 1 1 9 9M66 14a7 7 0 1 1 7 7" fill="none" stroke="#f0a93a" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="ln"><path d="M0-60V-22" stroke="#8c1c13" stroke-width="2"/><rect x="-11" y="-25" width="22" height="6" rx="2" fill="#f6c343"/><ellipse rx="26" ry="20" fill="#d3281c"/><path d="M-11-18q-9 18 0 36M11-18q9 18 0 36M0-20v40" fill="none" stroke="#f6c343" stroke-width="1.6"/><rect x="-11" y="19" width="22" height="6" rx="2" fill="#f6c343"/><path d="M-5 25v20M0 25v25M5 25v20" stroke="#d3281c" stroke-width="2"/></g>
-      <g id="tw"><path d="M-17 0V-34H17V0Z" fill="#c98a4b"/><path d="M-20-34v-9h7v4h6v-4h6v4h5v-4h6v4h3v-4h7v9Z" fill="#a9672f"/><path d="M-9-8v-9a4 4 0 0 1 8 0v9M3-8v-9a4 4 0 0 1 8 0v9" fill="#6d3a18"/></g>
-    </defs>
-    <rect width="390" height="844" fill="url(#sk)"/>
-    <circle cx="195" cy="400" r="190" fill="#ff8a3c" opacity=".45"/>
-    <path d="M0 610 60 545 105 585 170 520 235 590 300 530 345 565 390 525V844H0Z" fill="#f3a04a"/>
-    <path d="M0 630 36 596 110 660 195 690 280 660 354 596 390 630V844H0Z" fill="#6f9a57"/>
-    <g fill="none" stroke-linejoin="round"><path d="M-20 650 36 602 110 672 195 700 280 672 354 602 410 650" stroke="#c98a4b" stroke-width="20"/><path d="M-20 638 36 590 110 660 195 688 280 660 354 590 410 638" stroke="#a9672f" stroke-width="6" stroke-dasharray="7 5"/></g>
-    <use href="#tw" transform="translate(36 612) scale(1.7)"/><use href="#tw" transform="translate(354 612) scale(1.7)"/>
-    <path d="M0 735Q70 680 150 715T300 705T390 700V844H0Z" fill="#3f7a4a"/><path d="M0 780Q100 730 200 765T390 750V844H0Z" fill="#2c6240"/>
-    <use href="#cl" x="-24" y="250"/><use href="#cl" x="306" y="330"/><use href="#cl" x="-40" y="500"/><use href="#cl" x="300" y="520"/>
-  </svg>
-  <svg class="lan l" viewBox="-30 -62 60 116" aria-hidden="true"><use href="#ln"/></svg><svg class="lan r" viewBox="-30 -62 60 116" aria-hidden="true"><use href="#ln"/></svg>
   <div class="sp">
-    <p class="sp-zh" lang="zh-CN">你好！</p>
-    <h1>중국어 말동무</h1>
-    <div class="me-box"><div class="gate"><img src="me.jpg" alt="골프 스윙을 마무리하는 나의 뒷모습" width="500" height="660"></div>
-    <p class="rib"><b lang="zh-CN">我要挑战！</b><span>나의 도전은 계속된다</span></p></div>
-    <button class="go" data-act="enter">시작하기</button>
+    <div class="gate"><img src="me.jpg" alt="골프 스윙을 마무리하는 나의 뒷모습" width="500" height="660">
+      <svg class="wall" viewBox="0 0 390 120" aria-hidden="true">
+        <path d="M0 78Q60 40 120 66T250 58T390 40V120H0Z" fill="#7d2014"/>
+        <g fill="none"><path d="M-10 84Q60 52 120 76T250 70T400 50" stroke="#c9793a" stroke-width="13"/><path d="M-10 75Q60 43 120 67T250 61T400 41" stroke="#8f4a20" stroke-width="5" stroke-dasharray="7 5"/></g>
+        <g id="tw"><path d="M44 72V36H76V72Z" fill="#c9793a"/><path d="M40 37v-9h7v4h6v-4h6v4h5v-4h6v4h4v-4h6v9Z" fill="#8f4a20"/><path d="M51 62v-9a4 4 0 0 1 8 0v9M63 62v-9a4 4 0 0 1 8 0v9" fill="#5c120c"/></g>
+        <use href="#tw" x="238" y="0"/><path d="M0 104Q100 78 200 98T390 84V120H0Z" fill="#5c120c"/>
+      </svg></div>
+    <svg class="lan l" viewBox="-30 -62 60 116" aria-hidden="true"><g id="ln"><path d="M0-62V-22" stroke="#ffd58a" stroke-width="2"/><rect x="-11" y="-25" width="22" height="6" rx="2" fill="#f6c343"/><ellipse rx="26" ry="20" fill="#d3281c"/><path d="M-11-18q-9 18 0 36M11-18q9 18 0 36M0-20v40" fill="none" stroke="#f6c343" stroke-width="1.6"/><rect x="-11" y="19" width="22" height="6" rx="2" fill="#f6c343"/><path d="M-5 25v20M0 25v25M5 25v20" stroke="#d3281c" stroke-width="2"/></g></svg>
+    <svg class="lan r" viewBox="-30 -62 60 116" aria-hidden="true"><use href="#ln"/></svg>
+    <div class="spb">
+      <p class="sp-zh" lang="zh-CN">我要挑战！</p>
+      <h1>중국어 말동무</h1>
+      <p class="rib">나의 도전은 계속된다</p>
+      <button class="go" data-act="enter">시작하기</button>
+    </div>
   </div>
 </div>
-<header><div class="wrap"><h1>중국어 말동무</h1><span class="cnt" id="cnt"></span></div></header>
+<header><div class="wrap"><h1 id="ttl">오늘</h1><span class="cnt" id="cnt"></span></div></header>
 <main class="wrap" id="view"></main>
 <nav><div class="wrap" id="tabs"></div></nav>
 <div id="talk"></div>
@@ -181,7 +217,7 @@ body,.talk{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www
 <script src="voice/index.js"></script>
 <script>
 'use strict';
-const APP_VER = '2026-12-24 e';
+const APP_VER = '2026-12-24 f';
 const KEY = 'zh-talk', KEY_API = 'zh-talk.key', KEY_TTS = 'zh-talk.tts';
 /* ── AI(대화, 문장 연습에서 보기와 다른 말을 했을 때) ── */
 const MODEL = 'claude-haiku-5-5', PRICE = { in: 0.10, out: 0.50 }; // 100만 토큰당 USD(2026-12 기준)
@@ -189,12 +225,12 @@ const HISTORY = 6, TALK_HISTORY = 16, MAX_OUT = 400;
 /* ── 상대(목소리) ── v: 기기 음성 이름 후보(앞이 우선). 아이폰의 Eloquence 음성에는 할머니·할아버지가 있다. */
 // gv: 구글 음성 이름 후보, fp: 맞는 음성이 없어 음높이로만 구별할 때, bio: AI 대화에서 상대가 가진 자기 이야기
 const PERSONAS = [
-  { id: 'yu', name: '小雨', ko: '샤오위', g: 'f', age: '20대 여성', d: '二十多岁的活泼女生', v: /flo|xiaoyi|sandy|xiaoxiao/i, gv: /leda|zephyr|aoede/i, pitch: 1.15, fp: 1.45, rate: 1, bio: '在北京读研究生，养了一只叫豆豆的猫，爱旅行、拍照，好奇心强，常常吐槽自己做饭很难吃。' },
-  { id: 'chen', name: '小陈', ko: '샤오천', g: 'm', age: '20대 남성', d: '二十多岁的开朗男生', v: /eddy|yunxi|reed/i, gv: /puck|fenrir|achird/i, pitch: 1.1, fp: 0.8, rate: 1, bio: '在上海的科技公司上班，喜欢骑自行车、打篮球，刚开始学做韩国菜，爱开玩笑。' },
-  { id: 'li', name: '李姐', ko: '리 언니', g: 'f', age: '40대 여성', d: '四十多岁的亲切女同事', v: /ting-?ting|婷婷|xiaoxiao|shelley/i, gv: /sulafat|kore|despina/i, pitch: 1, fp: 1, rate: 1, bio: '在贸易公司工作，有一个上高中的儿子，周末去爬山，很会照顾人，也爱聊大家的生活。' },
-  { id: 'zhang', name: '张经理', ko: '장 부장', g: 'm', age: '40대 남성', d: '四十多岁的稳重男经理', v: /li-?mu|yunyang|yunjian|reed|eddy/i, gv: /orus|charon|iapetus/i, pitch: 0.95, fp: 0.65, rate: 1, bio: '在深圳做销售经理，常出差，去年开始打高尔夫球，说话实在，喜欢听别人的经验。' },
-  { id: 'wang', name: '王阿姨', ko: '왕 아주머니', g: 'f', age: '60대 여성', d: '六十多岁的热情阿姨', v: /grandma|할머니|奶奶|shelley/i, gv: /gacrux|vindemiatrix|erinome/i, pitch: 0.9, fp: 0.85, rate: 0.95, bio: '退休的小学老师，每天跳广场舞，会包很好吃的饺子，刚有了孙女，说话热情直接。' },
-  { id: 'liu', name: '刘叔叔', ko: '류 아저씨', g: 'm', age: '60대 남성', d: '六十多岁的幽默叔叔', v: /grandpa|할아버지|爷爷|rocko/i, gv: /algenib|algieba|rasalgethi/i, pitch: 0.85, fp: 0.5, rate: 0.95, bio: '以前是开火车的，去过全中国，喜欢喝茶、养花、下棋，爱讲年轻时候的故事，很幽默。' },
+  { id: 'yu', av: '雨', c: '#b4476a', name: '小雨', ko: '샤오위', g: 'f', age: '20대 여성', d: '二十多岁的活泼女生', v: /flo|xiaoyi|sandy|xiaoxiao/i, gv: /leda|zephyr|aoede/i, pitch: 1.15, fp: 1.45, rate: 1, bio: '在北京读研究生，养了一只叫豆豆的猫，爱旅行、拍照，好奇心强，常常吐槽自己做饭很难吃。' },
+  { id: 'chen', av: '陈', c: '#2f6fb0', name: '小陈', ko: '샤오천', g: 'm', age: '20대 남성', d: '二十多岁的开朗男生', v: /eddy|yunxi|reed/i, gv: /puck|fenrir|achird/i, pitch: 1.1, fp: 0.8, rate: 1, bio: '在上海的科技公司上班，喜欢骑自行车、打篮球，刚开始学做韩国菜，爱开玩笑。' },
+  { id: 'li', av: '李', c: '#8a5a12', name: '李姐', ko: '리 언니', g: 'f', age: '40대 여성', d: '四十多岁的亲切女同事', v: /ting-?ting|婷婷|xiaoxiao|shelley/i, gv: /sulafat|kore|despina/i, pitch: 1, fp: 1, rate: 1, bio: '在贸易公司工作，有一个上高中的儿子，周末去爬山，很会照顾人，也爱聊大家的生活。' },
+  { id: 'zhang', av: '张', c: '#3f5f7a', name: '张经理', ko: '장 부장', g: 'm', age: '40대 남성', d: '四十多岁的稳重男经理', v: /li-?mu|yunyang|yunjian|reed|eddy/i, gv: /orus|charon|iapetus/i, pitch: 0.95, fp: 0.65, rate: 1, bio: '在深圳做销售经理，常出差，去年开始打高尔夫球，说话实在，喜欢听别人的经验。' },
+  { id: 'wang', av: '王', c: '#a03d2a', name: '王阿姨', ko: '왕 아주머니', g: 'f', age: '60대 여성', d: '六十多岁的热情阿姨', v: /grandma|할머니|奶奶|shelley/i, gv: /gacrux|vindemiatrix|erinome/i, pitch: 0.9, fp: 0.85, rate: 0.95, bio: '退休的小学老师，每天跳广场舞，会包很好吃的饺子，刚有了孙女，说话热情直接。' },
+  { id: 'liu', av: '刘', c: '#2f7550', name: '刘叔叔', ko: '류 아저씨', g: 'm', age: '60대 남성', d: '六十多岁的幽默叔叔', v: /grandpa|할아버지|爷爷|rocko/i, gv: /algenib|algieba|rasalgethi/i, pitch: 0.85, fp: 0.5, rate: 0.95, bio: '以前是开火车的，去过全中国，喜欢喝茶、养花、下棋，爱讲年轻时候的故事，很幽默。' },
 ];
 // 모범 발음: 기기에서 가장 자연스러운 중국 표준어 음성을 먼저 고른다
 const NATIVE = { id: 'me', name: '모범 발음', ko: '', age: '', g: 'f', v: /premium|enhanced|고급|향상|ting-?ting|婷婷|xiaoxiao|google|lilian/i, gv: /aoede|kore|sulafat/i, pitch: 1, fp: 1, rate: 1 };
@@ -216,6 +252,7 @@ const OPENERS = [['你好！今天过得怎么样？', '안녕하세요! 오늘 
 // 준비된 대화에서 보기에 없는 말을 들었을 때의 맞장구
 const REACT = [['是吗？真有意思。', '그래요? 재미있네요.'], ['哦，原来是这样。', '아, 그렇군요.'], ['嗯，我明白了。', '음, 알겠어요.'], ['真的啊？不错不错。', '정말요? 좋네요.']];
 const BRIDGE = [['对了，我们聊点儿别的吧。', '참, 우리 다른 얘기 해요.'], ['说到这儿，我想起一件事。', '말하다 보니 생각나는 게 있어요.'], ['换个话题吧！', '화제를 바꿔 볼까요!']];
+const avatar = (p, s) => `<span class="av${s || ''}" lang="zh-CN" aria-hidden="true" style="background:${p.c}">${p.av}</span>`;
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
 const LES = Core.parseLessons(window.LESSONS_TEXT), CATS = window.CATS;
@@ -224,7 +261,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const dayNo = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 
 /* ── 저장 ── */
-const DEF = { who: 'auto', rate: 0.8, big: false, py: true, tl: true, ko: true, hands: true, fixv: true, cap: 100000, vmap: {}, gmap: {}, eng: 'auto', lv: 0 };
+const DEF = { who: 'auto', rate: 0.8, big: false, py: true, tl: true, ko: true, hands: true, fixv: true, cap: 100000, vmap: {}, gmap: {}, eng: 'auto', lv: 0, goal: 20 };
+const GOALS = [10, 20, 30, 50], STEPS = ['rev', 'les', 'talk', 'tone']; // 하루 목표(문장), 오늘 한 일
 const CAPS = [5000, 20000, 50000, 100000, 200000];
 function norm(o) {
   o = o && typeof o === 'object' && !Array.isArray(o) ? o : {};
@@ -233,6 +271,7 @@ function norm(o) {
   s.cap = CAPS.includes(+s.cap) ? +s.cap : 100000;
   if (o.v !== 2 && s.cap === 20000) s.cap = 100000; // 예전 기본값은 이어지는 대화에 너무 적다(1번만 바꾼다)
   s.eng = s.eng === 'dev' ? 'dev' : 'auto'; s.lv = LEVELS[+s.lv] ? +s.lv : 0;
+  s.goal = GOALS.includes(+s.goal) ? +s.goal : 20;
   if (s.who !== 'auto' && !PERSONAS.some(p => p.id === s.who)) s.who = 'auto';
   for (const k of ['big', 'py', 'tl', 'ko', 'hands', 'fixv']) s[k] = !!s[k];
   delete s.auto; delete s.hide;
@@ -242,10 +281,13 @@ function norm(o) {
   s.gmap = gm;
   const cards = {}, done = {}, days = {};
   for (const [zh, c] of Object.entries(o.cards || {})) if (c && /[\u3400-\u9fff]/.test(zh)) cards[zh] = { ko: String(c.ko || ''), box: Math.min(5, Math.floor(n(c.box))), due: Math.floor(n(c.due)) };
-  for (const l of LES) { const d = (o.done || {})[l.id]; if (d) done[l.id] = { n: n(d.n), best: Math.min(100, n(d.best)) }; }
+  for (const l of LES) { const d = (o.done || {})[l.id]; if (d) done[l.id] = { n: n(d.n), best: Math.min(100, n(d.best)), r: n(d.r), t: n(d.t) }; } // n 따라 말하기, r 뜻만 보고, t 실전 대화 횟수
+  const tone = {}, snd = {}, ac = o.act || {};
+  for (const [k, v] of Object.entries(o.tone || {})) if (/^[1-4][0-4]$/.test(k) && Array.isArray(v)) tone[k] = [n(v[0]), n(v[1])]; // 성조 짝: [맞힘, 전체]
+  for (const [k, v] of Object.entries(o.snd || {})) if (/^(t[0-4]|[a-zü]+-|-[a-zü]+)$/.test(k) && n(v) > 0) snd[k] = n(v); // 다르게 들린 소리: 횟수
   for (const [k, v] of Object.entries(o.days || {})) if (/^\d+$/.test(k)) days[k] = n(v);
   const t = o.tok || {}, g = o.tts || {}, memo = (Array.isArray(o.memo) ? o.memo : []).filter(x => typeof x === 'string' && x).slice(-12).map(x => x.slice(0, 60));
-  return { v: 2, memo, tts: { m: String(g.m || ''), n: n(g.n) }, set: s, cards, done, days, tok: { day: n(t.day), today: n(t.today), in: n(t.in), out: n(t.out) } };
+  return { v: 2, tone, snd, act: { d: n(ac.d), k: (Array.isArray(ac.k) ? ac.k : []).filter(x => STEPS.includes(x)) }, memo, tts: { m: String(g.m || ''), n: n(g.n) }, set: s, cards, done, days, tok: { day: n(t.day), today: n(t.today), in: n(t.in), out: n(t.out) } };
 }
 function load() {
   let raw = null;
@@ -270,6 +312,9 @@ function arm(b) { // 2단계 버튼: 두 번째 클릭이면 true
 function counted() { const d = dayNo(); S.days[d] = (S.days[d] || 0) + 1; save(); head(); }
 function streak() { let d = dayNo(), n = 0; if (!S.days[d]) d--; while (S.days[d]) { n++; d--; } return n; }
 function addCard(zh, ko) { if (!S.cards[zh]) { S.cards[zh] = { ko: ko || '', box: 0, due: dayNo() }; save(); return true; } return false; }
+const did = k => S.act.d === dayNo() && S.act.k.includes(k);
+function mark(k) { if (S.act.d !== dayNo()) S.act = { d: dayNo(), k: [] }; if (!S.act.k.includes(k)) S.act.k.push(k); save(); }
+function noteSnd(L) { for (const x of L) if (x.k) S.snd[x.k] = (S.snd[x.k] || 0) + 1; } // 자주 다르게 들린 소리를 모은다
 const dueList = () => Object.keys(S.cards).filter(z => S.cards[z].due <= dayNo());
 
 /* ── 성조 그림 ── */
@@ -451,6 +496,7 @@ async function soundCheck() {
     set(i, r); if (!r.startsWith('재생됨')) cutTTS();
   }
 }
+const sndName = k => (/^t\d$/.test(k) ? (k[1] === '0' ? '경성' : k[1] + '성') : k.endsWith('-') ? `첫소리 ${k.slice(0, -1)}` : `끝소리 ${k.slice(1)}`);
 const chkHTML = () => (!chk ? '' : `<ol style="padding-left:20px;margin:10px 0">${chk.L.map(x => `<li>${esc(x[0])}: <b>${esc(x[1])}</b></li>`).join('')}</ol><p class="sub">삐 소리만 들리면 무음 모드가 켜진 거예요. 모두 ‘재생됨’인데 아무것도 안 들리면 음량과 블루투스 연결을 확인해 주세요.</p><p class="sub">${esc(chk.info)}</p>`);
 // 아이폰은 화면을 누른 순간에 한 번 소리를 낸 음성합성·플레이어만 나중에도(AI 답을 기다린 뒤에도) 저절로 소리를 낼 수 있다
 document.addEventListener('click', () => {
@@ -481,7 +527,7 @@ function listen(onText, auto, lang) { // onText(후보 배열). auto: 앱이 저
     clearTimeout(quiet); clearTimeout(limit);
     if (r.dead) return; r.dead = true; if (rec === r) rec = null;
     T.hear = '';
-    if (alts.length && !msg) { T.err = ''; onText(alts); } else { T.err = auto ? '' : msg || '잘 들리지 않았어요. 버튼을 누르고 바로 말해 주세요.'; if (msg && !auto) T.typing = true; if (auto) T.quiet = true; paint(); }
+    if (alts.length && !msg) { T.err = ''; onText(alts); } else { T.err = auto ? '' : msg || '잘 들리지 않았어요. 버튼을 누르고 바로 말해 주세요.'; if (msg && !auto) T.typing = true; if (auto) T.quiet = true; if (micOff) T.typing = true; paint(); }
   };
   r.fin = () => fin();
   r.onresult = e => {
@@ -503,20 +549,24 @@ function listen(onText, auto, lang) { // onText(후보 배열). auto: 앱이 저
    흐름: 상대 말 → 모범 발음 → 따라 말하기 → 교정(반복) → 완벽하면 다음. T.next: 음성이 끝난 뒤 할 일 */
 let T = null;
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = { home: svg('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z"/>'), free: svg('<path d="M4 5h16v11H11l-5 4v-4H4Z"/><path d="M8 9.5h8M8 12.5h5"/>'), talk: svg('<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14"/>'), review: svg('<path d="M5 12a7 7 0 0 1 12-5l2 2M19 4v5h-5M19 12a7 7 0 0 1-12 5l-2-2M5 20v-5h5"/>'), set: svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>'), x: svg('<path d="M6 6l12 12M18 6 6 18"/>'), kbd: svg('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/>'), fire: svg('<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.5 2-4.5.5 1.5 1.5 2 2 2C10 8 10.500 5 12 3Z" fill="currentColor"/>') };
+const ring = (v, max, big, small) => `<div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="var(--line)" stroke-width="9"/>${v > 0 ? `<circle cx="50" cy="50" r="43" fill="none" stroke="var(--gold)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(270.2 * Math.min(1, v / max)).toFixed(1)} 271"/>` : ''}</svg><div><b>${big}</b>${small}</div></div>`;
 const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
 function paint() {
   const box = $('#talk');
   document.body.style.overflow = T ? 'hidden' : '';
   if (!T) { box.innerHTML = ''; return; }
+  if (T.kind === 'tone') return paintTone(box);
   const old = $('#typed'), keep = old ? old.value : '', foc = old && document.activeElement === old;
   const g = T.goal, q = T.partner, on = !!rec;
   const guide = T.busy ? '생각하는 중…' : on ? T.hear || '듣고 있어요' : T.next ? '들어 보세요' : T.hidden ? '중국어로 말해 보세요' : g ? '따라 말해 보세요' : T.quiet ? '막히면 ‘뭐라고 하지?’를 눌러 보세요' : '무슨 말이든 해 보세요';
   const talk = T.kind === 'talk';
   box.innerHTML = `<div class="talk" role="dialog" aria-label="${esc(T.title)}">
-    <div class="top"><div class="wrap"><button data-act="quit" aria-label="대화 끝내기">✕</button><b>${talk ? `<span lang="zh-CN">${esc(T.p.name)}</span> · ` : ''}${esc(T.title)}</b><span>${T.n && !T.end ? `${T.i + 1}/${T.n}` : ''}</span></div>${T.n && !T.end ? `<div class="wrap"><div class="bar"><i style="width:${100 * (T.i + 1) / T.n}%"></i></div></div>` : ''}</div>
+    <div class="top"><div class="wrap"><button data-act="quit" aria-label="끝내기">${IC.x}</button><b>${talk ? `<span lang="zh-CN">${esc(T.p.name)}</span> · ` : ''}${esc(T.title)}</b><span>${T.n && !T.end ? `${T.i + 1}/${T.n}` : ''}</span></div>${T.n && !T.end ? `<div class="wrap"><div class="bar"><i style="width:${100 * (T.i + 1) / T.n}%"></i></div></div>` : ''}</div>
     <div class="stage" id="stage"><div class="wrap">${T.end ? endHTML() : `${talk ? logHTML() : ''}
-      ${q && !talk ? `<div class="pt-line"><button class="ic" data-act="partner" aria-label="${esc(T.p.name)} 말 다시 듣기">${SPK}</button><div class="bub">${zhHTML(q.zh)}${S.set.ko && q.ko ? `<p class="ko">${esc(q.ko)}</p>` : ''}</div></div>` : ''}
-      ${g ? `<div class="goal${T.fb && T.fb.good ? ' good' : ''}">${T.hidden ? '' : zhHTML(g.zh, T.marks)}${g.ko && (S.set.ko || T.hidden) ? `<p class="ko">${esc(g.ko)}</p>` : ''}</div>` : ''}
+      ${q && !talk ? `<div class="pt-line">${avatar(T.p, ' s')}<div class="bub">${zhHTML(q.zh)}${S.set.ko && q.ko ? `<p class="ko">${esc(q.ko)}</p>` : ''}</div><button class="ic" data-act="partner" aria-label="${esc(T.p.name)} 말 다시 듣기">${SPK}</button></div>` : ''}
+      ${g ? `<div class="goal${T.fb && T.fb.good ? ' good' : ''}"><p class="lab">${T.fb && T.fb.good ? '✓ 잘했어요' : T.hidden ? '이 뜻을 중국어로' : '내가 할 말'}</p>${T.hidden ? '' : zhHTML(g.zh, T.marks)}${g.ko && (S.set.ko || T.hidden) ? `<p class="ko">${esc(g.ko)}</p>` : ''}</div>` : ''}
       ${talk && T.hints && !g ? T.hints.map((h, i) => `<button class="alt" data-act="hint" data-i="${i}">${zhHTML(h.zh)}<span class="ko">${esc(h.ko)}</span></button>`).join('') : ''}
       ${g && T.alts && !T.fb ? T.alts.map((o, i) => (o === g || o.zh === g.zh ? '' : `<button class="alt" data-act="alt" data-i="${i}"><b>다른 대답</b> · ${esc(o.ko)}</button>`)).join('') : ''}
       ${T.fb ? `<div class="fb${T.fb.good ? ' good' : ''}" role="status"><b>${esc(T.fb.text)}</b>${T.fb.said ? `<br><span>들린 말: <span lang="zh-CN">${esc(T.fb.said)}</span></span>` : ''}${T.fb.bad && T.fb.bad.length ? soundHTML(T.fb.bad) : ''}</div>` : ''}
@@ -524,8 +574,8 @@ function paint() {
     ${T.end ? '' : `<div class="dock"><div class="wrap">
       <div class="hear" id="hear" aria-live="polite">${esc(guide)}</div>
       ${g ? `<div class="tools"><button data-act="hear">${T.hidden ? '정답 듣기' : '다시 듣기'}</button><button data-act="slow">천천히</button><button data-act="skip">${talk ? '대화로' : '넘어가기'}</button></div>` : talk ? `<div class="tools"><button data-act="help" ${T.busy ? 'disabled' : ''}>뭐라고 하지?</button><button data-act="slowp">천천히</button><button data-act="easy" ${T.busy ? 'disabled' : ''}>쉬운 말로</button><button data-act="turn" ${T.busy ? 'disabled' : ''}>다른 얘기</button></div>` : ''}
-      <div class="${talk && !g && !T.script && SR && !on ? 'dual' : ''}"><button class="mic${on ? ' on' : ''}" data-act="mic" ${T.busy ? 'disabled' : ''}>${MIC}${on ? '다 말했어요' : '말하기'}</button>${talk && !g && !T.script && SR && !on ? `<button class="btn" data-act="micko" ${T.busy ? 'disabled' : ''}>한국어로</button>` : ''}</div>
-      ${T.typing || talk ? `<div class="typ"><input type="text" id="typed" lang="zh-CN" autocomplete="off" aria-label="글자로 입력" placeholder="${talk && !g && !T.script ? '글자로 입력 (한국어도 돼요)' : '중국어로 입력'}" enterkeyhint="send"><button class="btn" data-act="send" ${T.busy ? 'disabled' : ''}>보내기</button></div>` : ''}</div></div>`}</div>`;
+      <div class="mrow">${talk && !g && !T.script && SR ? `<button class="side" data-act="micko" aria-label="한국어로 말하기" ${T.busy || on ? 'disabled' : ''}>한국어</button>` : '<span></span>'}<button class="mic${on ? ' on' : ''}" data-act="mic" ${T.busy ? 'disabled' : ''}>${MIC}${on ? '다 말했어요' : '말하기'}</button><button class="side${T.typing ? ' on' : ''}" data-act="kbd" aria-label="글자로 입력" aria-expanded="${!!T.typing}">${IC.kbd}</button></div>
+      ${T.typing ? `<div class="typ"><input type="text" id="typed" lang="zh-CN" autocomplete="off" aria-label="글자로 입력" placeholder="${talk && !g && !T.script ? '한국어도 돼요' : '중국어로 입력'}" enterkeyhint="send"><button class="btn" data-act="send" ${T.busy ? 'disabled' : ''}>보내기</button></div>` : ''}</div></div>`}</div>`;
   const t = $('#typed'); if (t) { t.value = keep; if (foc) t.focus(); }
   if (talk && !g) { const st = $('#stage'); st.scrollTop = st.scrollHeight; return; }
   const last = !T.end && ($('.fb') || $('.goal')); if (last) last.scrollIntoView({ block: 'nearest' }); // 화면이 작으면 내 문장이 먼저 보이게
@@ -536,6 +586,7 @@ const toMic = () => then(() => { if (SR && S.set.hands && !T.typing && !micOff) 
 const model = (zh, done, slow) => say(zh, NATIVE, done, slow);
 function quit() {
   if (T && T.ctl) T.ctl.abort();
+  if (T && T.kind === 'talk' && T.log.filter(m => m.me).length >= 3) { mark('talk'); if (T.les) stage(T.les, 't'); }
   if (T && T.kind === 'talk') { const n = T.log.filter(m => m.me).length, k = T.log.filter(m => m.card).length; if (n) toast(`${n}번 말했어요.${k ? ` 고친 표현 ${k}개는 복습에 담았어요.` : ''}`); }
   T = null; stopRec(); hush(); paint(); render(); }
 
@@ -551,6 +602,7 @@ function heard(alts, typed) {
   if (r.score < 60 && T.kind === 'scene') return suggest(alts[0]);
   correct(r);
 }
+function stage(id, k) { const d = S.done[id] = Object.assign({ n: 0, best: 0, r: 0, t: 0 }, S.done[id]); d[k]++; save(); return d; }
 function perfect(text) {
   T.fb = { good: true, text };
   if (T.tries) addCard(T.goal.zh, T.goal.ko); else T.clean++;
@@ -560,7 +612,8 @@ function perfect(text) {
 const soundHTML = L => `<ul class="snd">${L.slice(0, 4).map(x => `<li><b class="zc" lang="zh-CN">${esc(x.c)}</b> ${esc(x.p)} — ${x.kind === 'miss' ? '안 들렸어요' : `<span lang="zh-CN">${esc(x.hc)}</span> ${esc(x.hp)}로 들렸어요${x.tip ? `<br><span class="sub">${esc(x.tip)}</span>` : ''}`}</li>`).join('')}</ul>`;
 function correct(r) { // 틀린 부분만 천천히 → 문장 전체 → 다시 말하기
   const w = Core.weak(T.goal.zh, r.marks), g = T.goal.zh;
-  T.fb = { said: r.said, bad: Core.diff(g, r.said), text: (w ? `“${w}” 부분을 고쳐 볼까요?` : '거의 다 됐어요. 군더더기 없이 문장만 말해 보세요.') + (T.tries >= 3 ? ' 어려우면 넘어가도 돼요.' : '') };
+  const bad = Core.diff(g, r.said); if (T.tries === 1) { noteSnd(bad); save(); }
+  T.fb = { said: r.said, bad, text: (w ? `“${w}” 부분을 고쳐 볼까요?` : '거의 다 됐어요. 군더더기 없이 문장만 말해 보세요.') + (T.tries >= 3 ? ' 어려우면 넘어가도 돼요.' : '') };
   if (w && w !== g) { const go = then(() => { model(g, toMic()); paint(); }); model(w, go, true); } else model(g, toMic(), true);
   paint();
 }
@@ -602,9 +655,9 @@ function skip() {
 
 /* ── 장면 대화 ── 주고받기 10번. 앞부분 5번 → 내가 고른 대답에 따라 a/b 3번 → 마무리 2번.
    보기에 없는 말을 했고 AI 가 알맞다고 하면(T.live) 그 뒤로는 AI 가 내 말에 맞춰 이어 간다. 연결이 안 되면 준비된 대화로 돌아온다. */
-function startScene(id) {
+function startScene(id, recall) { // recall: 모범 발음 없이 뜻만 보고 먼저 말한다
   const l = LES.find(x => x.id === id);
-  T = { kind: 'scene', l, title: l.title, p: personaFor(l.who), i: -1, n: l.turns.length + l.a.length + l.end.length, clean: 0, said: 0, log: [], path: [...l.turns, ...l.a, ...l.end] };
+  T = { kind: 'scene', l, recall: !!recall, title: l.title, p: personaFor(l.who), i: -1, n: l.turns.length + l.a.length + l.end.length, clean: 0, said: 0, log: [], path: [...l.turns, ...l.a, ...l.end] };
   vReady(T.p, l.id);
   T.done = () => {
     const g = T.goal; T.log.push({ zh: T.partner.zh }, { me: 1, zh: g.zh });
@@ -616,8 +669,7 @@ function startScene(id) {
 }
 async function nextTurn() {
   if (++T.i >= T.n) {
-    const d = S.done[T.l.id] || { n: 0, best: 0 };
-    S.done[T.l.id] = { n: d.n + 1, best: Math.max(d.best, Math.round(100 * T.clean / T.n)) };
+    const d = stage(T.l.id, T.recall ? 'r' : 'n'); d.best = Math.max(d.best, Math.round(100 * T.clean / T.n)); mark('les');
     save(); T.end = true; return paint();
   }
   let t = T.follow; T.follow = null;
@@ -627,8 +679,8 @@ async function nextTurn() {
     if (!t) { T.live = false; const k = T.l.turns.length; if (T.i >= k && T.i < T.n - T.l.end.length) T.i = T.n - T.l.end.length; } // 갈림길 뒤는 건너뛰고 마무리로
   }
   t = t || T.path[T.i];
-  T.partner = { zh: t.zh, ko: t.ko }; T.alts = t.opts; setGoal(t.opts[0]);
-  const go = then(() => { model(T.goal.zh, toMic()); paint(); }); // 상대 말 → 내 문장 모범 발음 → 마이크
+  T.partner = { zh: t.zh, ko: t.ko }; T.alts = t.opts; setGoal(t.opts[0], T.recall);
+  const go = T.recall ? toMic() : then(() => { model(T.goal.zh, toMic()); paint(); }); // 상대 말 → 내 문장 모범 발음 → 마이크
   paint(); say(t.zh, T.p, go);
 }
 async function followAI() { // 내 대답에 맞춘 상대의 다음 말 + 내가 할 수 있는 대답 2개
@@ -644,31 +696,64 @@ async function followAI() { // 내 대답에 맞춘 상대의 다음 말 + 내�
 第六行：韩语翻译`, buildMsgs(T.log), 250);
   return r.text ? Core.parseNext(r.text) : null;
 }
+const fin = (title, sub, btns) => `<div class="fin c">${ring(T.clean, T.n, T.clean, `/ ${T.n}`)}<h2>${title}</h2>${sub}${btns}</div>`;
+const nextLes = l => LES[(LES.indexOf(l) + 1) % LES.length];
 function endHTML() {
-  if (T.kind === 'review') return `<div class="fin"><h2>복습 끝</h2><p>${T.n}문장 중 ${T.clean}문장을 한 번에 말했어요.</p><button class="btn pri big" data-act="quit">닫기</button></div>`;
-  const nx = LES[(LES.indexOf(T.l) + 1) % LES.length];
-  return `<div class="fin"><h2>대화 끝</h2><p>${T.n}문장 중 ${T.clean}문장을 한 번에 말했어요.${T.clean < T.n ? ' 나머지는 복습에 담았어요.' : ''}</p>
-    <p class="sub"><b lang="zh-CN">${esc(T.l.pat)}</b> — ${esc(T.l.patDesc)}</p>
-    <button class="btn pri big" data-act="scene" data-i="${nx.id}">다음 대화: ${esc(nx.title)}</button><button class="btn big" data-act="quit">닫기</button></div>`;
+  const close = '<button class="btn big" data-act="quit">닫기</button>', done = `<p>${T.n}문장 중 ${T.clean}문장을 한 번에 말했어요.${T.kind === 'scene' && T.clean < T.n ? ' 나머지는 복습에 담았어요.' : ''}</p>`;
+  if (T.kind === 'review') return fin(T.title + ' 끝', done, close);
+  const l = T.l, nx = nextLes(l);
+  return fin(T.recall ? '뜻만 보고 말하기 끝' : '따라 말하기 끝', `${done}<p class="sub"><b lang="zh-CN">${esc(l.pat)}</b> — ${esc(l.patDesc)}</p>`,
+    (T.recall ? `<button class="btn pri big" data-act="real" data-i="${l.id}">이제 실전 대화로</button><button class="btn big" data-act="les" data-i="${nx.id}">다음 대화: ${esc(nx.title)}</button>` : `<button class="btn pri big" data-act="recall" data-i="${l.id}">이제 뜻만 보고 말하기</button>`) + close);
 }
 
+/* ── 성조 듣기 ── 여러 사람의 목소리로 두 글자 낱말을 듣고 성조를 고른다(토큰 0). 자주 틀린 성조 짝이 더 자주 나온다 */
+const TONES = [[1, '1성'], [2, '2성'], [3, '3성'], [4, '4성'], [0, '경성']], pairOf = w => Core.py(w).map(o => o.t).join('');
+function startTone() {
+  const L = window.TONE_WORDS.map(w => { const s = S.tone[pairOf(w[0])]; return { w, k: Math.random() ** (1 / (s ? 1 + 4 * (1 - s[0] / s[1]) : 2)) }; }).sort((a, b) => b.k - a.k).slice(0, 10).map(x => x.w);
+  T = { kind: 'tone', title: '성조 듣기', q: L, i: -1, n: L.length, clean: 0, miss: {} };
+  if (VO && S.set.eng !== 'dev' && engine() !== 'g') for (const p of PERSONAS) if (VO.p[p.id + '/tone']) vLoad(p.id + '/tone');
+  nextTone();
+}
+function nextTone() {
+  if (++T.i >= T.n) { T.end = true; mark('tone'); hush(); return paint(); }
+  T.w = T.q[T.i]; T.tones = Core.py(T.w[0]).map(o => o.t); T.sel = []; T.p = pickOne(PERSONAS.filter(p => p !== T.p)); T.right = null; paint(); say(T.w[0], T.p);
+}
+// 3성+3성은 앞 글자가 2성으로 소리 나므로 2성도 맞게 본다
+const toneOk = (i, t) => t === T.tones[i] || (!i && t === 2 && T.tones[0] === 3 && T.tones[1] === 3);
+function pickTone(i, t) {
+  if (T.right !== null) return; T.sel[i] = t;
+  if (T.sel[0] === undefined || T.sel[1] === undefined) return paint();
+  T.right = toneOk(0, T.sel[0]) && toneOk(1, T.sel[1]); const k = T.tones.join(''), s = S.tone[k] = S.tone[k] || [0, 0];
+  s[1]++; if (T.right) { s[0]++; T.clean++; } else T.miss[k] = T.w[0]; save(); paint(); say(T.w[0], T.p, null, !T.right);
+}
+function paintTone(box) {
+  const ans = T.right !== null && !T.end, miss = Object.values(T.miss);
+  box.innerHTML = `<div class="talk" role="dialog" aria-label="성조 듣기"><div class="top"><div class="wrap"><button data-act="quit" aria-label="끝내기">${IC.x}</button><b>성조 듣기</b><span>${T.end ? '' : `${T.i + 1}/${T.n}`}</span></div>${T.end ? '' : `<div class="wrap"><div class="bar"><i style="width:${100 * (T.i + 1) / T.n}%"></i></div></div>`}</div>
+    <div class="stage" id="stage"><div class="wrap">${T.end ? fin('성조 듣기 끝', `<p>${T.n}개 중 ${T.clean}개를 맞혔어요.</p>${miss.length ? `<h2>다시 들어 볼 낱말</h2><div class="words">${miss.map(w => wordHTML(w, (window.TONE_WORDS.find(x => x[0] === w) || [])[1])).join('')}</div>` : ''}`, '<button class="btn pri big" data-act="tone">10개 더 듣기</button><button class="btn big" data-act="quit">닫기</button>') : `
+      <button class="play" data-act="tplay" aria-label="낱말 듣기">${SPK}</button>
+      <div class="tq" role="status">${ans ? `<p><b>${T.right ? '✓ 맞았어요' : '아쉬워요. 천천히 다시 들어 보세요'}</b></p>${zhHTML(T.w[0])}<p class="ko">${esc(T.w[1])}</p>${T.tones.join('') === '33' ? '<p class="sub">3성이 이어지면 앞 글자는 2성처럼 소리 나요.</p>' : ''}` : '<p class="sub">듣고 두 글자의 성조를 골라 보세요.</p>'}</div>
+      ${[0, 1].map(i => `<h2>${i ? '둘째' : '첫째'} 글자</h2><div class="tg">${TONES.filter(x => i || x[0]).map(x => `<button data-act="tpick" data-i="${i}${x[0]}" class="${ans ? (toneOk(i, x[0]) && (x[0] === T.tones[i] || T.sel[i] === x[0]) ? 'y' : T.sel[i] === x[0] ? 'n' : '') : T.sel[i] === x[0] ? 'on' : ''}" ${ans ? 'disabled' : ''} aria-pressed="${T.sel[i] === x[0]}">${tone(x[0])}${x[1]}</button>`).join('')}</div>`).join('')}`}</div></div>
+    ${T.end ? '' : `<div class="dock"><div class="wrap"><div class="tools"><button data-act="tplay">다시 듣기</button><button data-act="tslow">천천히</button><button data-act="tother">다른 목소리</button></div><button class="mic" data-act="tnext" ${ans ? '' : 'disabled'}>다음</button></div></div>`}</div>`;
+}
+const wordHTML = (zh, ko) => `<button class="word" data-act="word" data-i="${esc(zh)}">${zhHTML(zh)}${esc(ko || '')}</button>`;
+
 /* ── 복습 ── */
-function startReview() {
-  const q = dueList().slice(0, 15);
+function startReview(list, title) { // list: 자주 다르게 들린 소리 연습 [{zh,ko}]
+  const q = list ? list.map(o => o.zh) : dueList().slice(0, 15), kos = list ? Object.fromEntries(list.map(o => [o.zh, o.ko])) : null;
   if (!q.length) return;
-  T = { kind: 'review', title: '복습', p: personaFor('li'), q, i: -1, n: q.length, clean: 0, said: 0 };
+  T = { kind: 'review', title: title || '복습', kos, p: personaFor('li'), q, i: -1, n: q.length, clean: 0, said: 0 };
   T.done = () => {
-    const c = S.cards[T.goal.zh];
+    const c = !kos && S.cards[T.goal.zh];
     if (c) { c.box = Core.nextBox(c.box, !T.tries); c.due = dayNo() + Math.max(1, Core.GAP[c.box]); }
     save(); nextReview();
   };
   nextReview();
 }
 function nextReview() {
-  if (++T.i >= T.n) { T.end = true; return paint(); }
-  const zh = T.q[T.i], ko = (S.cards[zh] || {}).ko;
-  setGoal({ zh, ko }, !!ko); // 뜻이 있으면 뜻만 보고 먼저 말해 본다
-  if (!ko) model(zh, toMic());
+  if (++T.i >= T.n) { T.end = true; if (!T.kos) mark('rev'); return paint(); }
+  const zh = T.q[T.i], ko = T.kos ? T.kos[zh] : (S.cards[zh] || {}).ko, recall = !!ko && !T.kos;
+  setGoal({ zh, ko }, recall); // 뜻이 있으면 뜻만 보고 먼저 말해 본다
+  if (!recall) model(zh, toMic());
   paint();
 }
 
@@ -743,8 +828,8 @@ async function askTalk(note) {
   return (a.text && Core.parseTalk(a.text)) || { fail: a.fail || '이번 말에는 답을 받지 못했어요. 다르게 말해 보세요.' };
 }
 function startTalk(x) {
-  const any = !x || !x[0], t = any ? pickOne(TALKS) : x, p = PERSONAS.find(q => q.id === fWho) || pickOne(PERSONAS);
-  T = { kind: 'talk', title: any ? '이야기 나누기' : t[1], topic: t[0], x: t, p, seed: pickOne(EVENTS), log: [], seen: [], clean: 0, said: 0, script: !aiReady() };
+  const any = !x || !x[0], t = any ? pickOne(TALKS) : x, p = PERSONAS.find(q => q.id === ((x && x[4]) || fWho)) || pickOne(PERSONAS);
+  T = { kind: 'talk', title: any ? '이야기 나누기' : t[1], topic: t[0], x: t, p, seed: pickOne(EVENTS), log: [], seen: [], clean: 0, said: 0, script: !aiReady(), les: x && x[4] ? x[3] : '', typing: !SR || micOff };
   T.done = backToTalk;
   if (T.script) { const l = LES.find(q => q.id === t[3]) || pickOne(LES.filter(q => !t[2] || q.cat === t[2])); scLoad(l); return scNext(); }
   lead(`（对方来了。你先开口：打个招呼，然后${any ? '从今天的小事说起' : '自然地说到这个话题'}。）`, true);
@@ -777,13 +862,14 @@ async function sendTalk(text, alts, typed) {
   if (T.script) { counted(); T.log.push(mine); return scReply(mine, alts || [text], typed); }
   T.log.push(mine); T.hints = null;
   const r = await askTalk(); if (T !== me) return;
-  if (r.fail) { T.log.pop(); T.err = r.fail; paint(); const f = $('#typed'); if (f && !f.value) f.value = text; return; }
+  if (r.fail) { T.log.pop(); T.err = r.fail; T.typing = true; paint(); const f = $('#typed'); if (f && !f.value) f.value = text; return; }
   counted();
   const han = Core.isHan(text) && !/[가-힣]/.test(text), mean = han && r.mean && Core.compare(r.mean, text).score >= 50 ? r.mean : text;
   Object.assign(mine, { fb: 1, why: r.why, snd: han && !typed ? Core.diff(mean, text) : null });
   if (r.fix && (!han || Core.compare(r.fix, mean).score < 100)) { Object.assign(mine, { fix: r.fix, fixKo: r.fixKo, to: { zh: r.fix, ko: r.fixKo }, card: 1 }); addCard(r.fix, r.fixKo); }
   else if (mine.snd && mine.snd.length) Object.assign(mine, { to: { zh: mean, ko: '' }, marks: Core.compare(mean, text).marks });
   if (r.memo && !S.memo.includes(r.memo)) { S.memo = [...S.memo, r.memo.slice(0, 60)].slice(-12); save(); }
+  if (mine.snd) { noteSnd(mine.snd); save(); }
   after(mine, () => partnerSays({ zh: r.zh, ko: r.ko }));
 }
 /* 준비된 대화로 이어 가기(토큰 0) */
@@ -805,6 +891,7 @@ function scReply(mine, alts, typed) {
     const same = r.score >= 70; // 같은 문장을 말하려 한 것으로 본다. 더 다르면 발음이 아니라 표현의 차이다
     Object.assign(mine, { fb: 1, why: '', snd: typed || !same ? null : Core.diff(o.zh, r.said) });
     if (!Core.perfect(r)) { Object.assign(mine, { fix: o.zh, fixKo: o.ko, to: { zh: o.zh, ko: o.ko }, marks: same ? r.marks : null, card: 1 }); addCard(o.zh, o.ko); }
+    if (mine.snd) { noteSnd(mine.snd); save(); }
     if (fork) T.path = [...T.path, ...(r.k ? T.sc.b : T.sc.a)];
     return after(mine, () => scNext(o.rzh ? [o.rzh, o.rko] : null));
   }
@@ -826,39 +913,70 @@ function logHTML() {
     const i = T.log.indexOf(m);
     if (m.note) return '';
     if (m.sc) return `<p class="sc"><span>${esc(m.sc)}</span></p>`;
-    if (!m.me) return `<div class="pt-line"><button class="ic" data-act="line" data-i="${i}" aria-label="${esc(T.p.name)} 말 다시 듣기">${SPK}</button><div class="bub">${zhHTML(m.zh)}${S.set.ko && m.ko ? `<p class="ko">${esc(m.ko)}</p>` : ''}</div></div>`;
-    return `<div class="mine"><div class="bub me">${/[\u3400-\u9fff]/.test(m.zh) ? zhHTML(m.zh) : esc(m.zh)}</div>${fbHTML(m, i)}</div>`;
+    if (!m.me) return `<div class="pt-line">${avatar(T.p, ' s')}<div class="bub">${zhHTML(m.zh)}${S.set.ko && m.ko ? `<p class="ko">${esc(m.ko)}</p>` : ''}</div><button class="ic" data-act="line" data-i="${i}" aria-label="${esc(T.p.name)} 말 다시 듣기">${SPK}</button></div>`;
+    return `<div class="mine"><div class="bub">${/[\u3400-\u9fff]/.test(m.zh) ? zhHTML(m.zh) : esc(m.zh)}</div>${fbHTML(m, i)}</div>`;
   }).join('');
 }
 
 /* ── 탭 ── */
-const TABS = [['free', '대화'], ['talk', '문장 연습'], ['review', '복습'], ['set', '설정']];
-let tab = 'free', cat = '', shown = '', fWho = '';
-function head() { const n = S.days[dayNo()] || 0, k = streak(); $('#cnt').textContent = `오늘 ${n}문장${k > 1 ? ` · ${k}일째` : ''}`; }
+const TABS = [['home', '오늘'], ['free', '대화'], ['talk', '학습'], ['review', '복습'], ['set', '설정']];
+let tab = 'home', cat = '', les = '', shown = '', fWho = '';
+function head() { const k = streak(); $('#ttl').textContent = tab === 'home' ? (h => (h < 5 || h >= 18 ? '晚上好' : h < 11 ? '早上好' : h < 13 ? '中午好' : '下午好'))(new Date().getHours()) : TABS.find(t => t[0] === tab)[1]; $('#ttl').lang = tab === 'home' ? 'zh-CN' : 'ko'; $('#cnt').innerHTML = `${IC.fire}${k ? `${k}일 연속` : '오늘 시작'}`; }
+// 다음에 할 공부: 아직 안 한 첫 단계. 모두 끝냈으면 가장 덜 한 대화
+const STAGE = [['n', 'scene', '따라 말하기', '모범 발음을 듣고 한 문장씩'], ['r', 'recall', '뜻만 보고 말하기', '글자 없이 떠올려 말하기'], ['t', 'real', '실전 대화', '같은 상황에서 자유롭게']];
+function nextStudy() {
+  for (const l of LES) for (const s of STAGE.slice(0, 2)) if (!(S.done[l.id] || {})[s[0]]) return [l, s];
+  return [LES.slice().sort((a, b) => S.done[a.id].r - S.done[b.id].r)[0], STAGE[1]];
+}
+// 문형의 예문: 문형 조각이 순서대로 든 대답
+function patEx(l) { const all = [...l.turns, ...l.a, ...l.b, ...l.end].flatMap(t => [...t.opts, t]); if (l.ex) return all.find(o => o.zh === l.ex); const k = l.pat.split('/')[0].match(/[\u3400-\u9fff]+/g) || []; return all.find(o => { let i = 0; return k.length && k.every(x => { const j = o.zh.indexOf(x, i); i = j + x.length; return j >= 0; }); }); }
 const personaOpts = (sel, first) => `<option value="${first[0]}">${first[1]}</option>` + PERSONAS.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${p.name} (${p.ko}) · ${p.age}</option>`).join('');
 const VIEW = {
+  home() {
+    const n = S.days[dayNo()] || 0, due = dueList().length, [l, s] = nextStudy(), d0 = dayNo(), wd = (new Date().getDay() + 6) % 7;
+    const L = [
+      due || did('rev') ? ['rev', 'review', '', due ? `복습 ${Math.min(due, 15)}문장` : '복습 완료', due ? '잊기 전에 한 번 더 말해요' : '내일 다시 확인해요', '3분', !due] : null,
+      ['les', s[1], l.id, l.title, `${s[2]} · ${s[3]}`, '5분'],
+      ['tone', 'tone', '', '성조 듣기 10개', '여러 사람의 목소리로 귀 훈련', '2분'],
+      ['talk', 'any', '', '자유 대화', '상대가 먼저 말을 걸어요', '5분'],
+    ].filter(Boolean), go = L.find(x => !did(x[0]) && !x[6]) || L.find(x => x[0] === 'talk');
+    return `<div class="card goalc">${ring(n, S.set.goal, n, `/ ${S.set.goal}문장`)}<div><b>${n >= S.set.goal ? '오늘 목표를 이뤘어요!' : n ? `목표까지 ${S.set.goal - n}문장` : '오늘 첫 문장을 말해 볼까요?'}</b>
+      <div class="week">${[...'월화수목금토일'].map((x, i) => `<span>${x}<i class="${S.days[d0 - wd + i] ? 'on' : ''}${i === wd ? ' now' : ''}"></i></span>`).join('')}</div></div></div>
+      <button class="btn pri big start" data-act="${go[1]}" data-i="${go[2]}">${did(go[0]) ? '더 이야기하기' : `${esc(go[3])} 시작`}</button>
+      <h2>오늘의 학습</h2><ol class="card steps">${L.map((x, i) => { const ok = did(x[0]) && (x[0] !== 'rev' || !due); return `<li class="${ok ? 'ok' : ''}"><button data-act="${x[1]}" data-i="${x[2]}" ${x[6] ? 'disabled' : ''}><span class="no">${ok ? '✓' : i + 1}</span><span><b>${esc(x[3])}</b><small>${esc(x[4])}</small></span><span class="t">약 ${x[5]}</span></button></li>`; }).join('')}</ol>`;
+  },
   talk() {
-    const c = CATS.find(x => x[0] === cat), of = k => LES.filter(l => l.cat === k);
-    if (!c) return `<h2>따라 말하며 문장 익히기</h2><div class="cats">${CATS.map((x, i) => { const L = of(x[0]), n = L.filter(l => S.done[l.id]).length; return `<button class="bub cat${i % 2 ? ' me' : ''}" data-act="cat" data-i="${x[0]}"><i lang="zh-CN">${x[2]}</i><b>${x[1]}</b><span>${n ? `${L.length}개 중 ${n}개 완료` : `대화 ${L.length}개`}</span></button>`; }).join('')}</div>`;
-    return `<div class="hd2"><button class="btn" data-act="cat" data-i="" aria-label="주제 고르기로 돌아가기">‹ 주제</button><h2>${c[1]}</h2></div><div class="talks">${of(cat).map((l, i) => `<button class="bub les${i % 2 ? ' me' : ''}" data-act="scene" data-i="${l.id}"><b>${esc(l.title)}</b>${S.done[l.id] ? ' <span class="done">✓ 완료</span>' : ''}<small>${esc(l.scene)}</small></button>`).join('')}</div>`;
+    const c = CATS.find(x => x[0] === cat), of = k => LES.filter(l => l.cat === k), l = LES.find(x => x.id === les), dn = l => STAGE.filter(s => (S.done[l.id] || {})[s[0]]).length;
+    if (l) {
+      const d = S.done[l.id] || {}, ex = patEx(l), nx = STAGE.findIndex(s => !d[s[0]]);
+      return `<div class="hd2"><button class="btn" data-act="les" data-i="" aria-label="목록으로 돌아가기">‹</button><h2>${esc(l.title)}</h2></div>
+        <div class="card row">${avatar(personaFor(l.who))}<span style="flex:1;min-width:0">${esc(l.scene)}<br><span class="sub">상대: ${esc(personaFor(l.who).ko)}</span></span></div>
+        <h2>오늘의 문형</h2><div class="card"><p class="pat hz" lang="zh-CN">${esc(l.pat)}</p><p>${esc(l.patDesc)}</p>${ex ? `<button class="alt" data-act="ex" data-i="${esc(ex.zh)}">${zhHTML(ex.zh)}<span class="ko">${esc(ex.ko)}</span></button>` : ''}</div>
+        <h2>핵심 단어 <span class="sub">누르면 들려요</span></h2><div class="words">${l.words.map(w => wordHTML(w[0], w[1])).join('')}</div>
+        <h2>3단계로 익히기</h2><ol class="card steps">${STAGE.map((s, i) => `<li class="${d[s[0]] ? 'ok' : ''}"><button data-act="${s[1]}" data-i="${l.id}"><span class="no">${d[s[0]] ? '✓' : i + 1}</span><span><b>${s[2]}</b><small>${s[3]}</small></span><span class="t">${d[s[0]] ? `${d[s[0]]}번` : ''}</span></button></li>`).join('')}</ol>
+        <button class="btn pri big" data-act="${STAGE[Math.max(0, nx)][1]}" data-i="${l.id}">${STAGE[Math.max(0, nx)][2]} 시작</button>`;
+    }
+    if (!c) return `<button class="card wide" data-act="tone"><span class="tic">${tone(2)}</span><span><b>성조 듣기 훈련</b><small>6명의 목소리로 두 글자 성조 구별하기</small></span><span class="sub">›</span></button>
+      <h2>주제별 대화</h2><div class="cats">${CATS.map(x => { const L = of(x[0]), n = L.reduce((s, l) => s + dn(l), 0); return `<button class="cat" data-act="cat" data-i="${x[0]}"><i lang="zh-CN">${x[2]}</i><b>${x[1]}</b><span>대화 ${L.length}개 · ${Math.round(100 * n / (3 * L.length))}%</span><div class="bar"><i style="width:${100 * n / (3 * L.length)}%"></i></div></button>`; }).join('')}</div>`;
+    return `<div class="hd2"><button class="btn" data-act="cat" data-i="" aria-label="주제 고르기로 돌아가기">‹</button><h2>${c[1]}</h2></div><div class="talks">${of(cat).map(l => `<button class="les" data-act="les" data-i="${l.id}">${avatar(personaFor(l.who))}<span><b>${esc(l.title)}</b>${dn(l) === 3 ? '<span class="tag">✓ 완료</span>' : dn(l) ? `<span class="tag g">${dn(l)}/3단계</span>` : ''}<small>${esc(l.scene)}</small></span></button>`).join('')}</div>`;
   },
   free() {
     const k = apiKey(), chips = (L, n) => `<div class="wrapchips">${L.map((x, i) => `<button class="chip" data-act="topic" data-i="${n}${i}">${x[1]}</button>`).join('')}</div>`;
-    return `<h2>누구와 이야기할까요?</h2><select id="fwho" aria-label="대화 상대">${personaOpts(fWho, ['', '매번 다른 사람'])}</select>
-    <button class="btn pri start" data-act="any">바로 대화하기</button><p class="sub" style="margin-top:8px">상대가 먼저 말을 걸고 이야기를 이끌어요. 아무 말이나 편하게 대답하세요.</p>
-    ${aiReady() ? '' : '<p class="card">지금은 준비된 대화로 이어 가요. 무슨 말을 해도 알아듣고 답하는 대화는 아래에서 AI를 연결하면 됩니다.</p>'}
+    return `<h2 style="margin-top:8px">누구와 이야기할까요?</h2><div class="who">${[{ id: '', av: '?', c: '#5b6270', ko: '아무나', age: '매번 다르게' }, ...PERSONAS].map(p => `<button data-act="who" data-i="${p.id}" class="${p.id === fWho ? 'on' : ''}" aria-pressed="${p.id === fWho}">${avatar(p)}<b>${p.ko}</b>${p.age}</button>`).join('')}</div>
+    <button class="btn pri big" data-act="any">바로 대화하기</button><p class="sub" style="margin-top:8px">상대가 먼저 말을 걸고 이야기를 이끌어요. 편하게 대답하세요.${aiReady() ? '' : ' 지금은 준비된 대화로 이어 가요.'}</p>
     <h2>이야깃거리</h2>${chips(TALKS, 't')}<h2>역할극</h2>${chips(ROLES, 'r')}
     ${aiReady() ? '<h2>직접 정하기</h2><div class="typ"><input type="text" id="mytopic" maxlength="60" aria-label="하고 싶은 이야기" placeholder="예: 손자 돌잔치 초대하기"><button class="btn" data-act="mytopic">시작</button></div>' : ''}
-    ${CL.sample ? '<p class="sub" style="margin-top:18px">내 클로드에 연결돼 있어요. API 키가 필요 없고, 클로드 구독 사용량을 써요.</p>' : `<details class="card" style="margin-top:18px"${k ? '' : ' open'}><summary>AI 연결 ${k ? '✓' : ''}</summary>${k ? `<p>API 키가 이 기기에 저장돼 있어요. 오늘 ${tokToday().toLocaleString()} / ${S.set.cap.toLocaleString()} 토큰</p><button class="btn" data-act="keydel">키 지우기</button>`
+    ${CL.sample ? '<p class="sub" style="margin-top:18px">내 클로드에 연결돼 있어요. API 키가 필요 없고, 클로드 구독 사용량을 써요.</p>' : `<details class="card" id="ai" style="margin-top:22px"><summary>${k ? 'AI 연결됨 ✓' : 'AI 연결하면 무슨 말이든 알아들어요'}</summary>${k ? `<p>API 키가 이 기기에 저장돼 있어요. 오늘 ${tokToday().toLocaleString()} / ${S.set.cap.toLocaleString()} 토큰</p><button class="btn" data-act="keydel">키 지우기</button>`
       : `<p>Claude API 키를 넣으면 클로드가 상대가 되어 대화해요. 요금은 Claude 앱 구독과 별도예요.</p><label class="f"><span>API 키 (sk-ant-…)</span><input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn pri" data-act="keysave">키 저장</button>`}
       <p class="sub" style="margin-top:10px">키는 이 브라우저에만 저장하고 백업에는 넣지 않아요. 이 앱 전용 키를 만들고 콘솔에서 월 지출 한도를 낮게 정해 두세요.</p></details>`}`;
   },
   review() {
-    const all = Object.keys(S.cards), due = dueList().length;
-    return `<h2>오늘 복습 ${due}문장</h2><button class="btn pri" style="width:100%;min-height:54px" data-act="review" ${due ? '' : 'disabled'}>${due ? `복습 시작${due > 15 ? ' (15문장씩)' : ''}` : '오늘 복습은 없어요'}</button>
-    <details class="card"><summary>내 연습 문장 가져오기</summary><p>Claude와 연습한 대화를 붙여넣으면 중국어 문장과 뜻만 골라 복습 카드로 만들어요. 병음·성조는 앱이 다시 붙여요.</p>
-    <textarea id="paste" aria-label="연습 문장 붙여넣기" placeholder="我想喝咖啡。&#10;커피 마시고 싶어요."></textarea><button class="btn pri" style="margin-top:8px" data-act="paste">문장 담기</button></details>
-    <h2>담은 문장 ${all.length}개</h2>${all.length ? all.slice().reverse().slice(0, 100).map(z => `<div class="card">${zhHTML(z)}${S.cards[z].ko ? `<p class="ko">${esc(S.cards[z].ko)}</p>` : ''}<div class="row"><button class="lnk" data-act="cardsay" data-z="${esc(z)}">듣기</button><button class="btn" data-act="carddel" data-z="${esc(z)}">지우기</button></div></div>`).join('') : '<p class="sub">한 번에 말하지 못했거나 넘어간 문장이 여기에 모여요.</p>'}${all.length > 100 ? '<p class="sub">최근 100개만 보여요.</p>' : ''}`;
+    const all = Object.keys(S.cards), due = dueList().length, W = Object.entries(S.snd).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    return `<div class="card"><b>${due ? `오늘 복습할 문장 ${due}개` : '오늘 복습은 없어요'}</b><p class="sub">${due ? '뜻을 보고 먼저 말해 보세요. 맞히면 간격이 점점 길어져요.' : all.length ? '간격에 맞춰 다시 나와요.' : '한 번에 말하지 못한 문장이 자동으로 모여요.'}</p>${due ? `<button class="btn pri big" data-act="review">복습 시작${due > 15 ? ' (15문장씩)' : ''}</button>` : ''}</div>
+    ${W.length ? `<h2>자주 다르게 들린 소리</h2><ul class="card steps">${W.map(([k, n]) => `<li><button data-act="weak" data-i="${esc(k)}"><span class="no">${esc(k[0] === 't' && /\d/.test(k) ? k[1] === '0' ? '경' : k[1] : k.replace('-', ''))}</span><span><b>${esc(sndName(k))}</b><small>${esc(Core.sndTip(k))}</small></span><span class="t">${n}번 ›</span></button></li>`).join('')}</ul><p class="sub">누르면 그 소리가 든 문장을 연습해요. 음성인식이 알아들은 글자로 짐작한 것이에요.</p>` : ''}
+    ${all.length ? `<h2>담은 문장 ${all.length}개</h2>${all.slice().reverse().slice(0, 100).map(z => `<div class="card">${zhHTML(z)}${S.cards[z].ko ? `<p class="ko">${esc(S.cards[z].ko)}</p>` : ''}<div class="row" style="justify-content:space-between"><button class="lnk" data-act="cardsay" data-z="${esc(z)}">듣기</button><button class="lnk" style="color:var(--sub)" data-act="carddel" data-z="${esc(z)}">지우기</button></div></div>`).join('')}` : ''}${all.length > 100 ? '<p class="sub">최근 100개만 보여요.</p>' : ''}
+    <details class="card" style="margin-top:18px"><summary>내 연습 문장 가져오기</summary><p>Claude와 연습한 대화를 붙여넣으면 중국어 문장과 뜻만 골라 복습 카드로 만들어요. 병음·성조는 앱이 다시 붙여요.</p>
+    <textarea id="paste" aria-label="연습 문장 붙여넣기" placeholder="我想喝咖啡。&#10;커피 마시고 싶어요."></textarea><button class="btn pri" style="margin-top:8px" data-act="paste">문장 담기</button></details>`;
   },
   set() {
     const s = S.set, ck = (k, t) => `<label class="ck"><input type="checkbox" data-set="${k}" ${(k === 'devv' ? s.eng === 'dev' : s[k]) ? 'checked' : ''}>${t}</label>`;
@@ -866,20 +984,17 @@ const VIEW = {
     const e = engine(), G = gConf(), list = e === 'g' ? G.voices.map(x => [x.n, x.n.replace(/^.*-/, '') + (x.g === 'm' ? ' · 남성' : ' · 여성')]) : voices.map(x => [vid(x), x.name + (/tw/i.test(x.lang) ? ' (대만 표준어)' : '')]);
     const pick = (k, own, label) => { const sel = e === 'g' ? s.gmap[k] : own && vid(own); return e === 'c' ? '' : `<label class="f"><span>${label}</span><select data-voice="${k}"><option value="">${k === 'all' ? '자동 (상대의 나이·성별에 맞게)' : '자동'}</option>${list.map(x => `<option value="${esc(x[0])}"${sel === x[0] ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select></label>`; };
     const inn = VO && e !== 'g' && s.eng !== 'dev';
-    return `<h2>목소리</h2>${inn ? `<div class="card"><p><b>사람마다 다른 내장 음성 7가지</b>를 쓰고 있어요. 눌러서 들어 보세요.</p><div class="wrapchips">${[...PERSONAS, NATIVE].map(q => `<button class="chip" data-act="vclip" data-i="${q.id}">${q.ko ? `${q.ko} · ${q.age}` : q.name}</button>`).join('')}</div><p class="sub" style="margin-top:10px">준비된 대화와 문장 연습에 쓰고, 처음 들을 때만 인터넷이 필요해요. AI가 그때그때 만든 말은 아래 음성으로 읽어요.</p></div>` : ''}<div class="card"><p>${e === 'g' ? `<b>구글 음성</b> ${G.voices.length}가지를 쓰고 있어요. 이번 달 ${gUsed().toLocaleString()} / ${GMAX.toLocaleString()}자` : e === 'c' ? '<b>클로드 음성</b>을 쓰고 있어요.' : `${inn ? 'AI가 만든 말은 <b>기기 음성</b>으로 읽어요.' : '<b>기기 음성</b>을 쓰고 있어요.'} 이 기기가 앱에 내주는 중국어 음성은 <b>${voices.length}개</b>예요.${voices.length < 3 ? ' 아이폰은 설정에서 음성을 더 받아도 Safari에는 나타나지 않을 수 있어요. 목소리를 다양하게 쓰려면 아래에서 구글 음성을 연결해 주세요.' : ''}`}</p>
-      ${G || CL.tts || VO ? ck('devv', '기기 음성만 쓰기') : ''}</div>
+    return `<h2 style="margin-top:8px">학습</h2><div class="card"><label class="f"><span>하루 목표</span><select data-set="goal">${GOALS.map(g => `<option value="${g}"${g === s.goal ? ' selected' : ''}>${g}문장</option>`).join('')}</select></label><label class="f"><span>말 빠르기</span><select data-set="rate">${[[0.6, '느리게'], [0.8, '조금 느리게'], [1, '보통']].map(r => `<option value="${r[0]}"${r[0] === s.rate ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></label>
+      <label class="f"><span>상대가 쓰는 말의 난이도 (AI 대화)</span><select data-set="lv">${LEVELS.map((x, i) => `<option value="${i}"${i === s.lv ? ' selected' : ''}>${x[0]}</option>`).join('')}</select></label>${ck('hands', '상대 말이 끝나면 마이크 자동으로 켜기')}${ck('fixv', '대화에서 고친 문장을 들려준 뒤 이어 가기')}</div>
+    <h2>화면</h2><div class="card">${ck('big', '글자 크게')}${ck('py', '병음과 성조 곡선 보이기')}${ck('tl', '성조 숫자 줄 보이기 (3 3 경 1 1)')}${ck('ko', '한국어 뜻 보이기')}</div>
+    <h2>목소리</h2>${voices.length ? '' : '<p class="warn">이 기기에서 중국어 음성을 찾지 못했어요. 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기(말하기 콘텐츠) → 음성 → 중국어에서 받아 주세요.</p>'}${inn ? `<div class="card"><p><b>사람마다 다른 내장 음성 7가지</b>를 쓰고 있어요. 눌러서 들어 보세요.</p><div class="wrapchips">${[...PERSONAS, NATIVE].map(q => `<button class="chip" data-act="vclip" data-i="${q.id}">${q.ko ? `${q.ko} · ${q.age}` : q.name}</button>`).join('')}</div><p class="sub" style="margin-top:10px">준비된 대화와 문장 연습에 쓰고, 처음 들을 때만 인터넷이 필요해요. AI가 그때그때 만든 말은 아래 음성으로 읽어요.</p></div>` : ''}
+      <details class="card" id="vset"><summary>목소리 바꾸기</summary><div><p>${e === 'g' ? `<b>구글 음성</b> ${G.voices.length}가지를 쓰고 있어요. 이번 달 ${gUsed().toLocaleString()} / ${GMAX.toLocaleString()}자` : e === 'c' ? '<b>클로드 음성</b>을 쓰고 있어요.' : `${inn ? 'AI가 만든 말은 <b>기기 음성</b>으로 읽어요.' : '<b>기기 음성</b>을 쓰고 있어요.'} 이 기기가 앱에 내주는 중국어 음성은 <b>${voices.length}개</b>예요.${voices.length < 3 ? ' 아이폰은 설정에서 음성을 더 받아도 Safari에는 나타나지 않을 수 있어요. 목소리를 다양하게 쓰려면 아래에서 구글 음성을 연결해 주세요.' : ''}`}</p>
+      ${G || CL.tts || VO ? ck('devv', '기기 음성만 쓰기') : ''}</div><div style="margin:14px 0">${pick('me', ownVoice('me'), '모범 발음 (내가 따라 할 문장)')}<button class="btn" data-act="vtest" data-i="me">모범 발음 들어보기</button></div><div><label class="f"><span>문장 연습 상대</span><select data-set="who">${personaOpts(s.who, ['auto', '장면에 맞게 자동'])}</select></label>
+      ${pick(vk, ownVoice(vk), auto ? '상대 목소리' : '이 상대의 목소리')}<button class="btn" data-act="vtest" data-i="${auto ? 'li' : s.who}">상대 목소리 들어보기</button></div></details>
       ${ART ? '' : `<details class="card"><summary>구글 음성 연결 ${G ? '✓' : ''}</summary>${G ? '<p>키가 이 기기에 저장돼 있어요.</p><button class="btn" data-act="gdel">구글 키 지우기</button>' : `<p>사람마다 다른 자연스러운 중국어 음성을 쓸 수 있어요.</p><ol style="padding-left:20px;margin:0 0 10px"><li>console.cloud.google.com에서 프로젝트를 만들고 결제 계정을 연결해요.</li><li>‘Cloud Text-to-Speech API’를 사용 설정해요.</li><li>‘사용자 인증 정보’에서 API 키를 만들고, 그 키로 Text-to-Speech API만 쓸 수 있게 제한해요.</li></ol><label class="f"><span>구글 API 키</span><input type="password" id="gkey" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn pri" data-act="gsave">연결하기</button>`}
       <p class="sub" style="margin-top:10px">고급 음성은 한 달 100만 자까지 무료이고 그 뒤로는 요금이 나와요(2026-12 기준). 이 앱은 이 기기에서 한 달 ${GMAX.toLocaleString()}자를 쓰면 기기 음성으로 바꿔요. 키는 이 브라우저에만 저장해요.</p></details>`}
       <div class="card"><p class="mute"><b>소리가 안 나면 무음 모드부터 꺼 주세요.</b><br>아이폰 시계 옆에 🔕 표시가 있으면 말소리가 안 들려요. 옆면 스위치나 동작 버튼으로 꺼 주세요.</p><button class="btn" data-act="chk">소리 점검</button> <span class="sub">껐는데도 안 나면 눌러 주세요.</span><div id="chk" aria-live="polite">${chkHTML()}</div></div>
-      <div class="card">${pick('me', ownVoice('me'), '모범 발음 (내가 따라 할 문장)')}<button class="btn" data-act="vtest" data-i="me">모범 발음 들어보기</button></div>
-      <div class="card"><label class="f"><span>문장 연습 상대</span><select data-set="who">${personaOpts(s.who, ['auto', '장면에 맞게 자동'])}</select></label>
-      ${pick(vk, ownVoice(vk), auto ? '상대 목소리' : '이 상대의 목소리')}<button class="btn" data-act="vtest" data-i="${auto ? 'li' : s.who}">상대 목소리 들어보기</button></div>
-      <div class="card">
-      <label class="f"><span>말 빠르기</span><select data-set="rate">${[[0.6, '느리게'], [0.8, '조금 느리게'], [1, '보통']].map(r => `<option value="${r[0]}"${r[0] === s.rate ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></label>
-      ${voices.length ? '' : '<p class="warn">이 기기에서 중국어 음성을 찾지 못했어요. 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기(말하기 콘텐츠) → 음성 → 중국어에서 받아 주세요.</p>'}</div>
-    <h2>대화</h2><div class="card"><label class="f"><span>상대가 쓰는 말의 난이도 (AI 대화)</span><select data-set="lv">${LEVELS.map((x, i) => `<option value="${i}"${i === s.lv ? ' selected' : ''}>${x[0]}</option>`).join('')}</select></label>
-      <details><summary>상대가 기억하는 내 이야기 ${S.memo.length}개</summary>${S.memo.length ? `<ul style="padding-left:20px;margin:0 0 10px">${S.memo.map(x => `<li>${esc(x)}</li>`).join('')}</ul><button class="btn" data-act="memodel">기억 지우기</button>` : '<p class="sub">AI 대화에서 말한 가족·취미·계획을 적어 두었다가 다음 대화에서 꺼내요.</p>'}</details></div>
-    <h2>화면</h2><div class="card">${ck('py', '병음과 성조 곡선 보이기')}${ck('tl', '성조 숫자 줄 보이기 (3 3 경 1 1)')}${ck('ko', '한국어 뜻 보이기')}${ck('big', '글자 크게')}${ck('hands', '상대 말이 끝나면 마이크 자동으로 켜기')}${ck('fixv', '대화에서 고친 문장을 들려준 뒤 이어 가기')}</div>
+    <h2>그 밖에</h2><details class="card"><summary>상대가 기억하는 내 이야기 ${S.memo.length}개</summary>${S.memo.length ? `<ul style="padding-left:20px;margin:0 0 10px">${S.memo.map(x => `<li>${esc(x)}</li>`).join('')}</ul><button class="btn" data-act="memodel">기억 지우기</button>` : '<p class="sub">AI 대화에서 말한 가족·취미·계획을 적어 두었다가 다음 대화에서 꺼내요.</p>'}</details>
     <details class="card"><summary>성조 보는 법</summary><div class="lg">${[['1', '1성', '높고 평평'], ['2', '2성', '올리기'], ['3', '3성', '낮게'], ['4', '4성', '내리기'], ['0', '경성', '가볍게']].map(t => `<div class="T${t[0]}">${tone(+t[0])}<b>${t[1]}</b>${t[2]}</div>`).join('')}</div>
       <p class="sub" style="margin-top:10px">3성이 이어지면 앞의 3성은 2성처럼 읽어요(你好 3 3 → 2 3). 一·不는 바뀐 성조로 적어요. 완벽 판정은 음성인식이 알아들은 글자를 비교한 것이라 성조를 정확히 재지는 못해요.</p></details>
     <details class="card"><summary>토큰 한도</summary><label class="f"><span>AI 하루 한도</span><select data-set="cap">${CAPS.map(c => `<option value="${c}"${c === s.cap ? ' selected' : ''}>${c.toLocaleString()} 토큰</option>`).join('')}</select></label><p class="sub">지금까지 입력 ${S.tok.in.toLocaleString()} · 출력 ${S.tok.out.toLocaleString()} 토큰, 약 $${cost().toFixed(4)}</p></details>
@@ -889,7 +1004,8 @@ const VIEW = {
 };
 function render() {
   document.documentElement.style.setProperty('--fs', S.set.big ? 1.25 : 1);
-  $('#tabs').innerHTML = TABS.map(t => `<button data-act="tab" data-i="${t[0]}" class="${t[0] === tab ? 'on' : ''}"${t[0] === tab ? ' aria-current="page"' : ''}>${t[1]}</button>`).join('');
+  const due = dueList().length;
+  $('#tabs').innerHTML = TABS.map(t => `<button data-act="tab" data-i="${t[0]}" class="${t[0] === tab ? 'on' : ''}"${t[0] === tab ? ' aria-current="page"' : ''}>${IC[t[0]]}${t[1]}${t[0] === 'review' && due ? `<em aria-label="복습할 문장 ${due}개">${due > 99 ? '99+' : due}</em>` : ''}</button>`).join('');
   const open = shown === tab ? [...document.querySelectorAll('#view details')].map(d => d.open) : []; // 설정을 바꿔도 펼친 칸은 그대로
   $('#view').innerHTML = VIEW[tab](); head(); shown = tab;
   document.querySelectorAll('#view details').forEach((d, i) => { if (open[i]) d.open = true; });
@@ -915,9 +1031,21 @@ async function importFile(f) {
 /* ── 이벤트 ── */
 const ACT = {
   enter() { const s = $('#splash'); s.classList.add('off'); setTimeout(() => s.remove(), 400); },
-  tab(i) { hush(); if (i === 'talk') cat = ''; tab = i; render(); scrollTo(0, 0); },
+  tab(i) { hush(); if (i === 'talk') cat = les = ''; tab = i; render(); scrollTo(0, 0); },
   cat(i) { cat = i; render(); scrollTo(0, 0); },
   scene(i) { $('#toast').hidden = true; startScene(i); },
+  recall(i) { $('#toast').hidden = true; startScene(i, true); },
+  real(i) { const l = LES.find(x => x.id === i); startTalk([`角色扮演：你是${personaFor(l.who).name}，情景（韩语）是“${l.scene}”`, l.title, l.cat, l.id, personaFor(l.who).id]); },
+  les(i) { if (T) quit(); const l = LES.find(x => x.id === i); if (l) { cat = l.cat; tab = 'talk'; vReady(personaFor(l.who), l.id); } les = i; render(); scrollTo(0, 0); },
+  word(i) { say(i, NATIVE); }, ex(i) { say(i, LES.some(l => [...l.turns, ...l.a, ...l.b, ...l.end].some(t => t.opts.some(o => o.zh === i))) ? NATIVE : personaFor('li')); },
+  tone() { $('#toast').hidden = true; startTone(); }, tplay() { say(T.w[0], T.p); }, tslow() { say(T.w[0], T.p, null, true); }, tpick(i) { pickTone(+i[0], +i[1]); }, tnext() { nextTone(); },
+  tother() { T.p = PERSONAS[(PERSONAS.indexOf(T.p) + 1) % PERSONAS.length]; say(T.w[0], T.p); toast(`${T.p.ko} 목소리`); },
+  weak(k) {
+    const L = LES.flatMap(l => [...l.turns, ...l.a, ...l.b, ...l.end].flatMap(t => t.opts)).filter(o => Core.hasSnd(o.zh, k)).sort(() => Math.random() - 0.5);
+    if (!L.length) return toast('이 소리가 든 문장을 찾지 못했어요.'); startReview(L.slice(0, 8), sndName(k) + ' 연습'); delete S.snd[k]; save();
+  },
+  who(i) { fWho = i; const x = $('.who').scrollLeft; render(); $('.who').scrollLeft = x; },
+  kbd() { T.typing = !T.typing; if (T.typing) { stopRec(); if (T.next && T.next.mic) T.next = null; } paint(); const t = $('#typed'); if (t) t.focus(); },
   any() { startTalk(); },
   topic(i) { startTalk((i[0] === 't' ? TALKS : ROLES)[+i.slice(1)]); },
   mytopic() { const v = $('#mytopic').value.trim(); if (!v) return toast('하고 싶은 이야기를 적어 주세요.'); startTalk([v, v]); },
@@ -976,8 +1104,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; if (e.target.id === 'typed') ACT.send(); else if (e.target.id === 'mytopic') ACT.mytopic(); });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'fwho') fWho = t.value;
-  else if (t.id === 'file') { if (t.files[0]) importFile(t.files[0]); t.value = ''; }
+  if (t.id === 'file') { if (t.files[0]) importFile(t.files[0]); t.value = ''; }
   else if (t.dataset.voice) { // 고르면 저장하고 바로 들려준다
     const k = t.dataset.voice, mk = engine() === 'g' ? 'gmap' : 'vmap', m = S.set[mk];
     if (k === 'all') S.set[mk] = m.me ? { me: m.me } : {}; else if (!t.value && k !== 'me') delete m.all;

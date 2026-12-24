@@ -212,7 +212,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 <script src="voice/index.js"></script>
 <script>
 'use strict';
-const APP_VER = '2026-12-25 e';
+const APP_VER = '2026-12-25 f';
 const KEY = 'zh-talk', KEY_API = 'zh-talk.key', KEY_TTS = 'zh-talk.tts';
 /* ── AI(대화, 문장 연습에서 보기와 다른 말을 했을 때) ── */
 const MODEL = 'claude-haiku-5-5', PRICE = { in: 0.10, out: 0.50 }; // 100만 토큰당 USD(2026-12 기준)
@@ -408,10 +408,35 @@ function vLoad(k) {
   return vBuf.get(k);
 }
 const vReady = (p, id) => { if (VO && S.set.eng !== 'dev' && engine() !== 'g') for (const k of [`${p.id}/${id}`, `me/${id}`, `${p.id}/etc`]) if (VO.p[k]) vLoad(k); }; // 장면을 열 때 미리 받는다
-async function vSrc(L) {
+async function vSrc(L) { // → 주소(아이폰은 mp3 자료 그대로)
   const B = await Promise.all(L.map(x => vLoad(x[0]))); if (B.some(b => !b)) return '';
+  const f = new Blob(B.map((b, i) => b.slice(L[i][1], L[i][1] + L[i][2])), { type: 'audio/mpeg' }); if (IOS) return f.arrayBuffer();
   if (vUrl) URL.revokeObjectURL(vUrl);
-  return vUrl = URL.createObjectURL(new Blob(B.map((b, i) => b.slice(L[i][1], L[i][1] + L[i][2])), { type: 'audio/mpeg' }));
+  return vUrl = URL.createObjectURL(f);
+}
+/* 아이폰 재생기: Web Audio. 빠르기를 바꾸면 음높이(성조)까지 변하므로 Core.stretch 로 길이만 바꾼다 */
+let wctx = null, wsrc = null, wNo = 0;
+const wStop = () => { wNo++; const s = wsrc; wsrc = null; if (s) { s.onended = null; try { s.stop(); } catch (e) {} } };
+function wOpen(fresh) { // 화면을 누른 순간에 열어 두면 그 뒤로는 저절로 소리를 낼 수 있다
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+  if (wctx && (fresh || wctx.state === 'closed')) { try { wctx.close(); } catch (e) {} wctx = null; }
+  if (!wctx) wctx = new A();
+  if (wctx.state !== 'running') wctx.resume().catch(() => {});
+  return wctx;
+}
+async function wPlay(src, rate, end, bad) {
+  wStop(); const no = wNo, on = () => no === wNo, wait = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    const mp3 = typeof src === 'string' ? Uint8Array.from(atob(src.split(',')[1]), c => c.charCodeAt(0)).buffer : src.slice(0);
+    let c = wOpen(); if (!c) return bad();
+    for (let i = 0; i < 10 && c.state !== 'running'; i++) { await wait(100); if (!on()) return; if (i === 4) c = wOpen(true); }
+    if (c.state !== 'running') return bad();
+    const b = await new Promise((ok, x) => { const q = c.decodeAudioData(mp3, ok, x); if (q && q.catch) q.catch(x); }); if (!on()) return;
+    const d = Core.stretch(b.getChannelData(0), rate, b.sampleRate), o = c.createBuffer(1, d.length, b.sampleRate); o.getChannelData(0).set(d);
+    const s = wsrc = c.createBufferSource(); s.buffer = o; s.connect(c.destination); s.onended = () => { if (on()) { wsrc = null; end(); } };
+    const t = c.currentTime; s.start(); await wait(1000);
+    if (on() && wsrc === s && c.currentTime === t) { wStop(); wOpen(true); bad(); } // 마이크를 쓴 뒤 소리 통로가 멈춰 있으면 새로 열고 기기 음성으로
+  } catch (e) { if (on()) bad(); }
 }
 const CVOICE = { me: 'buttery', yu: 'airy', chen: 'rounded', li: 'buttery', zhang: 'glassy', wang: 'airy', liu: 'rounded' };
 let utter = null, sayT, sayId = 0, quitAt = -1e9;
@@ -419,19 +444,23 @@ const cutTTS = () => { quitAt = performance.now(); speechSynthesis.cancel(); }; 
 const QUIET = 250, rest = () => Math.max(0, QUIET - (performance.now() - quitAt));
 // 아이폰: 앞말이 끝나자마자 같은 음성으로 이어 말하면 '재생됨'인데 소리가 없는 것으로 보여(소리 점검 4번) GAP ms 쉬고 말한다
 let doneAt = -1e9; const GAP = 700, gap = () => Math.max(rest(), IOS ? GAP - (performance.now() - doneAt) : 0);
-function hush() { sayId++; clearTimeout(sayT); player.onended = player.onerror = null; player.pause(); if (CL.tts && cBusy) { cBusy = false; CL.tts.stop(); } if (TTS && (speechSynthesis.speaking || speechSynthesis.pending)) cutTTS(); } // 쉬고 있을 때 cancel 하면 아이폰이 바로 뒤의 말까지 버릴 수 있다
+function hush() { sayId++; clearTimeout(sayT); wStop(); player.onended = player.onerror = null; if (!IOS) player.pause(); if (CL.tts && cBusy) { cBusy = false; CL.tts.stop(); } if (TTS && (speechSynthesis.speaking || speechSynthesis.pending)) cutTTS(); } // 쉬고 있을 때 cancel 하면 아이폰이 바로 뒤의 말까지 버릴 수 있다
 // 아이폰: 마이크를 쓴 뒤 소리가 작아지거나 무음 모드에서 안 들리는 것을 막는다(지원하는 Safari 만)
 const audioMode = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
 const NO_SOUND = '소리가 나오지 않았어요. 시계 옆에 🔕 표시가 있으면 무음 모드를 끄고, 스피커 버튼을 다시 눌러 주세요.';
 let cBusy = false;
 function say(text, p, done, slow, raw) { // raw: 내장 음성을 건너뛰고 고른 음성으로(설정의 들어보기)
-  hush(); audioMode('playback');
+  hush(); const id = sayId;
+  closing(() => { if (id === sayId) sayNow(text, p, done, slow, raw); }); // 아이폰: 마이크가 완전히 꺼진 뒤에 소리를 낸다
+}
+function sayNow(text, p, done, slow, raw) {
+  audioMode('playback');
   const id = sayId, live = () => id === sayId, end = () => { if (!live()) return; sayId++; clearTimeout(sayT); if (done) done(); };
   const rate = Math.max(0.4, S.set.rate * p.rate * (slow ? 0.65 : 1)), e = engine();
   const guard = ms => { clearTimeout(sayT); sayT = setTimeout(end, ms + text.length * 700 / rate); }; // 끝났다는 신호가 안 올 때 대비
   const dev = () => { if (live()) { clearTimeout(sayT); sayDev(text, p, rate, end, guard); } };
   const play = (src, r0, bad) => { // 내려받은 음성(내장·구글) 재생, 안 되면 bad()
-    if (!live()) return; if (!src) return bad(); let once = false; const no = () => { if (!once) { once = true; player.onended = player.onerror = null; bad(); } };
+    if (!live()) return; if (!src) return bad(); if (IOS) { guard(4000); return wPlay(src, r0, end, () => { if (live()) bad(); }); } let once = false; const no = () => { if (!once) { once = true; player.onended = player.onerror = null; bad(); } };
     player.onended = end; player.onerror = no; player.src = src; player.defaultPlaybackRate = player.playbackRate = r0; guard(4000);
     const r = player.play(); if (r) r.catch(no);
   };
@@ -482,8 +511,8 @@ async function soundCheck() {
   let id = sayId; const zv = TTS ? pickVoice(NATIVE).v : null, zh = usable(zv), L = [['삐 소리', '…'], ['한국어 말', '…'], ['중국어 말 “第三，你好” (기본 음성)', '…'], [`중국어 말 “第四，再见” (${zh ? zh.name : zv ? zv.name + ' 대신 기본 음성' : '고른 음성 없음'})`, '…']];
   const show = () => { chk = { L, v: zh && zh.name, info: `${APP_VER} · ${engine()} · 중국어 음성 ${voices.length}개 · 전체 ${TTS ? speechSynthesis.getVoices().length : '없음'} · ${(navigator.userAgent.match(/(iPhone|iPad|CriOS|Version|OS)[ /][\d_.]+/g) || []).join(' ')}` }; const e = $('#chk'); if (e) e.innerHTML = chkHTML(); };
   const set = (i, t) => { L[i][1] = t; show(); }, wait = ms => new Promise(r => setTimeout(r, ms));
-  player.src = beep(); player.playbackRate = 1; show();
-  try { await Promise.race([player.play(), wait(3000).then(() => { throw { name: '응답 없음' }; })]); set(0, '재생됨'); } catch (e) { set(0, '실패: ' + e.name); }
+  if (!IOS) { player.src = beep(); player.playbackRate = 1; } show();
+  try { await Promise.race([IOS ? new Promise((ok, no) => wPlay(beep(), 1, ok, () => no({ name: '재생 안 됨' }))) : player.play(), wait(3000).then(() => { throw { name: '응답 없음' }; })]); set(0, '재생됨'); } catch (e) { set(0, '실패: ' + e.name); }
   await wait(900);
   chk4 = () => { id = sayId; return one(3, '第四，再见', zh ? zh.lang : 'zh-CN', zh); };
   async function one(i, text, lang, v) {
@@ -500,13 +529,15 @@ async function soundCheck() {
   }
   await one(1, '소리 점검입니다', 'ko-KR'); await one(2, '第三，你好', 'zh-CN'); await chk4();
 }
-let chk4 = null; // 4번만 따로 듣기: 이어 말해서 안 들린 것인지 가려낸다
+let wOn = false, chk4 = null; // 4번만 따로 듣기: 이어 말해서 안 들린 것인지 가려낸다
 const sndName = k => (/^t\d$/.test(k) ? (k[1] === '0' ? '경성' : k[1] + '성') : k.endsWith('-') ? `첫소리 ${k.slice(0, -1)}` : `끝소리 ${k.slice(1)}`);
 const chkHTML = () => (!chk ? '' : `<ol style="padding-left:20px;margin:10px 0">${chk.L.map(x => `<li>${esc(x[0])}: <b>${esc(x[1])}</b></li>`).join('')}</ol><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">${chk.L[3][1] !== '…' ? '<button class="btn" data-act="chk4">4번만 다시 듣기</button> ' : ''}${chk.v && chk.L[3][1].startsWith('재생됨') ? '<button class="btn" data-act="mutev">4번만 안 들렸어요</button>' : ''}</div><p class="sub">삐 소리만 들리면 무음 모드가 켜진 거예요. 모두 ‘재생됨’인데 아무것도 안 들리면 음량과 블루투스 연결을 확인해 주세요.</p><p class="sub">${esc(chk.info)}</p>`);
 // 아이폰은 화면을 누른 순간에 한 번 소리를 낸 음성합성·플레이어만 나중에도(AI 답을 기다린 뒤에도) 저절로 소리를 낼 수 있다
 document.addEventListener('click', () => {
-  if (player.src || S.set.eng === 'dev') return; // 기기 음성만 쓸 때는 플레이어를 건드리지 않는다(아이폰 음성인식이 멎는 것을 피함)
+  if (IOS) { if (S.set.eng === 'dev') return; if (wOn) { if (wctx && wctx.state !== 'running') wOpen(); return; } wOn = true; const c = wOpen(); if (c) { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(); } } // <audio> 는 음성인식을 멎게 하므로 쓰지 않는다
+  else if (player.src || S.set.eng === 'dev') return;
   if (TTS) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'zh-CN'; speechSynthesis.speak(u); setTimeout(() => { if (!utter && (speechSynthesis.speaking || speechSynthesis.pending)) cutTTS(); }, 1500); } // 빈 말이 끝나지 않고 뒤의 말을 막는 것을 푼다
+  if (IOS) return;
   player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; const r = player.play(); if (r) r.catch(() => {}); }, true);
 const personaFor = id => PERSONAS.find(p => p.id === (S.set.who === 'auto' ? id : S.set.who)) || PERSONAS[2];
 const whoOf = l => (l.sit ? PERSONAS.find(p => p.id === l.who) : personaFor(l.who)); // 상황 대화는 내장 음성이 있는 정해진 상대로만
@@ -523,24 +554,20 @@ const SR_ERR = {
   'language-not-supported': '이 기기는 중국어 음성인식을 지원하지 않아요.',
 };
 function stopRec() { if (rec) { const r = rec; rec = null; r.abort(); } }
-/* 아이폰 Safari 는 <audio> 로 소리를 낸 뒤 음성인식이 신호 없이 멎는 일이 있다(WebKit 버그 321436).
-   그래서 ① 듣기 전에 거의 안 들리는 기기 음성을 한 번 내서 소리 통로를 되돌리고 ② 매번 새 인식기를 만들고 ③ 아무 신호가 없으면 한 번 다시 켠다. */
+/* 아이폰 Safari 는 <audio> 로 소리를 한 번 내면 그 뒤의 음성인식이 신호 없이 멎는다(첫 번째만 된다, WebKit 버그 321436).
+   그래서 ① 아이폰에서는 <audio> 를 전혀 쓰지 않고 Web Audio(wPlay)로 재생하고 ② 매번 새 인식기를 만들되 앞의 것이 완전히 끝난 뒤에 소리를 내거나 다시 켜고(closing)
+   ③ 아무 신호가 없으면 한 번 다시 켠다. */
+let srOpen = null, srFree = null; // 아직 끝났다는 신호가 안 온 인식기, 그것을 기다리는 일들
+const closed = x => { if (srOpen !== x) return; srOpen = null; const L = srFree || []; srFree = null; L.forEach(f => f()); };
+const closing = go => { if (IOS && srOpen) (srFree = srFree || []).push(go); else go(); };
 const WATCH = [6000, 9000]; // 아무 신호가 없을 때 기다리는 시간(첫 번째, 다시 켠 뒤)
-let rlog = [], micFail = 0; // rlog: 마지막 듣기에서 일어난 일(설정의 마이크 점검에 보여 준다)
-function cue(go) {
-  if (!IOS || !TTS || !player.src || S.set.eng === 'dev') return go();
-  let on = false; const once = () => { if (!on) { on = true; go(); } };
-  setTimeout(() => {
-    if (on) return;
-    const u = utter = new SpeechSynthesisUtterance('嗯'); u.lang = 'zh-CN'; u.volume = 0.01; u.rate = 2; u.onend = u.onerror = once;
-    speechSynthesis.speak(u); setTimeout(() => { if (!on && utter === u) cutTTS(); once(); }, 1200);
-  }, rest());
-}
+let rlog = [], rpast = [], micFail = 0; // rlog: 마지막 듣기에서 일어난 일(설정의 마이크 점검에 보여 준다)
 function recog(o) { // o: lang, part(지금까지 들린 말), ready(다시 켰는지), done(후보 배열, 오류 문구)
-  const t0 = performance.now(), log = x => { rlog.push(`${((performance.now() - t0) / 1000).toFixed(1)}초 ${x}`); };
-  let r = null, n = 0, alts = [], quiet, limit, watch, ended = false; rlog = [];
+  const t0 = performance.now(), log = x => { // 지난 두 번의 기록도 남겨 '첫 번째만 되는' 문제를 가려낸다
+    rlog.push(`${((performance.now() - t0) / 1000).toFixed(1)}초 ${x}`); };
+  let r = null, n = 0, alts = [], quiet, limit, watch, ended = false; if (rlog.length) rpast = rpast.concat([rlog]).slice(-2); rlog = [];
   const clear = () => { clearTimeout(quiet); clearTimeout(limit); clearTimeout(watch); };
-  const drop = () => { const x = r; r = null; if (x) { x.onresult = x.onend = x.onerror = () => {}; try { x.abort(); } catch (e) {} } };
+  const drop = () => { const x = r; r = null; if (x) { x.onresult = x.onerror = () => {}; x.onend = () => closed(x); if (srOpen === x) setTimeout(() => closed(x), 800); try { x.abort(); } catch (e) {} } };
   const h = {
     dead: false,
     abort() { if (h.dead) return; h.dead = true; clear(); drop(); },
@@ -550,7 +577,7 @@ function recog(o) { // o: lang, part(지금까지 들린 말), ready(다시 켰�
   const again = why => { if (h.dead || ended) return; log(why); if (IOS && n < 2 && !alts.length) { drop(); clear(); start(); } else h.fin(); };
   function start() {
     const mine = ++n; audioMode(mine === 1 ? 'play-and-record' : 'auto');
-    cue(() => {
+    closing(() => {
       if (h.dead || ended) return;
       const x = r = new SR(), ok = () => r === x && !h.dead;
       x.lang = o.lang || 'zh-CN'; x.interimResults = true; x.maxAlternatives = 3; x.continuous = false;
@@ -567,10 +594,10 @@ function recog(o) { // o: lang, part(지금까지 들린 말), ready(다시 켰�
         if (e.error === 'aborted' || e.error === 'no-speech') return alts.length ? h.fin() : again('멈춤: ' + e.error);
         log('오류: ' + e.error); h.fin(SR_ERR[e.error] || '음성인식 오류: ' + e.error);
       };
-      x.onend = () => { if (ok()) { if (alts.length || ended) h.fin(); else again('바로 끝남'); } };
+      x.onend = () => { closed(x); if (ok()) { if (alts.length || ended) h.fin(); else again('바로 끝남'); } };
       if (IOS) watch = setTimeout(() => again('아무 신호 없음'), WATCH[mine - 1]);
       limit = setTimeout(h.end, 20000);
-      try { x.start(); } catch (e) { log('시작 실패: ' + e.name); return h.fin('음성인식을 시작하지 못했어요. 다시 눌러 주세요.'); }
+      try { x.start(); srOpen = x; } catch (e) { log('시작 실패: ' + e.name); return h.fin('음성인식을 시작하지 못했어요. 다시 눌러 주세요.'); }
       if (o.ready) o.ready(mine > 1);
     });
   }
@@ -584,10 +611,11 @@ function listen(onText, auto, lang) { // onText(후보 배열). auto: 앱이 저
   const h = recog({ lang, part: put, ready: again => put(again ? '다시 켰어요. 한 번 더 말해 주세요' : '듣고 있어요. 지금 말해 주세요'),
     done(alts, msg) {
       T.hear = '';
-      if (alts.length) { T.err = ''; micFail = 0; return onText(alts); }
+      if (alts.length) { T.err = ''; T.rlog = ''; micFail = 0; return onText(alts); }
       if (auto) { T.quiet = true; if (micOff) T.typing = true; return paint(); }
       micFail++; T.stuck = !msg && IOS && !ART && micFail > 1 && S.set.eng !== 'dev';
       T.err = msg || (micFail > 1 ? '마이크가 말을 받지 못하고 있어요. 아래 칸을 누르고 키보드의 마이크로 말하거나, 글자로 입력해도 돼요.' : '잘 들리지 않았어요. ‘지금 말해 주세요’가 보이면 말해 주세요.');
+      T.rlog = rpast.concat([rlog]).map(L => L.join(' → ')).concat(`${APP_VER} · 소리 ${wctx ? wctx.state : IOS ? '없음' : '플레이어'}`).join('\n');
       if (msg || micFail > 1) T.typing = true; paint();
     } });
   if (!h.dead) { rec = h; paint(); }
@@ -628,7 +656,7 @@ function paint() {
       ${talk && T.hints && !g ? T.hints.map((h, i) => `<button class="alt" data-act="hint" data-i="${i}">${zhHTML(h.zh)}<span class="ko">${esc(h.ko)}</span></button>`).join('') : ''}
       ${g && T.alts && !T.fb ? T.alts.map((o, i) => (o === g || o.zh === g.zh ? '' : `<button class="alt" data-act="alt" data-i="${i}"><b>다른 대답</b> · ${esc(o.ko)}</button>`)).join('') : ''}
       ${T.fb ? `<div class="fb${T.fb.good ? ' good' : ''}" role="status"><b>${esc(T.fb.text)}</b>${T.fb.said ? `<br><span>들린 말: <span lang="zh-CN">${esc(T.fb.said)}</span></span>` : ''}${T.fb.bad && T.fb.bad.length ? soundHTML(T.fb.bad) : ''}</div>` : ''}
-      ${T.err ? `<p class="warn" role="alert">${esc(T.err)}</p>${T.stuck ? '<button class="btn" data-act="devvoice">기기 음성으로 바꾸고 다시 해 보기</button>' : ''}` : ''}`}</div></div>
+      ${T.err ? `<p class="warn" role="alert">${esc(T.err)}</p>${T.stuck ? '<button class="btn" data-act="devvoice">기기 음성으로 바꾸고 다시 해 보기</button>' : ''}${T.rlog ? `<details class="rl"><summary>계속 안 되면 여기를 열어 캡처해 주세요</summary>${T.rlog.split('\n').map(x => `<p class="sub">${esc(x)}</p>`).join('')}</details>` : ''}` : ''}`}</div></div>
     ${T.end ? '' : `<div class="dock"><div class="wrap">
       <div class="hear" id="hear" aria-live="polite">${esc(guide)}</div>
       ${g ? `<div class="tools"><button data-act="hear">${T.hidden ? '정답 듣기' : '다시 듣기'}</button><button data-act="slow">천천히</button><button data-act="skip">${talk ? '대화로' : '넘어가기'}</button></div>` : talk ? `<div class="tools"><button data-act="help" ${T.busy ? 'disabled' : ''}>뭐라고 하지?</button><button data-act="slowp">천천히</button><button data-act="easy" ${T.busy ? 'disabled' : ''}>쉬운 말로</button><button data-act="turn" ${T.busy ? 'disabled' : ''}>다른 얘기</button></div>` : ''}

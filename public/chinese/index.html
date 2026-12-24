@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#111318" media="(prefers-color-scheme:dark)">
 <style>
-:root{color-scheme:light dark;--bg:#f4f5f8;--card:#fff;--ink:#181b22;--sub:#5b6270;--line:#e3e6ec;--pri:#cf3d1f;--pri-ink:#fff;--soft:#fdeee9;--gold:#f0a31a;--gold-soft:#fff4dc;--ok:#1c7438;--ok-soft:#e8f5ec;--warn:#a5270f;--warn-bg:#fdeadf;--mine:#e9eefb;--shadow:0 1px 2px #181b2210,0 6px 18px #181b220d;
---t1:#c2272d;--t2:#9a5700;--t3:#1c7438;--t4:#1f5cb8;--t0:#66736e;--fs:1}
-@media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#1c1f27;--ink:#f1f3f7;--sub:#a9b0bd;--line:#2f3440;--pri:#d84a2b;--soft:#3a221c;--gold:#f2b544;--gold-soft:#35290f;--ok:#6fcf8c;--ok-soft:#183023;--warn:#ffa48f;--warn-bg:#3d1f18;--mine:#232c42;--shadow:0 0 0 #0000;--t1:#ff8a87;--t2:#f3b35c;--t3:#6fcf8c;--t4:#86b4ff;--t0:#a3afaa}}
+:root{color-scheme:light dark;--bg:#f4f5f8;--card:#fff;--ink:#181b22;--sub:#5b6270;--line:#e3e6ec;--pri:#cf3d1f;--pri-t:#b8321a;--pri-ink:#fff;--soft:#fdeee9;--gold:#f0a31a;--gold-soft:#fff4dc;--ok:#1c7438;--ok-soft:#e8f5ec;--warn:#a5270f;--warn-bg:#fdeadf;--mine:#e9eefb;--shadow:0 1px 2px #181b2210,0 6px 18px #181b220d;
+--t1:#c2272d;--t2:#9a5700;--t3:#1c7438;--t4:#1f5cb8;--t0:#5a6762;--fs:1}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#1c1f27;--ink:#f1f3f7;--sub:#a9b0bd;--line:#2f3440;--pri:#cf3d1f;--pri-t:#ff8f75;--soft:#3a221c;--gold:#f2b544;--gold-soft:#35290f;--ok:#6fcf8c;--ok-soft:#183023;--warn:#ffa48f;--warn-bg:#3d1f18;--mine:#232c42;--shadow:0 0 0 #0000;--t1:#ff8a87;--t2:#f3b35c;--t3:#6fcf8c;--t4:#86b4ff;--t0:#a3afaa}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-bottom:110px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-wrap:anywhere;word-break:keep-all;-webkit-tap-highlight-color:transparent}
@@ -34,7 +34,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px
 nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0}
 nav button{background:none;border:0;min-height:60px;padding:6px 0 5px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
 nav svg{width:25px;height:25px}
-nav button.on{color:var(--pri);font-weight:700}
+nav button.on{color:var(--pri-t);font-weight:700}
 nav em{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--pri);color:var(--pri-ink);font:700 12px/18px sans-serif;padding:0 5px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:8px 16px}
 .btn.pri,.big.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);font-weight:700}
@@ -72,7 +72,7 @@ nav em{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px
 .steps{list-style:none;margin:0;padding:4px 18px}
 .steps button{width:100%;background:none;border:0;text-align:left;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:64px;padding:8px 0}
 .steps li+li{border-top:1px solid var(--line)}
-.steps .no{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--pri);font-weight:700}
+.steps .no{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--pri-t);font-weight:700}
 .steps .ok .no{background:var(--ok-soft);color:var(--ok)}
 .steps b{display:block;font-size:17px}.steps small{display:block;font-size:15px;color:var(--sub)}
 .steps .t{color:var(--sub);font-size:14px;white-space:nowrap}
@@ -81,7 +81,7 @@ nav em{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cat{border:0;text-align:left;background:var(--card);border-radius:20px 20px 20px 6px;box-shadow:var(--shadow);min-height:128px;padding:16px;display:flex;flex-direction:column}
 .cat:nth-child(even){border-radius:20px 20px 6px 20px}
-.cat i{font:600 26px/1.2 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:var(--pri)}
+.cat i{font:600 26px/1.2 "PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;color:var(--pri-t)}
 .cat b{font-size:18px}.cat span{color:var(--sub);font-size:14px;margin-top:auto}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:3px;background:var(--pri)}
 .cat .bar{margin-top:6px}
@@ -108,18 +108,18 @@ nav em{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px
 .talk .top button{background:none;border:0;color:inherit;min-height:44px;min-width:44px;padding:10px}.talk .top button svg{width:22px;height:22px;display:block}
 .talk .top b{flex:1;text-align:center;font-size:17px}
 .talk .top .wrap>span{min-width:44px;text-align:center;font-size:15px;color:var(--sub)}
-.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--pri);font-size:15px;font-weight:600}
+.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--pri-t);font-size:15px;font-weight:600}
 .warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:16px}
 .stage{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 0}
 .pt-line{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 8px;margin-bottom:16px;align-items:end;justify-items:center}
 .pt-line .ic{width:40px;height:40px;padding:9px;grid-area:2/1}.pt-line .av{grid-area:1/1}.pt-line .bub{grid-area:1/2/3/3;justify-self:start}
 .pt-line .ch b,.mine .ch b{font-size:calc(21px*var(--fs))}.pt-line .ch i,.mine .ch i{font-size:calc(13px*var(--fs))}.pt-line .ch,.mine .ch{min-width:calc(22px*var(--fs));padding:1px 1px}.pt-line .ch.pt,.mine .ch.pt{min-width:0}
 .bub{background:var(--card);border-radius:18px 18px 18px 5px;padding:10px 13px;box-shadow:var(--shadow);width:fit-content;max-width:100%}
-.ic{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--pri);padding:10px}
+.ic{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--pri-t);padding:10px}
 .ic svg{width:100%;height:100%;display:block}
 .goal{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 0 0 2px var(--pri),var(--shadow)}
 .goal.good{box-shadow:0 0 0 2px var(--ok)}
-.lab{font-size:14px;font-weight:700;color:var(--pri);margin:0 0 6px}.good .lab{color:var(--ok)}
+.lab{font-size:14px;font-weight:700;color:var(--pri-t);margin:0 0 6px}.good .lab{color:var(--ok)}
 .goal .ch b{font-size:calc(29px*var(--fs))}.goal .ch i{font-size:calc(15px*var(--fs))}.goal .ch{min-width:calc(32px*var(--fs))}.goal .ch.pt{min-width:0}
 .fb{margin-top:12px;color:var(--warn);background:var(--warn-bg);border-radius:16px;padding:12px 16px}.fb .sub,.fb>span{color:var(--ink);font-size:15px}
 .fb.good{color:var(--ok);background:var(--ok-soft);font-size:18px}
@@ -129,7 +129,7 @@ nav em{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px
 .tools button{background:var(--bg);border:0;border-radius:20px;min-height:40px;padding:0 12px;font-size:15px;white-space:nowrap}
 .tools button:disabled{opacity:.5}
 .mrow{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center}
-.side{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);padding:0;font-size:14px;font-weight:600;display:grid;place-items:center}.side svg{width:24px;height:24px}.side.on{background:var(--soft);color:var(--pri)}.side:disabled{opacity:.5}
+.side{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);padding:0;font-size:14px;font-weight:600;display:grid;place-items:center}.side svg{width:24px;height:24px}.side.on{background:var(--soft);color:var(--pri-t)}.side:disabled{opacity:.5}
 .mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:28px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;font-size:18px}
 .mic:disabled{opacity:.6}
 .mic svg{width:24px;height:24px}
@@ -151,7 +151,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:#181b22;color:#fff;border-radius:12px;padding:10px 16px;max-width:calc(100% - 32px);width:max-content;z-index:30;font-size:16px;box-shadow:0 6px 20px #0004}
 #toast[hidden]{display:none}
 .alt{display:block;width:100%;min-height:48px;margin-top:10px;padding:10px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-size:16px}
-.alt>b{color:var(--pri)}
+.alt>b{color:var(--pri-t)}
 /* 내 말과 피드백 */
 .mine{margin:0 0 18px 10%;display:flex;flex-direction:column;align-items:flex-end}
 .mine .bub{background:var(--mine);box-shadow:none;border-radius:18px 18px 5px 18px}
@@ -159,7 +159,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 .fix.good{width:auto;background:var(--ok-soft);box-shadow:none;padding:8px 14px}
 .fix p>b:first-child{display:inline-block;font-size:13px;border-radius:6px;padding:1px 7px;margin-right:4px;background:var(--gold-soft);color:var(--t2)}
 .fix p.y>b:first-child{background:var(--ok-soft);color:var(--ok)}.fix.good p>b:first-child{background:var(--card)}
-.snd{margin:6px 0 0;padding:0;list-style:none}.snd li{margin:0 0 6px;padding-left:34px;position:relative}.snd .zc{position:absolute;left:0;top:-4px;font-size:23px;color:var(--pri)}
+.snd{margin:6px 0 0;padding:0;list-style:none}.snd li{margin:0 0 6px;padding-left:34px;position:relative}.snd .zc{position:absolute;left:0;top:-4px;font-size:23px;color:var(--pri-t)}
 .sc{text-align:center;font-size:14px;margin:0 0 14px;color:var(--sub)}
 /* 성조 듣기 */
 .play{width:104px;height:104px;border-radius:50%;border:0;background:var(--pri);color:#fff;padding:32px;display:block;margin:18px auto 10px}.play svg{width:100%;height:100%;display:block}
@@ -823,7 +823,7 @@ function talkMsgs(log, note) {
   return h;
 }
 async function askTalk(note) {
-  if (!aiLeft()) return { fail: `오늘 쓸 토큰 한도(${S.set.cap.toLocaleString()})를 다 썼어요. 설정에서 한도를 바꾸거나 문장 연습을 이용해 주세요.` };
+  if (!aiLeft()) return { fail: `오늘 쓸 토큰 한도(${S.set.cap.toLocaleString()})를 다 썼어요. 설정에서 한도를 바꾸거나 학습 탭을 이용해 주세요.` };
   const a = await askAI(talkPrompt(T), talkMsgs(T.log, note), MAX_OUT);
   return (a.text && Core.parseTalk(a.text)) || { fail: a.fail || '이번 말에는 답을 받지 못했어요. 다르게 말해 보세요.' };
 }
@@ -936,7 +936,7 @@ const VIEW = {
     const n = S.days[dayNo()] || 0, due = dueList().length, [l, s] = nextStudy(), d0 = dayNo(), wd = (new Date().getDay() + 6) % 7;
     const L = [
       due || did('rev') ? ['rev', 'review', '', due ? `복습 ${Math.min(due, 15)}문장` : '복습 완료', due ? '잊기 전에 한 번 더 말해요' : '내일 다시 확인해요', '3분', !due] : null,
-      ['les', s[1], l.id, l.title, `${s[2]} · ${s[3]}`, '5분'],
+      did('les') ? ['les', s[1], l.id, '오늘 배우기 완료', `더 하기: ${l.title} · ${s[2]}`, '5분'] : ['les', s[1], l.id, l.title, `${s[2]} · ${s[3]}`, '5분'],
       ['tone', 'tone', '', '성조 듣기 10개', '여러 사람의 목소리로 귀 훈련', '2분'],
       ['talk', 'any', '', '자유 대화', '상대가 먼저 말을 걸어요', '5분'],
     ].filter(Boolean), go = L.find(x => !did(x[0]) && !x[6]) || L.find(x => x[0] === 'talk');
@@ -987,9 +987,9 @@ const VIEW = {
     return `<h2 style="margin-top:8px">학습</h2><div class="card"><label class="f"><span>하루 목표</span><select data-set="goal">${GOALS.map(g => `<option value="${g}"${g === s.goal ? ' selected' : ''}>${g}문장</option>`).join('')}</select></label><label class="f"><span>말 빠르기</span><select data-set="rate">${[[0.6, '느리게'], [0.8, '조금 느리게'], [1, '보통']].map(r => `<option value="${r[0]}"${r[0] === s.rate ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></label>
       <label class="f"><span>상대가 쓰는 말의 난이도 (AI 대화)</span><select data-set="lv">${LEVELS.map((x, i) => `<option value="${i}"${i === s.lv ? ' selected' : ''}>${x[0]}</option>`).join('')}</select></label>${ck('hands', '상대 말이 끝나면 마이크 자동으로 켜기')}${ck('fixv', '대화에서 고친 문장을 들려준 뒤 이어 가기')}</div>
     <h2>화면</h2><div class="card">${ck('big', '글자 크게')}${ck('py', '병음과 성조 곡선 보이기')}${ck('tl', '성조 숫자 줄 보이기 (3 3 경 1 1)')}${ck('ko', '한국어 뜻 보이기')}</div>
-    <h2>목소리</h2>${voices.length ? '' : '<p class="warn">이 기기에서 중국어 음성을 찾지 못했어요. 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기(말하기 콘텐츠) → 음성 → 중국어에서 받아 주세요.</p>'}${inn ? `<div class="card"><p><b>사람마다 다른 내장 음성 7가지</b>를 쓰고 있어요. 눌러서 들어 보세요.</p><div class="wrapchips">${[...PERSONAS, NATIVE].map(q => `<button class="chip" data-act="vclip" data-i="${q.id}">${q.ko ? `${q.ko} · ${q.age}` : q.name}</button>`).join('')}</div><p class="sub" style="margin-top:10px">준비된 대화와 문장 연습에 쓰고, 처음 들을 때만 인터넷이 필요해요. AI가 그때그때 만든 말은 아래 음성으로 읽어요.</p></div>` : ''}
+    <h2>목소리</h2>${voices.length ? '' : '<p class="warn">이 기기에서 중국어 음성을 찾지 못했어요. 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기(말하기 콘텐츠) → 음성 → 중국어에서 받아 주세요.</p>'}${inn ? `<div class="card"><p><b>사람마다 다른 내장 음성 7가지</b>를 쓰고 있어요. 눌러서 들어 보세요.</p><div class="wrapchips">${[...PERSONAS, NATIVE].map(q => `<button class="chip" data-act="vclip" data-i="${q.id}">${q.ko ? `${q.ko} · ${q.age}` : q.name}</button>`).join('')}</div><p class="sub" style="margin-top:10px">준비된 대화와 학습에 쓰고, 처음 들을 때만 인터넷이 필요해요. AI가 그때그때 만든 말은 아래 음성으로 읽어요.</p></div>` : ''}
       <details class="card" id="vset"><summary>목소리 바꾸기</summary><div><p>${e === 'g' ? `<b>구글 음성</b> ${G.voices.length}가지를 쓰고 있어요. 이번 달 ${gUsed().toLocaleString()} / ${GMAX.toLocaleString()}자` : e === 'c' ? '<b>클로드 음성</b>을 쓰고 있어요.' : `${inn ? 'AI가 만든 말은 <b>기기 음성</b>으로 읽어요.' : '<b>기기 음성</b>을 쓰고 있어요.'} 이 기기가 앱에 내주는 중국어 음성은 <b>${voices.length}개</b>예요.${voices.length < 3 ? ' 아이폰은 설정에서 음성을 더 받아도 Safari에는 나타나지 않을 수 있어요. 목소리를 다양하게 쓰려면 아래에서 구글 음성을 연결해 주세요.' : ''}`}</p>
-      ${G || CL.tts || VO ? ck('devv', '기기 음성만 쓰기') : ''}</div><div style="margin:14px 0">${pick('me', ownVoice('me'), '모범 발음 (내가 따라 할 문장)')}<button class="btn" data-act="vtest" data-i="me">모범 발음 들어보기</button></div><div><label class="f"><span>문장 연습 상대</span><select data-set="who">${personaOpts(s.who, ['auto', '장면에 맞게 자동'])}</select></label>
+      ${G || CL.tts || VO ? ck('devv', '기기 음성만 쓰기') : ''}</div><div style="margin:14px 0">${pick('me', ownVoice('me'), '모범 발음 (내가 따라 할 문장)')}<button class="btn" data-act="vtest" data-i="me">모범 발음 들어보기</button></div><div><label class="f"><span>학습 상대</span><select data-set="who">${personaOpts(s.who, ['auto', '장면에 맞게 자동'])}</select></label>
       ${pick(vk, ownVoice(vk), auto ? '상대 목소리' : '이 상대의 목소리')}<button class="btn" data-act="vtest" data-i="${auto ? 'li' : s.who}">상대 목소리 들어보기</button></div></details>
       ${ART ? '' : `<details class="card"><summary>구글 음성 연결 ${G ? '✓' : ''}</summary>${G ? '<p>키가 이 기기에 저장돼 있어요.</p><button class="btn" data-act="gdel">구글 키 지우기</button>' : `<p>사람마다 다른 자연스러운 중국어 음성을 쓸 수 있어요.</p><ol style="padding-left:20px;margin:0 0 10px"><li>console.cloud.google.com에서 프로젝트를 만들고 결제 계정을 연결해요.</li><li>‘Cloud Text-to-Speech API’를 사용 설정해요.</li><li>‘사용자 인증 정보’에서 API 키를 만들고, 그 키로 Text-to-Speech API만 쓸 수 있게 제한해요.</li></ol><label class="f"><span>구글 API 키</span><input type="password" id="gkey" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn pri" data-act="gsave">연결하기</button>`}
       <p class="sub" style="margin-top:10px">고급 음성은 한 달 100만 자까지 무료이고 그 뒤로는 요금이 나와요(2026-12 기준). 이 앱은 이 기기에서 한 달 ${GMAX.toLocaleString()}자를 쓰면 기기 음성으로 바꿔요. 키는 이 브라우저에만 저장해요.</p></details>`}

@@ -214,7 +214,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 <script src="voice/index.js"></script>
 <script>
 'use strict';
-const APP_VER = '2026-12-28 a';
+const APP_VER = '2026-12-28 b';
 const KEY = 'zh-talk', KEY_API = 'zh-talk.key', KEY_TTS = 'zh-talk.tts';
 /* ── AI(대화, 문장 연습에서 보기와 다른 말을 했을 때) ── */
 const MODEL = 'claude-haiku-5-5', PRICE = { in: 0.10, out: 0.50 }; // 100만 토큰당 USD(2026-12 기준)
@@ -261,7 +261,7 @@ const dayNo = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMont
 
 /* ── 저장 ── */
 const DEF = { who: 'auto', rate: 0.8, big: false, py: true, tl: true, ko: true, hands: true, fixv: true, kov: true, first: false, cap: 100000, vmap: {}, gmap: {}, mutev: [], eng: 'auto', lv: 0, goal: 20 };
-const GOALS = [10, 20, 30, 50], STEPS = ['rev', 'les', 'talk', 'tone']; // 하루 목표(문장), 오늘 한 일
+const GOALS = [10, 20, 30, 50], STEPS = ['am', 'sit', 'rev', 'les', 'talk', 'tone']; // 하루 목표(문장), 오늘 한 일
 const CAPS = [5000, 20000, 50000, 100000, 200000];
 function norm(o) {
   o = o && typeof o === 'object' && !Array.isArray(o) ? o : {};
@@ -775,9 +775,10 @@ function skip() {
 
 /* ── 장면 대화 ── 주고받기 10번. 앞부분 5번 → 내가 고른 대답에 따라 a/b 3번 → 마무리 2번.
    보기에 없는 말을 했고 AI 가 알맞다고 하면(T.live) 그 뒤로는 AI 가 내 말에 맞춰 이어 간다. 연결이 안 되면 준비된 대화로 돌아온다. */
-function startScene(id, recall) { // recall: 글자 없이 뜻만 보고 말한다
+const amLes = () => LES[dayNo() % LES.length]; // 아침 회화: 날마다 다른 장면의 앞 5마디
+function startScene(id, recall, five) { // recall: 글자 없이 뜻만 보고 말한다, five: 아침 회화(앞 5마디만)
   const l = lesOf(id);
-  T = { kind: 'scene', l, recall: !!recall, title: l.title, p: whoOf(l), i: -1, n: l.turns.length + l.a.length + l.end.length, clean: 0, said: 0, log: [], path: [...l.turns, ...l.a, ...l.end] };
+  T = { kind: 'scene', l, recall: !!recall, five: !!five, title: five ? '아침 회화 · ' + l.title : l.title, p: whoOf(l), i: -1, n: l.turns.length + (five ? 0 : l.a.length + l.end.length), clean: 0, said: 0, log: [], path: [...l.turns, ...l.a, ...l.end] };
   vReady(T.p, l.pack || l.id);
   T.done = () => {
     const g = T.goal; T.log.push({ zh: T.partner.zh }, { me: 1, zh: g.zh });
@@ -789,6 +790,7 @@ function startScene(id, recall) { // recall: 글자 없이 뜻만 보고 말한�
 }
 async function nextTurn() {
   if (++T.i >= T.n) {
+    if (T.five) { mark('am'); T.end = true; return paint(); }
     const d = stage(T.l.id, T.recall ? 'r' : 'n'); d.best = Math.max(d.best, Math.round(100 * T.clean / T.n)); mark(T.l.sit ? 'sit' : 'les');
     save(); T.end = true; return paint();
   }
@@ -822,6 +824,7 @@ function endHTML() {
   const close = '<button class="btn big" data-act="quit">닫기</button>', done = `<p>${T.n}문장 중 ${T.clean}문장을 한 번에 말했어요.${T.kind === 'scene' && T.clean < T.n ? ' 나머지는 복습에 담았어요.' : ''}</p>`;
   if (T.kind === 'review') return fin(T.title + ' 끝', done, close);
   const l = T.l, nx = nextLes(l);
+  if (T.five) return fin('아침 회화 끝', done, `<button class="btn pri big" data-act="real" data-i="${l.id}">같은 상황으로 더 이야기하기</button>` + close);
   return fin(T.recall ? '뜻만 보고 말하기 끝' : '보고 대답하기 끝', done + (l.sit ? '' : `<p class="sub"><b lang="zh-CN">${esc(l.pat)}</b> — ${esc(l.patDesc)}</p>`),
     (T.recall ? `<button class="btn pri big" data-act="real" data-i="${l.id}">이제 실전 대화로</button><button class="btn big" data-act="les" data-i="${nx.id}">다음 대화: ${esc(nx.title)}</button>` : `<button class="btn pri big" data-act="recall" data-i="${l.id}">이제 뜻만 보고 말하기</button>`) + close);
 }
@@ -1078,6 +1081,7 @@ const VIEW = {
   home() {
     const n = S.days[dayNo()] || 0, due = dueList().length, st = sitToday(), [l, s] = nextStudy(), d0 = dayNo(), wd = (new Date().getDay() + 6) % 7;
     const L = [
+      ['am', 'am', '', '아침 회화 5마디', did('am') ? '오늘 했어요. 한 번 더 해도 좋아요' : amLes().scene, '3분'],
       due || did('rev') ? ['rev', 'review', '', due ? `복습 ${Math.min(due, 15)}문장` : '복습 완료', due ? '잊기 전에 한 번 더 말해요' : '내일 다시 확인해요', '3분', !due] : null,
       did('les') ? ['les', s[1], l.id, '오늘 배우기 완료', `더 하기: ${l.title} · ${s[2]}`, '5분'] : ['les', s[1], l.id, l.title, `${s[2]} · ${s[3]}`, '5분'],
       ['sit', 'scene', st.id, did('sit') ? '상황 대화 하나 더' : '오늘의 상황', st.scene, '2분'],
@@ -1178,7 +1182,8 @@ async function importFile(f) {
 document.addEventListener('input', e => { if (e.target.id === 'sitq') { sitQ = e.target.value; $('#sitr').innerHTML = sitFind(); } });
 /* ── 이벤트 ── */
 const ACT = {
-  enter() { const s = $('#splash'); s.classList.add('off'); setTimeout(() => s.remove(), 400); },
+  enter() { const s = $('#splash'); s.classList.add('off'); setTimeout(() => s.remove(), 400); if (location.hash === '#am') { history.replaceState(null, '', location.pathname + location.search); ACT.am(); } },
+  am() { $('#toast').hidden = true; startScene(amLes().id, false, true); },
   tab(i) { stopRec(); hush(); if (i === 'talk') cat = les = ''; tab = i; render(); scrollTo(0, 0); },
   cat(i) { cat = i; render(); scrollTo(0, 0); },
   scene(i) { $('#toast').hidden = true; startScene(i); },
@@ -1272,6 +1277,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { hus
 $('#view').addEventListener('toggle', e => { if (e.target.open && shown) { const r = e.target.getBoundingClientRect(), n = $('nav').getBoundingClientRect().top - 12; if (r.bottom > n) scrollBy({ top: Math.min(r.bottom - n, r.top - 12), behavior: 'smooth' }); } }, true); // 아래쪽 칸을 펼치면 내용이 메뉴에 가리지 않게 올린다
 if (TTS) { readVoices(); speechSynthesis.onvoiceschanged = () => { readVoices(); if (tab === 'set' && !T && !(document.activeElement && document.activeElement.tagName === 'SELECT')) render(); }; }
 render();
+if (location.hash === '#am') $('.go').textContent = '아침 회화 5마디'; // 평일 아침 알림의 링크(…/chinese/#am)
 if (ART) for (const k of ['sample', 'tts']) window.claude.use(k).then(v => { CL[k] = v; if (v && !T) render(); }).catch(() => {});
 if (!ART && /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

@@ -121,7 +121,7 @@
   }
   // 틀린 글자마다 무엇으로 들렸는지: [{c,p, kind:'tone'|'sound'|'miss', hc,hp, tip}]
   const split = b => { const m = b.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(.*)$/); return [m[1] || '', m[2]]; };
-  const TONE_TIP = ['짧고 가볍게', '1성은 높고 평평하게', '2성은 아래에서 위로 올려요', '3성은 낮게 눌러요', '4성은 위에서 아래로 뚝 떨어뜨려요'];
+  const TONE_TIP = ['짧고 가볍게', '1성은 높고 평평하게 내요', '2성은 아래에서 위로 올려요', '3성은 낮게 눌러요', '4성은 위에서 아래로 뚝 떨어뜨려요'];
   function tip(a, h) {
     const [i, f] = split(a.b), [hi, hf] = split(h.b);
     if (i !== hi) {
@@ -164,12 +164,32 @@
       const a = A[i - 1], o = P[a.i];
       if (j > 0 && Math.abs(D[i][j] - D[i - 1][j - 1] - cost(a, B[j - 1])) < 1e-9) {
         const b = B[j - 1], h = Q[b.i], w = near(a, b);
-        if (w < 1) r.unshift({ c: o.c, p: o.p, kind: w ? 'tone' : 'sound', hc: h.c, hp: h.p, tip: w ? TONE_TIP[a.t] : tip(a, b), k: sndKey(a, b, w) });
+        if (w < 1) r.unshift({ i: a.i, ht: b.t, c: o.c, p: o.p, kind: w ? 'tone' : 'sound', hc: h.c, hp: h.p, tip: w ? TONE_TIP[a.t] : tip(a, b), k: sndKey(a, b, w) });
         i--; j--;
       } else if (j > 0 && Math.abs(D[i][j] - D[i][j - 1] - 1) < 1e-9) j--;
-      else { r.unshift({ c: o.c, p: o.p, kind: 'miss', hc: '', hp: '', tip: '' }); i--; }
+      else { r.unshift({ i: a.i, c: o.c, p: o.p, kind: 'miss', hc: '', hp: '', tip: '' }); i--; }
     }
     return r;
+  }
+  /* 말로 하는 설명(한국어). 문구는 모두 koAll() 에 있고 voice/ko/tip.mp3 로 미리 만들어 둔다(무음 모드에서도 들리게).
+     문구를 고치거나 늘리면 음성도 다시 만든다(scripts/korean-voice.py) */
+  const KO = { hear: '조금 다르게 들렸어요.', miss: '안 들렸어요. 또렷하게 말해 보세요.', any: '모범 발음을 잘 듣고 따라 해 보세요.', extra: '거의 다 됐어요. 군더더기 없이 문장만 말해 보세요.', all: '많이 다르게 들렸어요. 천천히 다시 들어 보세요.', again: '이제 다시 말해 보세요.', skip: '어려우면 넘어가도 돼요.',
+    here: '이 상황에서는 이렇게 말해 보세요.', better: '이렇게 말하면 더 자연스러워요.', also: '이렇게 대답할 수도 있어요.', zh: '중국어로는 이렇게 말해요.', good: '뜻은 통해요.' };
+  const ORD = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱', '열여덟', '열아홉', '스무'].map(x => x + ' 번째 글자는');
+  const HT = t => (t >= 1 && t <= 4 ? t + '성으로 들렸어요.' : '');
+  const koAll = () => [...new Set([...Object.values(KO), ...ORD, ...[1, 2, 3, 4].map(HT), ...TONE_TIP.slice(1), ...'zh ch sh r z c s j q x f l p t k b d g'.split(' ').map(i => tip({ b: i + 'a' }, { b: 'a' })), ...[['ü', 'a'], ['ang', 'a'], ['an', 'ang']].map(([a, h]) => tip({ b: a }, { b: h }))])].filter(Boolean);
+  // 틀린 글자(diff) → 말할 순서 [{t: 문구, i: 그동안 짚어 줄 글자}]. 많이 틀렸으면 하나하나 말하지 않는다
+  function koSnd(target, bad) {
+    const c = py(target), n = c.filter(o => o.p).length; if (!bad.length) return [{ t: KO.extra }];
+    if (bad.length > 3 && bad.length > n / 2) return [{ t: KO.all }];
+    return bad.slice(0, 2).flatMap(b => { const k = c.slice(0, b.i).filter(o => o.p).length; return [ORD[k], ...(b.kind === 'miss' ? [KO.miss] : [b.kind === 'tone' && HT(b.ht) || KO.hear, b.tip || KO.any])].filter(Boolean).map(t => ({ t, i: b.i })); });
+  }
+  /* 소리가 나는 동안 글자마다 시작하는 때(ms). 길이를 글자 수로 나누고 문장부호에서 한 글자만큼 쉰다.
+     내장 음성 120문장으로 재 보니 90%가 0.15초 안(소리에서 쉬는 곳을 찾는 방법은 파열음 때문에 더 틀렸다) */
+  function timing(text, ms) {
+    const c = py(text), last = c.reduce((n, o, i) => (o.p ? i : n), 0), at = []; let n = 0;
+    c.forEach((o, i) => { at.push(n); if (o.p) n += o.t ? 1 : 0.75; else if (n && i < last && /[，。！？；：、…]/.test(o.c) && c[i - 1].p) n++; });
+    return at.map(v => ms * (0.03 + 0.92 * v / (n || 1)));
   }
   // 보기 여러 개 × 인식 후보 여러 개 중 가장 비슷한 짝
   function best(targets, saids) {
@@ -321,7 +341,7 @@
   const GAP = [0, 1, 3, 7, 14, 30]; // 복습 간격(일)
   const nextBox = (box, ok) => (ok ? Math.min(box + 1, GAP.length - 1) : 0);
 
-  const Core = { sndTip, hasSnd, py, toneLine, compare, diff, best, normNum, num2zh, parseLessons, parseSits, stretch, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
+  const Core = { sndTip, hasSnd, py, toneLine, compare, diff, best, normNum, num2zh, parseLessons, parseSits, stretch, KO, koAll, koSnd, timing, parsePaste, parseReply, parseVerdict, parseNext, parseTalk, pairs, perfect, weak, GAP, nextBox, isHan };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);
